@@ -21,8 +21,16 @@ npm run typecheck   # tsc --noEmit (strict)
 npm test            # Vitest
 npm run build       # build de producción
 npm run smoke       # levanta el build en :3100, comprueba 200/404/noindex y lo detiene
-npm run check       # todo lo anterior en orden
+npm run check:artifacts  # busca material privado en .next/ y public/ (después del build)
+npm run check       # lint, typecheck, test, build, check:artifacts y smoke, en orden
+
+npm run catalog:project  # regenera src/content/catalog.public.json desde el catálogo privado
+npm run catalog:check    # falla si el archivo versionado no coincide con la proyección
 ```
+
+## Catálogo de recursos (DEV-03)
+
+El sitio solo lee `src/content/catalog.public.json` a través de `@/content/public-catalog`, que lo verifica contra `src/content/approvals.json`. La proyección lee el catálogo **privado** desde `PRIVATE_CATALOG_PATH` (por defecto, el paquete hermano `../jonylif-academy/…/private/catalog.internal.json`) y publica un recurso solo si está aprobado, es publicable, tiene licencia, no tiene gates pendientes y tiene aprobación humana para esa versión. Hoy hay **0 recursos publicados**. Detalle en `docs/decisions/ADR-0005-proyeccion-catalogo.md`.
 
 Antes de usar `npm run dev` conviene exportar `NEXT_TELEMETRY_DISABLED=1` (o correr una vez `npx next telemetry disable`) para no enviar telemetría.
 

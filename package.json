@@ -15,7 +15,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke-http.ts",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run smoke"
+    "catalog:project": "node scripts/project-catalog.ts",
+    "catalog:check": "node scripts/project-catalog.ts --check",
+    "check:artifacts": "node scripts/check-artifacts.ts",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run check:artifacts && npm run smoke"
   },
   "dependencies": {
     "next": "16.5.1",
