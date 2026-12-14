@@ -12,7 +12,7 @@
 - `D:\Escritorio\jonylif-academy-app` (ADR-0002). Estado inicial: carpeta inexistente; se creó vacía. El paquete de referencias no se modificó.
 - `main` arranca con un commit vacío, ya pusheado. Ramas: `feat/DEV-02-scaffold` (scaffold) y `feat/DEV-03-catalogo` (proyección, creada sobre DEV-02).
 - Remoto `origin` = repo GitHub público del propietario (ADR-0004). El credential helper es local al repo y usa la cuenta personal.
-- **Push de las ramas bloqueado.** El token de la cuenta personal en `gh` no tiene el scope `workflow`, y GitHub rechaza `.github/workflows/ci.yml`. Lo tiene que autorizar el propietario (ver «Siguiente tarea»).
+- El primer push de las ramas fue rechazado porque al token de `gh` le faltaba el scope `workflow`. El propietario lo autorizó, se subieron las ramas y se abrieron los PR #1 (DEV-02 → `main`) y #2 (DEV-03, apilado sobre DEV-02).
 
 ## Decisiones nuevas
 ADR-0001 (stack y versiones), ADR-0002 (ubicación del repo), ADR-0003 (Node 24), ADR-0004 (remoto público y push automático) y ADR-0005 (proyección del catálogo).
@@ -47,7 +47,7 @@ ADR-0001 (stack y versiones), ADR-0002 (ubicación del repo), ADR-0003 (Node 24)
 | SET-03 | PASS | lint, typecheck, test y build con exit 0 |
 | SET-04 | PASS | Smoke 200/404 sobre `next start`; servidor detenido |
 | SET-05 | PASS | `.env.example` sin valores; flags en false; `env.ts` fail closed y testeado; escaneo de secretos y emails sobre los archivos rastreados sin hallazgos |
-| SET-06 | PASS (local) / **NOT RUN (CI remota)** | CI configurada sin deploy, `permissions: contents: read`, acciones fijadas por SHA. No corrió en GitHub porque el push está bloqueado |
+| SET-06 | PASS | CI configurada sin deploy, `permissions: contents: read`, acciones fijadas por SHA. **CI remota en verde:** PR #1 run 49405755290 (45 s) y PR #2 run 49405770151 (30 s). En el log del #2: `npm ci` con 0 vulnerabilidades, 57 tests + 1 skip (el del catálogo privado, que no está en CI), escaneo de 149 archivos con 6 marcadores y sin hallazgos, smoke 200/404/404 con noindex |
 | SET-07 | PASS | Sin VPS, SSH, Supabase, Resend, gastos ni funcionalidades fuera de alcance. El único servicio externo fue el push a GitHub, autorizado por el propietario, que solo subió `main` vacío |
 | PUB-01 | PASS | `catalog.public.json` = `{"schema_version":1,"resources":[]}`; el test contra el catálogo real da 0 publicados |
 | PUB-02 | PASS | Fixtures sintéticos: un aprobado publica; borrador, estado desconocido, sin licencia, gates, metadatos, sin aprobación, otra versión y alcance incorrecto se excluyen |
@@ -57,7 +57,6 @@ ADR-0001 (stack y versiones), ADR-0002 (ubicación del repo), ADR-0003 (Node 24)
 | PUB-06 | PASS | `catalog:check` y `check:artifacts` fallan cerrado; la CI incluye `check:artifacts`; los originales no se tocaron; la regresión de DEV-02 pasa |
 
 ## Riesgos, limitaciones y controles aplazados
-- La CI remota todavía no corrió (push bloqueado por el scope `workflow`).
 - ESLint 9 está deprecado; ESLint 10 queda bloqueado por los plugins de `eslint-config-next` (ADR-0001).
 - En CI no hay catálogo privado, así que el escaneo usa 6 marcadores. Los 45 derivados solo se aplican en local: antes de cada publicación hay que correr `check:artifacts` en local.
 - El repo es público (ADR-0004): el copy que llegue en DEV-05 queda visible antes de aprobarse.
@@ -69,9 +68,8 @@ ADR-0001 (stack y versiones), ADR-0002 (ubicación del repo), ADR-0003 (Node 24)
 - Trabajo directo en una única sesión, sin equipos ni subagentes.
 
 ## Estado
-- **DEV-02:** implementado y verificado en local. Pendiente: correr la CI remota y la revisión del propietario.
-- **DEV-03:** implementado y verificado en local. Pendiente: la revisión del propietario. Los controles HTTP y de sitemap pasan a DEV-06/07.
+- **DEV-02:** implementado y verificado en local y en CI remota. Pendiente: la revisión del propietario y el merge del PR #1.
+- **DEV-03:** implementado y verificado en local y en CI remota. Pendiente: la revisión del propietario y el merge del PR #2. Los controles HTTP y de sitemap pasan a DEV-06/07.
 
 ## Siguiente tarea
-1. El propietario habilita el scope `workflow` para la cuenta personal en `gh` (comando en el mensaje de cierre). Después: push de las ramas, merge a `main` y verificar la CI en GitHub.
-2. Revisión del propietario de DEV-02/03 → **DEV-04** (tokens, layout, fuentes, componentes base), que depende de DEV-02.
+1. Revisión del propietario de DEV-02/03 → **DEV-04** (tokens, layout, fuentes, componentes base), que depende de DEV-02.
