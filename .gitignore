@@ -1,0 +1,30 @@
+# dependencias
+/node_modules
+
+# builds
+/.next/
+/out/
+/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# pruebas
+/coverage/
+/test-results/
+/playwright-report/
+
+# entornos: nunca versionar secretos
+.env*
+!.env.example
+
+# logs (pueden contener datos sensibles)
+*.log
+npm-debug.log*
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# referencias privadas: nunca dentro del repo (ver CLAUDE.md)
+/private/
+*.zip

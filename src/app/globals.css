@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Base mínima de DEV-02. Los tokens de marca se incorporan en DEV-04. */
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}

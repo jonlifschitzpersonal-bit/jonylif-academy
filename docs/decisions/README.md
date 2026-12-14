@@ -1,0 +1,12 @@
+# Registro de decisiones (ADR)
+
+Append-only: no se borra ni se reescribe una decisión. Si una cambia, se agrega un ADR nuevo que la reemplaza y se anota «Reemplazada por ADR-xxxx» en la original.
+
+| ID | Título | Estado | Fecha |
+|---|---|---|---|
+| [ADR-0001](ADR-0001-stack-local.md) | Stack de desarrollo local (D-S05-01) | Aprobada | 2026-12-14 |
+| [ADR-0002](ADR-0002-ubicacion-repo.md) | Repo `jonylif-academy-app`, separado del paquete de referencias | Aprobada | 2026-12-14 |
+| [ADR-0003](ADR-0003-node-24.md) | Node 24 LTS | Aprobada | 2026-12-14 |
+| [ADR-0004](ADR-0004-remoto-publico.md) | Remoto GitHub público y push automático | Aprobada (excepción) | 2026-12-14 |
+
+Heredadas y aún como **propuesta** (S05_P01 V3 §13): D-S05-02 (Supabase sin Auth), D-S05-03 (VPS Hostinger), D-S05-04 (Resend, fake primero), D-S05-05 (privado por defecto), D-S05-06 (token 30 min / sesión 15 min), D-S05-07 (analytics sin PII y desactivado), D-S05-08 (0 USD incrementales). Cada una se confirma en su ticket.
