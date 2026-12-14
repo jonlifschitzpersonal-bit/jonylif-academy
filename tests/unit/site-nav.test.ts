@@ -1,15 +1,43 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { INSTRUCTOR } from "@/content/academy";
 import { FOOTER_NAV, PRIMARY_NAV, enabledItems } from "@/content/site-nav";
 
+/** Página del App Router que sirve una ruta, o null si no existe. */
+function pageFor(path: string) {
+  const file = resolve(process.cwd(), "src/app", `.${path}`, "page.tsx");
+  return existsSync(file) ? file : null;
+}
+
 describe("navegación: solo destinos operativos", () => {
-  it("hoy no hay ningún destino habilitado (las rutas llegan en DEV-05 a DEV-07)", () => {
-    expect(enabledItems(PRIMARY_NAV)).toEqual([]);
-    expect(enabledItems(FOOTER_NAV)).toEqual([]);
+  it("habilitados hoy: Formación y Sobre mí en el header; Formación en el footer", () => {
+    expect(enabledItems(PRIMARY_NAV).map((i) => i.label)).toEqual(["Formación", "Sobre mí"]);
+    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación"]);
   });
 
-  it("la lista de espera depende del gate de Captación", () => {
+  it("cada ítem habilitado apunta a una página que existe (y el ancla, a una sección real)", () => {
+    for (const item of [...enabledItems(PRIMARY_NAV), ...enabledItems(FOOTER_NAV)]) {
+      const [path, hash] = item.href.split("#");
+      const file = pageFor(path === "/" ? "" : path!);
+      expect(file, item.href).not.toBeNull();
+      if (hash) {
+        expect(hash).toBe(INSTRUCTOR.anchor);
+        expect(readFileSync(file!, "utf8")).toContain("INSTRUCTOR.anchor");
+      }
+    }
+  });
+
+  it("la lista de espera depende del gate de Captación y sigue deshabilitada", () => {
     const cta = PRIMARY_NAV.find((i) => i.kind === "cta");
     expect(cta?.enabledBy).toMatch(/Captación/);
     expect(cta?.enabled).toBe(false);
+  });
+
+  it("recursos, ayuda y legales siguen deshabilitados hasta su ticket o gate", () => {
+    const labels = [...enabledItems(PRIMARY_NAV), ...enabledItems(FOOTER_NAV)].map((i) => i.label);
+    for (const l of ["Recursos gratuitos", "Recursos", "Ayuda", "Privacidad", "Términos", "Lista de espera"]) {
+      expect(labels).not.toContain(l);
+    }
   });
 });

@@ -12,9 +12,10 @@ export type NavItem = {
 };
 
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: false },
+  { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: true },
   { href: "/recursos", label: "Recursos gratuitos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
-  { href: "/#instructor", label: "Sobre mí", enabledBy: "DEV-05 + retrato aprobado", enabled: false },
+  // Ancla de la sección del instructor en el inicio. Con monograma provisional hasta el retrato (gate Visual).
+  { href: "/#sobre-mi", label: "Sobre mí", enabledBy: "DEV-05", enabled: true },
   {
     href: "/curso/claude-code/lista-de-espera",
     label: "Lista de espera",
@@ -25,7 +26,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 ];
 
 export const FOOTER_NAV: readonly NavItem[] = [
-  { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: false },
+  { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: true },
   { href: "/recursos", label: "Recursos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
   { href: "/ayuda", label: "Ayuda", enabledBy: "DEV-07", enabled: false },
   { href: "/privacidad", label: "Privacidad", enabledBy: "DEV-07 + gate Legal", enabled: false },

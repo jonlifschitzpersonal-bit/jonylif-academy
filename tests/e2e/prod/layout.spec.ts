@@ -3,6 +3,7 @@ import { WIDTHS, expectNoAxeViolations, expectNoHorizontalOverflow, shotPath, wa
 
 const PAGES = [
   { path: "/", name: "inicio", status: 200 },
+  { path: "/curso/claude-code", name: "curso", status: 200 },
   { path: "/no-existe", name: "404", status: 404 },
 ] as const;
 
@@ -71,8 +72,11 @@ test("fuentes de marca cargadas desde el propio origen", async ({ page }) => {
   expect(h1Font).toMatch(/Instrument Serif/);
 });
 
-test("sin destinos operativos, el header no muestra navegación ni CTA", async ({ page }) => {
+test("el header solo muestra destinos operativos: Formación y Sobre mí, sin CTA de lista de espera", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Menú" })).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  await expect(nav.getByRole("link")).toHaveText(["Formación", "Sobre mí"]);
+  await expect(page.getByRole("link", { name: /lista de espera/i })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /recursos/i })).toHaveCount(0);
 });
