@@ -1,14 +1,17 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
 
+/** 404 real (status HTTP 404). Solo ofrece destinos existentes; las alternativas publicadas se suman en DEV-07. */
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-2xl font-semibold">No encontramos esta página</h1>
-      <p className="mt-4">
-        <Link href="/" className="underline">
-          Volver al inicio
-        </Link>
-      </p>
-    </main>
+    <section className="section hero" aria-labelledby="nf-title">
+      <div className="wrap stack">
+        <p className="eyebrow">Error 404</p>
+        <h1 id="nf-title">No encontramos esta página</h1>
+        <p className="muted">Puede que el enlace esté incompleto o que la página ya no exista.</p>
+        <div className="actions">
+          <ButtonLink href="/">Volver al inicio</ButtonLink>
+        </div>
+      </div>
+    </section>
   );
 }

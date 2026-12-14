@@ -1,0 +1,37 @@
+/**
+ * Navegación del sitio. Regla del handoff: ocultar la navegación y los CTA que no tienen destino operativo.
+ * Un ítem solo se muestra cuando su ruta existe y su gate lo permite; se activa en el ticket que la implementa.
+ */
+export type NavItem = {
+  href: `/${string}`;
+  label: string;
+  /** Ticket o gate que habilita el ítem. Solo documenta; no se renderiza. */
+  enabledBy: string;
+  enabled: boolean;
+  kind?: "link" | "cta";
+};
+
+export const PRIMARY_NAV: readonly NavItem[] = [
+  { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: false },
+  { href: "/recursos", label: "Recursos gratuitos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
+  { href: "/#instructor", label: "Sobre mí", enabledBy: "DEV-05 + retrato aprobado", enabled: false },
+  {
+    href: "/curso/claude-code/lista-de-espera",
+    label: "Lista de espera",
+    enabledBy: "DEV-09 + gate Captación",
+    enabled: false,
+    kind: "cta",
+  },
+];
+
+export const FOOTER_NAV: readonly NavItem[] = [
+  { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: false },
+  { href: "/recursos", label: "Recursos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
+  { href: "/ayuda", label: "Ayuda", enabledBy: "DEV-07", enabled: false },
+  { href: "/privacidad", label: "Privacidad", enabledBy: "DEV-07 + gate Legal", enabled: false },
+  { href: "/terminos", label: "Términos", enabledBy: "DEV-07 + gate Legal", enabled: false },
+];
+
+export function enabledItems(items: readonly NavItem[]): NavItem[] {
+  return items.filter((i) => i.enabled);
+}
