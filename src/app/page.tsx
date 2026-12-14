@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/content/public-catalog";
 import { parseServerEnv } from "@/server/env";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ export default function DiagnosticPage() {
         <dd>{yesNo(env.ROADMAP_DELIVERY_ENABLED)}</dd>
         <dt>Analítica</dt>
         <dd>{yesNo(env.ANALYTICS_ENABLED)}</dd>
+        <dt>Recursos publicados</dt>
+        <dd>{publicCatalog.resources.length}</dd>
       </dl>
     </main>
   );
