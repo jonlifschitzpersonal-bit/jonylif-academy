@@ -1,0 +1,64 @@
+/**
+ * Smoke HTTP sobre el build de producción (SET-04).
+ * Levanta `next start` en un puerto local, comprueba códigos y cabeceras y detiene el servidor.
+ * Requiere `npm run build` previo. Uso: npm run smoke
+ */
+import { spawn, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const port = Number(process.env.SMOKE_PORT ?? 3100);
+const base = `http://127.0.0.1:${port}`;
+const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+
+type Check = { path: string; status: number };
+const checks: Check[] = [
+  { path: "/", status: 200 },
+  { path: "/no-existe", status: 404 },
+  { path: "/recursos/borrador-inexistente", status: 404 },
+];
+
+const server = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
+  stdio: ["ignore", "pipe", "pipe"],
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+});
+let serverLog = "";
+server.stdout.on("data", (d) => (serverLog += d));
+server.stderr.on("data", (d) => (serverLog += d));
+
+function stop() {
+  if (server.exitCode !== null || server.pid === undefined) return;
+  if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(server.pid), "/T", "/F"]);
+  else server.kill("SIGTERM");
+}
+
+async function waitReady(timeoutMs = 30_000) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    try {
+      await fetch(base, { redirect: "manual" });
+      return;
+    } catch {
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+  throw new Error(`El servidor no respondió en ${timeoutMs} ms\n${serverLog}`);
+}
+
+let failed = 0;
+try {
+  await waitReady();
+  for (const c of checks) {
+    const res = await fetch(base + c.path, { redirect: "manual" });
+    const robots = res.headers.get("x-robots-tag") ?? "";
+    const ok = res.status === c.status && robots.includes("noindex");
+    if (!ok) failed++;
+    console.log(`${ok ? "PASS" : "FAIL"} GET ${c.path} -> ${res.status} (esperado ${c.status}), x-robots-tag="${robots}"`);
+  }
+} catch (err) {
+  failed++;
+  console.error(err instanceof Error ? err.message : err);
+} finally {
+  stop();
+}
+console.log(failed === 0 ? "Smoke HTTP: OK, servidor detenido" : `Smoke HTTP: ${failed} fallo(s), servidor detenido`);
+process.exit(failed === 0 ? 0 : 1);
