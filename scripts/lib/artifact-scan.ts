@@ -4,9 +4,13 @@ import { join, relative } from "node:path";
 /** Marcador sintético: aparece SOLO en fixtures de prueba. Si llega a un artefacto, hay una fuga. */
 export const SYNTHETIC_PRIVATE_MARKER = "SINTETICO-PRIVADO-7F3A-NO-PUBLICAR";
 
+/** Marcador del laboratorio local de componentes (src/app/laboratorio/page.dev.tsx). */
+export const LAB_MARKER = "LAB-LOCAL-NO-PUBLICAR-4C1D";
+
 /** Cadenas que solo existen en el catálogo interno o en el paquete de referencias. */
 export const STATIC_FORBIDDEN = [
   SYNTHETIC_PRIVATE_MARKER,
+  LAB_MARKER,
   "catalog.internal",
   "release_gates_pending",
   "internal_review",
@@ -50,11 +54,12 @@ export function markersFromPrivateCatalog(resources: MinimalResource[], publishe
 
 export type Finding = { file: string; kind: "marker" | "extension"; detail: string };
 
-function* walk(dir: string, skip: Set<string>): Generator<string> {
+/** `skipTop` solo se aplica a los subdirectorios del primer nivel. */
+function* walk(dir: string, skipTop: Set<string>): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!skip.has(entry.name)) yield* walk(full, skip);
+      if (!skipTop.has(entry.name)) yield* walk(full, new Set());
     } else if (entry.isFile()) {
       yield full;
     }
@@ -68,7 +73,8 @@ export function scanArtifacts(dirs: string[], markers: string[], base: string): 
   let files = 0;
   for (const dir of dirs) {
     if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-    for (const file of walk(dir, new Set(["cache"]))) {
+    // `cache` y `dev` (salida de `next dev`, que incluye el laboratorio) no forman parte del build desplegable.
+    for (const file of walk(dir, new Set(["cache", "dev"]))) {
       files++;
       const rel = relative(base, file).replaceAll("\\", "/");
       const lower = file.toLowerCase();

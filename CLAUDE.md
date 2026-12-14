@@ -27,7 +27,10 @@ Academia de IA en español para el prelanzamiento de «Claude Code: De Cero a Ex
 - Sin aprobación explícita, nada de: despliegues, SSH al VPS, DNS, dominios, cuentas de Supabase o Resend, envío de correos, publicar recursos ni facturación. No usar Vercel como hosting.
 
 ## Comandos
-`npm ci` · `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` · `npm run smoke` (requiere build) · `npm run check` (todo).
+`npm ci` · `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` · `npm run check:artifacts` y `npm run smoke` (requieren build) · `npm run test:e2e` · `npm run check` (todo).
+
+## Diseño
+Tokens en `src/styles/tokens.css`, sin hex sueltos. Laboratorio de componentes solo en dev (`page.dev.tsx`). La navegación muestra únicamente destinos habilitados en `src/content/site-nav.ts`. Ver ADR-0006.
 
 ## Al cerrar cada ticket
 Archivos cambiados, pruebas ejecutadas y no ejecutadas (PASS/FAIL/BLOCKED/NOT RUN), defectos, decisiones, impacto, gates pendientes y siguiente ticket.

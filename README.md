@@ -1,6 +1,6 @@
 # jonylif academy — aplicación
 
-Aplicación del MVP de prelanzamiento de jonylif academy («Claude Code: De Cero a Experto»). **Estado: scaffold local (DEV-02).** No hay páginas finales, captación, base de datos, correo ni despliegue.
+Aplicación del MVP de prelanzamiento de jonylif academy («Claude Code: De Cero a Experto»). **Estado: design system local (DEV-04).** No hay páginas finales, captación, base de datos, correo ni despliegue.
 
 ## Requisitos
 
@@ -22,11 +22,18 @@ npm test            # Vitest
 npm run build       # build de producción
 npm run smoke       # levanta el build en :3100, comprueba 200/404/noindex y lo detiene
 npm run check:artifacts  # busca material privado en .next/ y public/ (después del build)
-npm run check       # lint, typecheck, test, build, check:artifacts y smoke, en orden
+npm run test:e2e    # Playwright: build real en :3110 y laboratorio (next dev) en :3210
+npm run check       # lint, typecheck, test, build, check:artifacts, smoke y test:e2e, en orden
 
 npm run catalog:project  # regenera src/content/catalog.public.json desde el catálogo privado
 npm run catalog:check    # falla si el archivo versionado no coincide con la proyección
 ```
+
+Para los E2E hace falta Chromium de Playwright: `npx playwright install chromium`.
+
+## Design system y laboratorio (DEV-04)
+
+Los tokens están en `src/styles/tokens.css` (fuente de verdad) y Tailwind los usa a través de `@theme inline` en `src/app/globals.css`. Los componentes están en `src/components/`. El laboratorio de componentes vive en `http://localhost:3000/laboratorio` y **solo existe en `npm run dev`**: `next build` lo excluye (ADR-0006).
 
 ## Catálogo de recursos (DEV-03)
 

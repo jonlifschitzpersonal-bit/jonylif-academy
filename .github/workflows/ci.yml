@@ -29,9 +29,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Navegador para E2E (solo Chromium)
+        run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - run: npm run check:artifacts
       - run: npm run smoke
+      - run: npm run test:e2e

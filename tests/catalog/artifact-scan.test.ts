@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  LAB_MARKER,
   STATIC_FORBIDDEN,
   SYNTHETIC_PRIVATE_MARKER,
   markersFromPrivateCatalog,
@@ -43,6 +44,16 @@ describe("PUB-05 · el escáner de artefactos no es vacuo", () => {
     const dir = tempBuild();
     writeFileSync(join(dir, "cache", "x.txt"), SYNTHETIC_PRIVATE_MARKER);
     expect(scanArtifacts([dir], STATIC_FORBIDDEN, dir).findings).toEqual([]);
+  });
+
+  it("ignora `dev` solo en el primer nivel (salida de next dev), no en rutas anidadas", () => {
+    const dir = tempBuild();
+    mkdirSync(join(dir, "dev"), { recursive: true });
+    mkdirSync(join(dir, "server", "app", "dev"), { recursive: true });
+    writeFileSync(join(dir, "dev", "lab.js"), LAB_MARKER);
+    writeFileSync(join(dir, "server", "app", "dev", "page.js"), LAB_MARKER);
+    const { findings } = scanArtifacts([dir], STATIC_FORBIDDEN, dir);
+    expect(findings.map((f) => f.file)).toEqual(["server/app/dev/page.js"]);
   });
 
   it("deriva marcadores de recursos no publicados, sin incluir slugs que son rutas previstas", () => {

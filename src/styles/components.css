@@ -1,0 +1,494 @@
+/*
+ * Composiciones editoriales y componentes (DEV-04). Adaptado de la capa S04 P03 de ui.css,
+ * con nombres estables y sin estilos del simulador del prototipo (toolbar, laboratorio, páginas por hash).
+ */
+@layer components {
+  /* ---------- Layout ---------- */
+  .wrap {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    padding-block: var(--space-section);
+    border-bottom: 1px solid var(--border-decorative);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .stack {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+    align-content: start;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(24px, 5vw, 76px);
+    align-items: center;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+  }
+
+  .small {
+    font-size: var(--type-small);
+    line-height: 1.55;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-body);
+    font-size: var(--type-eyebrow);
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: var(--accent-graphic);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .note {
+    border-left: 2px solid var(--link);
+    padding: 10px 14px;
+    font-size: var(--type-small);
+    color: var(--text-secondary);
+  }
+
+  /* ---------- Skip link ---------- */
+  .skip {
+    position: absolute;
+    top: -100px;
+    left: 8px;
+    background: var(--ivory);
+    color: var(--charcoal);
+    padding: 12px;
+    z-index: 30;
+  }
+
+  .skip:focus {
+    top: 8px;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    border-bottom: 1px solid var(--border-decorative);
+  }
+
+  .navrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 86px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 192px;
+    min-height: var(--target-min);
+  }
+
+  .logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+  }
+
+  .nav a:not(.btn) {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    min-height: var(--target-min);
+    display: flex;
+    align-items: center;
+  }
+
+  .nav a[aria-current="page"]:not(.btn) {
+    color: var(--copper-ink);
+    text-decoration: underline;
+    text-underline-offset: 7px;
+  }
+
+  .nav a:not(.btn):hover {
+    color: var(--copper-ink);
+  }
+
+  .menu-toggle {
+    display: none;
+    border: 1px solid var(--border-functional);
+    background: transparent;
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: var(--radius-control);
+    min-height: var(--target-min);
+  }
+
+  /* ---------- Button ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: var(--control-height);
+    padding: 13px 19px;
+    background: var(--cta-bg);
+    color: var(--cta-text);
+    border: 1px solid var(--cta-bg);
+    border-radius: var(--radius-control);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.4;
+    text-align: center;
+    max-width: 100%;
+    width: fit-content;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .btn:not(:disabled, [aria-disabled="true"]):hover {
+    background: var(--cta-hover-bg);
+    border-color: var(--cta-hover-bg);
+    color: var(--cta-hover-text);
+  }
+
+  .btn-secondary {
+    color: var(--text);
+    background: transparent;
+    border-color: var(--border-functional);
+  }
+
+  .btn-secondary:not(:disabled, [aria-disabled="true"]):hover {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--text);
+  }
+
+  /* Variante "dark": CTA de superficie oscura usable fuera de .dark */
+  .btn-dark {
+    background: var(--copper);
+    border-color: var(--copper);
+    color: var(--charcoal);
+  }
+
+  .btn-dark:not(:disabled, [aria-disabled="true"]):hover {
+    background: var(--ivory);
+    border-color: var(--ivory);
+    color: var(--charcoal);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background: var(--disabled);
+    border-color: var(--disabled);
+    color: var(--disabled-text);
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  .btn-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* ---------- TextLink ---------- */
+  .text-link {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .text-link-dark {
+    --link: var(--copper);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding-block: clamp(56px, 5.8vw, 88px);
+  }
+
+  .hero .stack {
+    gap: 24px;
+  }
+
+  .hero-lead {
+    font-size: clamp(16px, 1.55vw, 20px);
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .art {
+    min-width: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .art svg,
+  .art img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-block: 1px solid var(--border-decorative);
+    padding: 20px 0;
+    margin: 0;
+  }
+
+  .stats > div {
+    flex: 1;
+    min-width: 70px;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .stats dd {
+    margin: 0;
+    display: block;
+    font: 400 clamp(36px, 4vw, 58px) / 1.06 var(--font-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--text);
+  }
+
+  .stats dt {
+    color: var(--text-secondary);
+  }
+
+  /* ---------- Accordion ---------- */
+  .accordion details {
+    border-top: 1px solid var(--border-functional);
+    padding: 12px 0;
+  }
+
+  .accordion details:last-child {
+    border-bottom: 1px solid var(--border-functional);
+  }
+
+  .accordion summary {
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 2px;
+    align-items: center;
+    list-style: none;
+    min-height: var(--target-min);
+  }
+
+  .accordion-title {
+    font: inherit;
+    letter-spacing: inherit;
+    margin: 0;
+  }
+
+  .accordion summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .accordion summary::after {
+    content: "+";
+    font-size: 22px;
+    color: var(--link);
+    font-weight: 400;
+  }
+
+  .accordion details[open] summary::after {
+    content: "−";
+  }
+
+  .accordion .accordion-body {
+    padding: 8px 0 14px;
+    color: var(--text-secondary);
+  }
+
+  /* ---------- Breadcrumbs ---------- */
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 24px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .breadcrumbs li:not(:last-child)::after {
+    content: "/";
+    margin-left: 6px;
+  }
+
+  .breadcrumbs a {
+    color: var(--copper-ink);
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer .foot {
+    padding-block: 40px;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+  }
+
+  .site-footer nav ul {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-footer a {
+    min-height: var(--target-min);
+    display: inline-flex;
+    align-items: center;
+    color: var(--text);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1023px) {
+    .two {
+      gap: 28px;
+    }
+    .nav {
+      gap: 14px;
+    }
+    .nav a:not(.btn) {
+      font-size: 13px;
+    }
+    .logo {
+      width: 156px;
+    }
+    .section {
+      padding-block: 56px;
+    }
+    .hero {
+      padding-block: 64px;
+    }
+    .hero h1 {
+      font-size: clamp(44px, 6.8vw, 72px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .navrow {
+      min-height: 70px;
+      flex-wrap: wrap;
+      padding-block: 10px;
+      gap: 8px;
+    }
+    .menu-toggle {
+      display: block;
+    }
+    .nav[data-collapsible="true"] {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 8px 0;
+    }
+    .nav[data-collapsible="true"][data-open="true"] {
+      display: flex;
+    }
+    .nav .btn {
+      width: 100%;
+    }
+    .two {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .section {
+      padding-block: 48px;
+    }
+    .hero {
+      padding-block: 46px;
+    }
+    .hero h1 {
+      font-size: clamp(44px, 10.5vw, 60px);
+    }
+    .hero .stack {
+      gap: 18px;
+    }
+    .actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .actions .btn {
+      width: 100%;
+    }
+    .stats {
+      gap: 12px;
+    }
+    .stats dd {
+      font-size: 40px;
+    }
+    .site-footer .foot {
+      gap: 14px;
+    }
+    .site-footer nav ul {
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .stats > div {
+      min-width: 62px;
+    }
+    .stats dd {
+      font-size: 34px;
+    }
+    .logo {
+      width: 145px;
+    }
+    .hero h1 {
+      font-size: 43px;
+    }
+  }
+}

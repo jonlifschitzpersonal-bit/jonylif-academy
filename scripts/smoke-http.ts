@@ -15,6 +15,7 @@ const checks: Check[] = [
   { path: "/", status: 200 },
   { path: "/no-existe", status: 404 },
   { path: "/recursos/borrador-inexistente", status: 404 },
+  { path: "/laboratorio", status: 404 }, // el laboratorio solo existe en next dev
 ];
 
 const server = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
