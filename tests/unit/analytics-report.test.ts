@@ -45,7 +45,7 @@ describe("AN-08 · reporte semanal", () => {
       // Fuera de la ventana de maduración: no cuenta.
       row("roadmap_email_confirmed", "2027-01-20", { ...yt, cohort_date: "2027-01-05" }),
       // De una cohorte anterior aunque ocurra esta semana: no cuenta aquí.
-      row("roadmap_email_confirmed", "2027-01-05", { ...yt, cohort_date: "2026-12-30" }),
+      row("roadmap_email_confirmed", "2027-01-05", { ...yt, cohort_date: "2026-12-30", events: 3 }),
     ]);
     expect(totalOf(r)).toMatchObject({ roadmap_requests: "4", roadmap_confirmed: "2", roadmap_confirmation_rate: "0.500", cohort_status: "maduro" });
     expect(r.csv.find((x) => x.placement === "legacy_agents")).toMatchObject({ roadmap_requests: "4", roadmap_confirmed: "2" });

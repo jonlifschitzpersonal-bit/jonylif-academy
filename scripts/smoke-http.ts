@@ -71,7 +71,7 @@ try {
     if (!ok) failed++;
     console.log(`${ok ? "PASS" : "FAIL"} GET ${c.path} -> ${res.status} (esperado ${c.status}), x-robots-tag="${robots}"`);
   }
-  // Captación apagada: las API no aceptan nada aunque los pedidos vengan bien formados (DEV-09/10).
+  // Captación y analítica apagadas: las API no aceptan nada aunque los pedidos vengan bien formados (DEV-09/10).
   const posts: { path: string; headers: Record<string, string>; body: unknown }[] = [
     {
       path: "/api/intents",
@@ -85,6 +85,8 @@ try {
     },
     { path: "/api/confirm", headers: {}, body: { token: "A".repeat(43), purpose: "waitlist_course" } },
     { path: "/api/preferences", headers: {}, body: { token: "A".repeat(43), action: "unsubscribe" } },
+    // Analítica apagada por defecto (DEV-13): ni un evento válido se registra.
+    { path: "/api/events", headers: {}, body: { v: 1, name: "home_view", page: "home" } },
   ];
   for (const p of posts) {
     const api = await fetch(base + p.path, {
