@@ -1,5 +1,6 @@
 import { attributionFromSearch } from "@/domain/analytics/campaigns";
-import { ANALYTICS_SCHEMA_VERSION, type ClientEvent } from "@/domain/analytics/events";
+import type { ClientEvent } from "@/domain/analytics/events";
+import { ANALYTICS_SCHEMA_VERSION } from "@/domain/analytics/version";
 
 /**
  * Envío de eventos del navegador (DEV-13B, ADR-0015).

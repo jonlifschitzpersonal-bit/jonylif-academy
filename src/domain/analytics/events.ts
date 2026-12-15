@@ -13,7 +13,8 @@ import { CAMPAIGN_VALUE_RE } from "./campaigns";
  * - na: no se puede medir con honestidad hoy; el reporte lo informa como NA (D-S05-09).
  * - future: requiere una funcionalidad y una finalidad aprobadas que todavía no existen.
  */
-export const ANALYTICS_SCHEMA_VERSION = 1;
+export { ANALYTICS_SCHEMA_VERSION } from "./version.ts";
+import { ANALYTICS_SCHEMA_VERSION } from "./version.ts";
 
 /** Páginas canónicas: identificador de ruta, nunca el pathname (que podría llevar datos). */
 export const PAGE_KEYS = [
