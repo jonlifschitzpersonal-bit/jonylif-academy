@@ -10,6 +10,7 @@ import { Stats } from "@/components/ui/Stats";
 import { COURSE, HOME_FAQ, HOME_RESULTS, INSTRUCTOR, PLANNED_STATS, faqFor } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
 import { canonical } from "@/server/site";
+import { TrackView } from "@/components/analytics/TrackView";
 
 export const metadata: Metadata = {
   title: { absolute: "jonylif academy — Aprende a construir con inteligencia artificial" },
@@ -28,6 +29,7 @@ export default function HomePage() {
 
   return (
     <>
+      <TrackView name="home_view" page="home" />
       <Hero
         eyebrow="Academia de inteligencia artificial"
         title={

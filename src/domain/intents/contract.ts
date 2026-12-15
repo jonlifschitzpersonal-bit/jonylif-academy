@@ -23,6 +23,21 @@ export const intentRequestSchema = z.strictObject({
   email: z.string().max(EMAIL_MAX + 64),
   marketing: z.boolean(),
   notice_version: z.string().min(1).max(32),
+  /**
+   * Campaña de llegada (DEV-13), solo si la analítica del sitio está encendida. El navegador manda únicamente lo
+   * que pasó la lista cerrada; el servidor la vuelve a filtrar y descarta lo que no reconoce. No entra en la
+   * huella de idempotencia: no cambia la solicitud. Una campaña mal formada se descarta (nunca frena el alta).
+   */
+  campaign: z
+    .strictObject({
+      source: z.string().max(64),
+      medium: z.string().max(64),
+      campaign: z.string().max(64),
+      content: z.string().max(64).optional(),
+      term: z.string().max(64).optional(),
+    })
+    .optional()
+    .catch(undefined),
 });
 export type IntentRequest = z.infer<typeof intentRequestSchema>;
 

@@ -20,6 +20,9 @@ next-env.d.ts
 # correo fake local (DEV-10): mensajes con enlaces sintéticos, nunca al repo
 /.local-mail/
 
+# reportes de analítica (DEV-13): agregados internos, nunca al repo ni al sitio
+/reports/
+
 # logs (pueden contener datos sensibles)
 *.log
 npm-debug.log*

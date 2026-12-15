@@ -9,6 +9,7 @@ import { CAPTURE_NOTICE_VERSION, RECOVERY_TEXT } from "@/content/capture";
 import { COURSE } from "@/content/academy";
 import { captureOpen, marketingOpen } from "@/server/capture";
 import { privacyHref } from "@/server/privacy";
+import { TrackView } from "@/components/analytics/TrackView";
 
 export const metadata: Metadata = {
   title: "Lista de espera",
@@ -69,6 +70,8 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
             { label: "Lista de espera" },
           ]}
         />
+        {/* Solo cuando el formulario está visible (captación abierta en esta petición). */}
+        <TrackView name="waitlist_form_view" page="waitlist_form" />
         <CaptureFlow
           purpose="waitlist_course"
           noticeVersion={CAPTURE_NOTICE_VERSION}

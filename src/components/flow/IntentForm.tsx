@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { currentCampaign } from "@/components/analytics/send";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { FLOW_COPY, MARKETING_OPT_IN_HELP, MARKETING_OPT_IN_LABEL, RECOVERY_PATH, RECOVERY_TEXT, STATUS_TEXT } from "@/content/capture";
@@ -111,7 +112,12 @@ export function IntentForm({
     const signature = JSON.stringify([purpose, checked.key, wantsMarketing, noticeVersion]);
     if (!attempt.current || attempt.current.signature !== signature) attempt.current = { key: newKey(), signature };
     setPhase("submitting");
-    const outcome = await transport({ purpose, email, marketing: wantsMarketing, notice_version: noticeVersion }, attempt.current.key);
+    // Campaña de llegada (DEV-13): solo con analítica encendida y solo valores de la lista cerrada.
+    const campaign = currentCampaign();
+    const outcome = await transport(
+      { purpose, email, marketing: wantsMarketing, notice_version: noticeVersion, ...(campaign ? { campaign } : {}) },
+      attempt.current.key,
+    );
     switch (outcome.kind) {
       case "accepted":
         setSentMarketing(wantsMarketing);

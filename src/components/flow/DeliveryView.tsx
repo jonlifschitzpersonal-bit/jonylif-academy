@@ -1,3 +1,4 @@
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FLOW_COPY, RECOVERY_PATH } from "@/content/capture";
@@ -12,7 +13,14 @@ import { FlowSteps } from "./FlowSteps";
  * - Sin datos de la persona en pantalla ni en la URL.
  */
 export type DeliveryViewState =
-  | { kind: "authorized"; ttlMinutes: number; pdfBytes: number; fileError: boolean }
+  | {
+      kind: "authorized";
+      ttlMinutes: number;
+      pdfBytes: number;
+      fileError: boolean;
+      /** Entrega vigente, para medir el clic en «Descargar PDF» (DEV-13). Sin ella (laboratorio), no se mide. */
+      track?: { id: string; version: string };
+    }
   | { kind: "no_access"; ttlMinutes: number; recoveryOpen: boolean }
   | { kind: "denied" }
   | { kind: "service_error" };
@@ -44,10 +52,21 @@ export function DeliveryView({ state }: { state: DeliveryViewState }) {
               <a className="btn" href={DELIVERY_PATHS.guide}>
                 {T.openGuide}
               </a>
-              <a className="btn btn-secondary" href={DELIVERY_PATHS.pdf}>
-                {T.downloadPdf}
-                <span className="sr-only"> ({T.pdfMeta(Math.max(1, Math.round(state.pdfBytes / 1024)))})</span>
-              </a>
+              {state.track ? (
+                <TrackedLink
+                  className="btn btn-secondary"
+                  href={DELIVERY_PATHS.pdf}
+                  event={{ name: "roadmap_download_click", page: "roadmap_delivery", resource: state.track }}
+                >
+                  {T.downloadPdf}
+                  <span className="sr-only"> ({T.pdfMeta(Math.max(1, Math.round(state.pdfBytes / 1024)))})</span>
+                </TrackedLink>
+              ) : (
+                <a className="btn btn-secondary" href={DELIVERY_PATHS.pdf}>
+                  {T.downloadPdf}
+                  <span className="sr-only"> ({T.pdfMeta(Math.max(1, Math.round(state.pdfBytes / 1024)))})</span>
+                </a>
+              )}
             </div>
             <p className="flow-note">
               {T.pdfMeta(Math.max(1, Math.round(state.pdfBytes / 1024)))}. {T.readyScope}

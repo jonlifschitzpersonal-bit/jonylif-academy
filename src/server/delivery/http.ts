@@ -1,3 +1,4 @@
+import { analyticsContext, recordStandalone } from "@/server/analytics/record";
 import { DELIVERY_PATHS } from "@/content/delivery";
 import type { Delivery, DeliveryFormat } from "@/domain/catalog/delivery";
 import { deliveryOpenFor } from "@/server/capture";
@@ -78,9 +79,16 @@ export async function handleDeliveryFile(req: Request, format: DeliveryFormat, d
     return seeResult(env.APP_ORIGIN, DELIVERY_PATHS.fileError);
   }
 
-  // Evidencia técnica mínima: el servidor entregó la respuesta completa con el archivo verificado. No prueba
-  // lectura ni descarga terminada en el navegador; el evento de analítica (roadmap_delivery_success) es DEV-13.
+  // Evidencia técnica mínima: el servidor armó la respuesta con el archivo verificado. No prueba lectura ni
+  // descarga terminada en el navegador (por eso roadmap_download_success y roadmap_delivery_success son NA).
   deps.log("delivery.served", { format });
+  // Analítica (DEV-13): abrir la guía HTML con sesión vigente. Abrir no es leer. Nunca frena la entrega.
+  if (format === "html") {
+    await recordStandalone(deps.db(dbUrl), analyticsContext(env, (code) => deps.log("analytics.record_failed", { code })), {
+      name: "roadmap_guide_open",
+      resource: { id: delivery.id, version: delivery.version },
+    });
+  }
   const headers: Record<string, string> = {
     ...PRIVATE_HEADERS,
     "content-length": String(body.length),

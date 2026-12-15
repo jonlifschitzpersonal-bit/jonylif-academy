@@ -4,6 +4,7 @@ import { LibraryView } from "@/components/resources/LibraryView";
 import { publicCatalog } from "@/content/public-catalog";
 import { toSummary } from "@/server/resources";
 import { canonical } from "@/server/site";
+import { TrackView } from "@/components/analytics/TrackView";
 
 export const metadata: Metadata = {
   title: "Recursos gratuitos",
@@ -24,5 +25,10 @@ export default async function RecursosPage({
 }) {
   if (publicCatalog.resources.length === 0) notFound();
   const params = await searchParams;
-  return <LibraryView resources={publicCatalog.resources.map((r) => toSummary(r, BASE))} params={params} basePath={BASE} />;
+  return (
+    <>
+      <TrackView name="resource_list_view" page="resource_list" />
+      <LibraryView resources={publicCatalog.resources.map((r) => toSummary(r, BASE))} params={params} basePath={BASE} />
+    </>
+  );
 }

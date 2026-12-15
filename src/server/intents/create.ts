@@ -1,6 +1,8 @@
 import type { Db } from "@/server/db/client";
 import { withTransaction } from "@/server/db/client";
+import type { Attribution } from "@/domain/analytics/campaigns";
 import type { RequestablePurpose } from "@/domain/intents/contract";
+import { recordInTransaction, saveAttribution, type AnalyticsContext } from "@/server/analytics/record";
 import { requestMarketing } from "@/server/marketing/consent";
 import { issueVerification, requestNewLink, type IntentRef, type LinkPolicy } from "@/server/verification/issue";
 import { claimIdempotency, storeIdempotentResult, takeRateLimits, type RateBucket } from "./guards";
@@ -27,6 +29,8 @@ export type CreateIntentInput = {
   idempotencyKey: string;
   /** IP del cliente según el proxy de confianza; null si no hay proxy configurado. Nunca se guarda en claro. */
   clientIp: string | null;
+  /** Campaña ya saneada contra la lista cerrada (DEV-13). Solo se guarda con la analítica encendida. */
+  attribution?: Attribution | null;
 };
 
 export type CreateIntentResult =
@@ -50,6 +54,8 @@ export async function createIntent(
   limits: IntentLimits,
   input: CreateIntentInput,
   links: LinkPolicy,
+  /** Analítica (DEV-13): null = apagada. Un fallo al registrar nunca revierte el alta. */
+  analytics: AnalyticsContext | null = null,
 ): Promise<CreateIntentResult> {
   const keyHash = fingerprint(secret, "idempotency", CREATE_OPERATION, input.idempotencyKey);
   const payload = fingerprint(secret, "payload", input.purpose, input.emailKey, String(input.marketing), input.noticeVersion);
@@ -104,6 +110,13 @@ export async function createIntent(
           [contactId, input.purpose, input.noticeVersion],
         );
         await issueVerification(c, { id: created.rows[0]!.id, purpose: input.purpose, status: "accepted_pending" }, links);
+        // Evento de negocio en el punto exacto de la transición: solo una intención NUEVA cuenta como solicitud.
+        await saveAttribution(c, analytics, created.rows[0]!.id, input.attribution ?? null);
+        await recordInTransaction(c, analytics, {
+          name: input.purpose === "waitlist_course" ? "waitlist_signup_requested" : "roadmap_request",
+          page: input.purpose === "waitlist_course" ? "waitlist_form" : "roadmap",
+          attribution: input.attribution ?? null,
+        });
       } else {
         // Ya existía: respuesta neutral y la intención no cambia. Si sigue pendiente y pasó la espera mínima,
         // sale un enlace nuevo (como «Solicitar otro enlace»); si el curso ya está confirmado, nada.

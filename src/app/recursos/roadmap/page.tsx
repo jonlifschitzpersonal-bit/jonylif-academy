@@ -11,6 +11,7 @@ import { captureOpen, marketingOpen } from "@/server/capture";
 import { privacyHref } from "@/server/privacy";
 import { coverSrc } from "@/server/resources";
 import { canonical } from "@/server/site";
+import { TrackView } from "@/components/analytics/TrackView";
 
 const roadmap = publicCatalog.resources.find((r) => r.id === ROADMAP_ID) ?? null;
 
@@ -39,5 +40,10 @@ export default async function RoadmapPage({ searchParams }: { searchParams: Prom
       marketingOptIn={marketingOpen()}
     />
   );
-  return <RoadmapView resource={roadmap} cover={coverSrc(roadmap.cover)} basePath="/recursos" requestForm={requestForm} />;
+  return (
+    <>
+      <TrackView name="roadmap_view" page="roadmap" resource={{ id: roadmap.id, version: roadmap.version }} />
+      <RoadmapView resource={roadmap} cover={coverSrc(roadmap.cover)} basePath="/recursos" requestForm={requestForm} />
+    </>
+  );
 }

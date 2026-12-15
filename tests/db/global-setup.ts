@@ -19,6 +19,8 @@ export type DbInfo = {
   superPassword: string;
   appUser: string;
   appPassword: string;
+  reportingUser: string;
+  retentionUser: string;
   anonUser: string;
   authUser: string;
   rolePassword: string;
@@ -77,6 +79,8 @@ export default async function setup(project: TestProject) {
   const roles = new pg.Client({ connectionString: superUrl("postgres") });
   await roles.connect();
   await roles.query(`create role academy_app_test login inherit password '${rolePassword}' in role academy_app`);
+  await roles.query(`create role academy_reporting_test login inherit password '${rolePassword}' in role academy_reporting`);
+  await roles.query(`create role academy_retention_test login inherit password '${rolePassword}' in role academy_retention`);
   await roles.query(`create role anon_test login inherit password '${rolePassword}' in role anon`);
   await roles.query(`create role authenticated_test login inherit password '${rolePassword}' in role authenticated`);
   await roles.end();
@@ -86,6 +90,8 @@ export default async function setup(project: TestProject) {
     superPassword,
     appUser: "academy_app_test",
     appPassword: rolePassword,
+    reportingUser: "academy_reporting_test",
+    retentionUser: "academy_retention_test",
     anonUser: "anon_test",
     authUser: "authenticated_test",
     rolePassword,

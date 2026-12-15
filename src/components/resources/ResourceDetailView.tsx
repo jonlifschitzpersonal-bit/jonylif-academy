@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { EditorialSection } from "@/components/sections/EditorialSection";
 import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -23,13 +25,31 @@ export function ResourceDetailView({
   related,
   basePath,
   downloadsAvailable,
+  trackDownloads = false,
 }: {
   resource: PublicResource;
   cover: string | null;
   related: ResourceSummary[];
   basePath: `/${string}`;
   downloadsAvailable: boolean;
+  /** Medir el clic en «Descargar» (DEV-13). Solo en el sitio, no en el laboratorio. */
+  trackDownloads?: boolean;
 }) {
+  const downloadLink = (href: string, children: ReactNode, className?: string) =>
+    trackDownloads ? (
+      <TrackedLink
+        className={className}
+        href={href}
+        download
+        event={{ name: "resource_download_click", page: "resource_detail", resource: { id: resource.id, version: resource.version } }}
+      >
+        {children}
+      </TrackedLink>
+    ) : (
+      <a className={className} href={href} download>
+        {children}
+      </a>
+    );
   const canDownload = downloadsAvailable && resource.downloads.length > 0;
   const modules = resource.modules.filter((id) => MODULE_TITLES.has(id));
   const meta: [string, string][] = [
@@ -60,9 +80,7 @@ export function ResourceDetailView({
             <p className="hero-lead">{resource.description}</p>
             <div className="actions">
               {canDownload ? (
-                <a className="btn" href={resource.downloads[0]!.href} download>
-                  Descargar {FORMAT_LABELS[resource.downloads[0]!.format]}
-                </a>
+                downloadLink(resource.downloads[0]!.href, <>Descargar {FORMAT_LABELS[resource.downloads[0]!.format]}</>, "btn")
               ) : null}
               <ButtonLink href={basePath} variant="secondary">
                 Volver a la biblioteca
@@ -115,9 +133,7 @@ export function ResourceDetailView({
               {resource.downloads.map((d) => (
                 <li key={d.href}>
                   {canDownload ? (
-                    <a href={d.href} download>
-                      {FORMAT_LABELS[d.format]}
-                    </a>
+                    downloadLink(d.href, FORMAT_LABELS[d.format])
                   ) : (
                     <span>{FORMAT_LABELS[d.format]}</span>
                   )}

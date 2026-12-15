@@ -103,7 +103,15 @@ const schema = z
     /** Vigencia de cada enlace de baja (ADR-0014 §5: un año). Reutilizable mientras esté vigente. */
     UNSUBSCRIBE_TTL_DAYS: limit(365),
     PREFERENCES_LIMIT_PER_ORIGIN_10MIN: limit(30),
+    /**
+     * Analítica propia mínima (DEV-13, ADR-0015). Apagada por defecto. Encendida registra eventos sin datos de la
+     * persona en la base; en producción además exige el aviso de privacidad aprobado (gate Legal). Los eventos del
+     * navegador se fijan en el build (next.config.ts): cambiar este valor requiere volver a construir.
+     */
     ANALYTICS_ENABLED: flag,
+    /** Topes de eventos del navegador: por origen (proxy de confianza) y global diario (cuota de la base). */
+    ANALYTICS_LIMIT_PER_ORIGIN_10MIN: limit(120),
+    ANALYTICS_LIMIT_GLOBAL_DAY: limit(5000),
     /** Indexación por buscadores: solo tras aprobar el lanzamiento y el dominio (DEV-07, gate Lanzamiento). */
     INDEXING_ENABLED: flag,
   })
@@ -134,6 +142,9 @@ const schema = z
     }
     if (env.CAPTURE_ENABLED && !env.OUTBOX_ENCRYPTION_KEY) {
       ctx.addIssue({ code: "custom", message: "La captación requiere OUTBOX_ENCRYPTION_KEY" });
+    }
+    if (env.ANALYTICS_ENABLED && (!env.DATABASE_URL || !env.RATE_LIMIT_SECRET || env.RATE_LIMIT_SECRET.length < 32)) {
+      ctx.addIssue({ code: "custom", message: "ANALYTICS_ENABLED requiere DATABASE_URL y RATE_LIMIT_SECRET de al menos 32 caracteres" });
     }
     if (env.OUTBOX_ENCRYPTION_KEY && !isKey32(env.OUTBOX_ENCRYPTION_KEY)) {
       ctx.addIssue({ code: "custom", path: ["OUTBOX_ENCRYPTION_KEY"], message: "debe ser una clave de 32 bytes en base64" });
@@ -170,7 +181,16 @@ function isKey32(value: string): boolean {
 }
 
 /** Roles privilegiados que nunca atienden peticiones (P03 §4): dueño, superusuario o claves de servicio. */
-const PRIVILEGED_DB_USERS = new Set(["postgres", "supabase_admin", "service_role", "supabase_auth_admin", "academy_app"]);
+const PRIVILEGED_DB_USERS = new Set([
+  "postgres",
+  "supabase_admin",
+  "service_role",
+  "supabase_auth_admin",
+  "academy_app",
+  // Roles de reporte y retención (DEV-13): nunca atienden peticiones web.
+  "academy_reporting",
+  "academy_retention",
+]);
 
 function databaseUrlProblem(value: string): string | null {
   let url: URL;

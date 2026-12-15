@@ -23,6 +23,7 @@ import {
 import { publicCatalog } from "@/content/public-catalog";
 import { captureOpen } from "@/server/capture";
 import { canonical } from "@/server/site";
+import { TrackView } from "@/components/analytics/TrackView";
 
 export const metadata: Metadata = {
   title: COURSE.name,
@@ -43,6 +44,7 @@ export default async function CoursePage() {
 
   return (
     <>
+      <TrackView name="course_view" page="course" />
       <div className="wrap">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Formación" }]} />
       </div>

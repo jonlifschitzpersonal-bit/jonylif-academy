@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LINK_PURPOSES, type ConfirmResponse } from "@/domain/verification/link";
 import type { Delivery } from "@/domain/catalog/delivery";
+import { analyticsContext, type AnalyticsContext } from "@/server/analytics/record";
 import { linkOpenFor, marketingOpenFor } from "@/server/capture";
 import type { SessionPolicy } from "@/server/delivery/access";
 import { sessionCookie } from "@/server/delivery/cookie";
@@ -29,6 +30,7 @@ export type ConfirmDeps = {
     input: ConfirmInput,
     delivery: SessionPolicy | null,
     marketing: LinkPolicy | null,
+    analytics: AnalyticsContext | null,
   ) => Promise<ConfirmResult>;
   roadmapDelivery: Delivery | null;
   log: (event: string, detail?: Record<string, string | number>) => void;
@@ -74,7 +76,8 @@ export async function handleConfirm(req: Request, deps: ConfirmDeps): Promise<Re
       purpose: body.purpose,
       clientIp: ip,
     }, deps.roadmapDelivery ? { delivery: deps.roadmapDelivery, ttlMinutes: env.ACCESS_SESSION_TTL_MINUTES } : null,
-    marketingOpenFor(env) ? linkPolicy(env) : null);
+    marketingOpenFor(env) ? linkPolicy(env) : null,
+    analyticsContext(env, (code) => deps.log("analytics.record_failed", { code })));
   } catch (e) {
     deps.log("confirm.db_error", { code: sqlStateOf(e) });
     return reply(503, { error: "unavailable" });
