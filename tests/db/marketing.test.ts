@@ -8,6 +8,7 @@ import { createDb, type Db } from "@/server/db/client";
 import { createFakeSender } from "@/server/email/fake";
 import { createIntent, type CreateIntentInput, type IntentLimits } from "@/server/intents/create";
 import { resendLink } from "@/server/intents/resend";
+import { withdrawMarketing } from "@/server/marketing/consent";
 import { unsubscribe } from "@/server/marketing/unsubscribe";
 import { processOutbox, type WorkerConfig } from "@/server/outbox/worker";
 import { confirmToken } from "@/server/verification/confirm";
@@ -348,6 +349,27 @@ describe("novedades: consentimiento separado y baja (DEV-12)", () => {
       const choices = (await marketingHistory(email)).map((h) => h.choice);
       expect(choices.at(-1)).toBe("withdrawn");
     }
+  });
+
+  it("historial en orden real: una baja que empezó antes pero esperó a la confirmación queda después (ADR-0017)", async () => {
+    // Reproduce sin azar lo que la carrera de arriba produce a veces: la transacción de la baja empieza primero,
+    // la confirmación termina en el medio y la baja escribe al final. El historial tiene que mostrar ese orden.
+    const email = "orden@example.test";
+    const news = await subscribeFlow(email);
+    const { rows } = await su.query<{ id: string }>(`select id from academy.contacts where email_key = $1`, [email]);
+    const late = await db.connect();
+    try {
+      await late.query("begin");
+      await late.query("select now()"); // fija la hora de inicio de la transacción de la baja
+      await new Promise((r) => setTimeout(r, 20));
+      expect(await confirm(linkIn(news).token, "marketing")).toMatchObject({ kind: "confirmed" });
+      expect(await withdrawMarketing(late, rows[0]!.id, "v-baja")).toBe("withdrawn");
+      await late.query("commit");
+    } finally {
+      late.release();
+    }
+    expect(await pref(email)).toMatchObject({ state: "opted_out", evidence: "withdrawn" });
+    expect((await marketingHistory(email)).map((h) => h.choice)).toEqual(["requested", "confirmed", "withdrawn"]);
   });
 
   it("carrera alta/recuperación/confirmación del curso: sin interbloqueos (mismo orden de bloqueos)", async () => {
