@@ -22,8 +22,8 @@ Flags de la candidata, todos apagados por defecto: captación, entrega de R00, n
 | Fase | Qué incluye | Qué necesito del propietario | Estado |
 |---|---|---|---|
 | A0 local | Este plan, verificación de la candidata y empaquetado local | Nada más (ya pedido: «seguí con DEV-15») | EN CURSO |
-| A1 diagnóstico | SSH **de solo lectura**, comandos de §3, informe saneado | Ver §3.1 | ESPERA APROBACIÓN |
-| A2 staging | Usuario de servicio, runtime, plantilla Hestia propia, unidad o Compose, backups previos | Plan exacto que sale de A1, ventana y rollback | No empieza sin A1 |
+| A1 diagnóstico | SSH **de solo lectura**, comandos de §3, informe saneado | Aprobado el 2026-12-15 | HECHO: [diagnóstico](diagnostico-vps.md), [ADR-0018](../decisions/ADR-0018-runtime-hostinger.md) |
+| A2 staging | Operaciones de §8 | Aprobación de §8, ventana y decisiones de §6 | ESPERA APROBACIÓN |
 | A3 integraciones | Base aislada de staging (Supabase u otra), dominio/subdominio de staging, acceso autenticado | Autorización por servicio | No empieza sin A2 |
 
 Producción (A4) y recursos (A5) son DEV-16 y DEV-17.
@@ -99,6 +99,8 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 
 ## 6. Decisiones que necesito
 
+> **Actualización 2026-12-15:** la 1 quedó aprobada y hecha (A1). Las demás siguen abiertas; se suman las de §8.
+
 1. **Aprobación de A1** con los datos de §3.1 (alias, usuario, dónde guardo el inventario crudo).
 2. **Dónde se construye el artefacto Linux.** Recomiendo (a): 
    - (a) un workflow de GitHub Actions **manual** (`workflow_dispatch`) en `ubuntu-24.04` que construye, verifica y sube el artefacto con 1 día de retención; lo bajo, verifico hashes y lo transfiero. Sin secretos y sin desplegar. Como el repo es público, cualquiera con cuenta de GitHub puede bajar ese artefacto durante ese día: contiene solo código que ya es público y el catálogo vacío;
@@ -112,5 +114,63 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 | ID | Estado | Nota |
 |---|---|---|
 | ST-01 | PASS con 2 correcciones | Candidata identificada. Pendiente: mergear PR #14 y esta rama, y repetir `check` sobre ese `main` |
-| ST-02 | BLOCKED | Espera aprobación A1 |
-| ST-03 a ST-12 | NOT RUN | Dependen de A1/A2/A3 |
+| ST-02 | PASS | [Diagnóstico](diagnostico-vps.md) de solo lectura; host y permisos verificados; inventario crudo fuera del repo |
+| ST-03 | EN REVISIÓN | ADR-0018 propuesto: runtime, recursos, red, costo y rollback. Falta aprobación |
+| ST-04 a ST-12 | NOT RUN | Dependen de A2/A3 |
+
+## 8. A2 — Operaciones exactas propuestas (cada una con su reversión)
+
+Tras A1, el §5 se concreta así: entrada por **Cloudflare Tunnel + Access** en vez de un vhost de Hestia (ADR-0018). Nada de esto se ejecuta sin aprobación.
+
+**Antes, en local (no necesita el VPS):**
+- L1. Validación de Cloudflare Access en el origen (JWT, con pruebas), apagada fuera de staging.
+- L2. Empaquetado `standalone` con manifiesto y SHA-256, y control de artefacto.
+- L3. Workflow manual de build en Linux x64 (si se aprueba la opción (a) de la decisión 2).
+- L4. Arranque del artefacto exacto y smoke en Linux (en el runner de CI).
+
+**Chequeo previo en el VPS (solo lectura):**
+- P1. Última subida correcta a R2 y snapshot vigente (lo confirma el propietario).
+- P2. Baseline: load, RAM, puertos y respuesta de los sitios por Cloudflare.
+
+**En el VPS** (ventana a elección; unos 30 min; ningún servicio existente se reinicia):
+
+| # | Operación | Reversión |
+|---|---|---|
+| V1 | Crear usuario de sistema `jonylif-academy` (sin shell ni home) | `userdel jonylif-academy` |
+| V2 | Crear `/opt/jonylif-academy/{runtime,releases}` y `/etc/jonylif-academy/` | Borrar esas carpetas |
+| V3 | Copiar Node 24 oficial (SHA-256 verificado) a `runtime/` | Borrar `runtime/` |
+| V4 | Copiar el artefacto (SHA-256 verificado) a `releases/<commit>/` y enlazar `current` | Borrar la release |
+| V5 | Escribir `staging.env`: `APP_ENV=staging`, flags apagados, sin base ni correo real, más el `aud` de Access | Borrar el archivo |
+| V6 | Instalar y arrancar `jonylif-academy-staging.service` en `127.0.0.1:3000` | `systemctl disable --now` y borrar la unidad |
+| V7 | Smoke local en el VPS: responde en loopback y rechaza sin JWT de Access | — |
+
+**En Cloudflare:**
+
+| # | Operación | Reversión |
+|---|---|---|
+| C1 | Guardar la configuración actual del túnel (privado) | — |
+| C2 | Crear la app de Access para el hostname de staging (solo el correo del propietario) | Borrar la app |
+| C3 | Agregar la regla `hostname de staging → http://127.0.0.1:3000` al túnel, dejando igual las otras | Reescribir la configuración de C1 |
+| C4 | Verificar enseguida que el panel sigue respondiendo por el túnel | Si falla: C3 atrás de inmediato |
+
+**Después:**
+- S1. Smoke externo:
+  - sin sesión de Access, el hostname redirige al login;
+  - con sesión, el sitio responde;
+  - una petición directa al origen sin JWT da 403.
+- S2. Se repite la baseline P2 y se compara.
+
+**Me detengo si:**
+- el panel deja de responder;
+- la load del VPS sube de forma sostenida por la academia;
+- algún sitio cambia su respuesta;
+- algo se sale de esta lista.
+
+**Decisiones nuevas para A2:**
+- **D5. Hostname de staging:** un subdominio de una zona propia que ya está en Cloudflare, o esperar al dominio de la academia.
+- **D6. Túnel:** agregar la regla al túnel existente del panel (recomendado: cero servicios nuevos) o crear un segundo túnel con su propio conector.
+- **D7. Recursos:** `CPUQuota=50%`, `MemoryMax=768M`, `Nice=10` como punto de partida.
+
+**Fuera de A2:**
+- **A3:** base de staging, timers del outbox y del estado operativo, y correo real.
+- **DEV-16:** producción, dominio público y backups de la base.
