@@ -11,6 +11,17 @@ const flag = z
   .default("false")
   .transform((v) => v === "true");
 
+/** Entero positivo opcional desde el entorno (límites configurables). */
+const limit = (fallback: number) =>
+  z
+    .string()
+    .regex(/^[1-9][0-9]{0,6}$/, "debe ser un entero positivo")
+    .optional()
+    .transform((v) => (v === undefined || v === "" ? fallback : Number(v)));
+
+/** Nombre de cabecera HTTP (solo la que fija el proxy de confianza; nunca una que pueda enviar el cliente sin filtrar). */
+const HEADER_NAME_RE = /^[a-z0-9-]{1,64}$/;
+
 const schema = z
   .object({
     APP_ENV: z.enum(["local", "ci", "staging", "production"]).default("local"),
@@ -25,6 +36,26 @@ const schema = z
       .optional()
       .transform((v) => (v === "" ? undefined : v)),
     CAPTURE_ENABLED: flag,
+    /**
+     * Clave para las huellas HMAC de límites de frecuencia e idempotencia (DEV-09). Solo servidor; ≥ 32 caracteres.
+     * Sin ella no se puede activar la captación.
+     */
+    RATE_LIMIT_SECRET: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
+    /**
+     * Cabecera con la IP del cliente que escribe el proxy de confianza (p. ej. x-real-ip en el nginx de HestiaCP).
+     * Vacía (local): no hay límite por origen, solo por correo y global. Se define en staging (DEV-15).
+     */
+    TRUSTED_IP_HEADER: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" || v === undefined ? undefined : v.toLowerCase())),
+    /** Límites de altas (propuesta aprobada para DEV-09; se revisan en el gate Captación). */
+    INTENT_LIMIT_PER_ORIGIN_10MIN: limit(10),
+    INTENT_LIMIT_PER_EMAIL_HOUR: limit(5),
+    INTENT_LIMIT_GLOBAL_DAY: limit(60),
     ROADMAP_DELIVERY_ENABLED: flag,
     ANALYTICS_ENABLED: flag,
     /** Indexación por buscadores: solo tras aprobar el lanzamiento y el dominio (DEV-07, gate Lanzamiento). */
@@ -39,6 +70,19 @@ const schema = z
     }
     if ((env.CAPTURE_ENABLED || env.ROADMAP_DELIVERY_ENABLED) && !env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", message: "La captación y la entrega requieren DATABASE_URL" });
+    }
+    if (env.CAPTURE_ENABLED && (!env.RATE_LIMIT_SECRET || env.RATE_LIMIT_SECRET.length < 32)) {
+      ctx.addIssue({ code: "custom", message: "La captación requiere RATE_LIMIT_SECRET de al menos 32 caracteres" });
+    }
+    // Sin verificación por correo (DEV-10) una alta no puede llegar a la persona: la captación solo se prueba en local/CI.
+    if (env.CAPTURE_ENABLED && (env.APP_ENV === "staging" || env.APP_ENV === "production")) {
+      ctx.addIssue({
+        code: "custom",
+        message: "CAPTURE_ENABLED no se admite en staging ni producción hasta implementar la verificación (DEV-10)",
+      });
+    }
+    if (env.TRUSTED_IP_HEADER && !HEADER_NAME_RE.test(env.TRUSTED_IP_HEADER)) {
+      ctx.addIssue({ code: "custom", path: ["TRUSTED_IP_HEADER"], message: "debe ser un nombre de cabecera" });
     }
     if (env.DATABASE_URL) {
       const db = databaseUrlProblem(env.DATABASE_URL);

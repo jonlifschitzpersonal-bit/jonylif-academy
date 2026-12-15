@@ -1,6 +1,6 @@
 # ADR-0010 — Modelo de datos de captación, migraciones y PostgreSQL local
 
-- **Estado:** Implementada, en revisión (DEV-08)
+- **Estado:** Aprobada (DEV-08, PR #7 mergeado)
 - **Fecha:** 2026-12-15
 - **Contexto:** S05_P03 §4 y §10 (BE-01, BE-02, BE-04, BE-07, BE-10), `specs/flow-contracts.md`. No hay Docker en la PC (Windows 10 1909; Docker Desktop exige 22H2). El propietario eligió **PostgreSQL embebido** para las pruebas locales.
 

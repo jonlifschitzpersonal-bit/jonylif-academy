@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { Hero } from "@/components/sections/Hero";
@@ -19,17 +20,19 @@ const ROADMAP_FAQ = [
 
 /**
  * Roadmap (R00), página especial (DEV-06). Solo se renderiza si R00 está publicado. El mapa de niveles se
- * consulta libremente; la guía completa necesita el flujo de entrega (DEV-11), que reemplazará el panel
- * informativo por el formulario real.
+ * consulta libremente; la guía completa se solicita con `requestForm` (DEV-09), presente solo si la captación
+ * del roadmap está abierta. Sin él, panel informativo. La entrega en sí es DEV-11.
  */
 export function RoadmapView({
   resource,
   cover,
   basePath,
+  requestForm,
 }: {
   resource: PublicResource;
   cover: string | null;
   basePath: `/${string}`;
+  requestForm?: ReactNode;
 }) {
   const eyebrow = sectionCounter(2);
   const totalModules = PROGRAM.reduce((n, l) => n + l.modules.length, 0);
@@ -83,14 +86,16 @@ export function RoadmapView({
       <EditorialSection id="obtener" tone="dark" eyebrow={eyebrow("Obtener la guía")} title="Llévate el recorrido completo">
         <div className="two">
           <p>La lista de espera del curso es independiente de esta guía.</p>
-          <div className="panel">
-            <p className="eyebrow">Paso siguiente</p>
-            <h3>Entrega de la guía en preparación</h3>
-            <p>
-              La guía completa todavía no se puede solicitar. Mientras tanto, puedes consultar el mapa de aprendizaje en
-              esta página.
-            </p>
-          </div>
+          {requestForm ?? (
+            <div className="panel">
+              <p className="eyebrow">Paso siguiente</p>
+              <h3>Entrega de la guía en preparación</h3>
+              <p>
+                La guía completa todavía no se puede solicitar. Mientras tanto, puedes consultar el mapa de aprendizaje en
+                esta página.
+              </p>
+            </div>
+          )}
         </div>
       </EditorialSection>
 
