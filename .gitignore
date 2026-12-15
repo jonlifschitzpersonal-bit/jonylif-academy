@@ -3,6 +3,8 @@
 
 # builds
 /.next/
+# releases armadas por package:release (DEV-15): nunca al repo
+/release/
 /out/
 /build/
 *.tsbuildinfo

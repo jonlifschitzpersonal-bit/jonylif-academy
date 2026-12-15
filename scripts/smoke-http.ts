@@ -4,6 +4,7 @@
  * Requiere `npm run build` previo. Uso: npm run smoke
  */
 import { spawn, spawnSync } from "node:child_process";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const port = Number(process.env.SMOKE_PORT ?? 3100);
@@ -34,10 +35,17 @@ const checks: Check[] = [
   { path: "/recursos/roadmap/descarga", status: 404 },
 ];
 
-const server = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
-  stdio: ["ignore", "pipe", "pipe"],
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
-});
+
+/** `next start` sobre el build, o el artefacto armado (`SMOKE_SERVER_DIR`, DEV-15) con su propio `node server.js`. */
+function serverCommand(port: number, env: NodeJS.ProcessEnv) {
+  const dir = process.env.SMOKE_SERVER_DIR;
+  if (dir) {
+    return { args: [join(resolve(dir), "server.js")], env: { ...env, PORT: String(port), HOSTNAME: "127.0.0.1" }, cwd: resolve(dir) };
+  }
+  return { args: [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], env, cwd: process.cwd() };
+}
+const cmd = serverCommand(port, { ...process.env, NEXT_TELEMETRY_DISABLED: "1" });
+const server = spawn(process.execPath, cmd.args, { stdio: ["ignore", "pipe", "pipe"], env: cmd.env, cwd: cmd.cwd });
 let serverLog = "";
 server.stdout.on("data", (d) => (serverLog += d));
 server.stderr.on("data", (d) => (serverLog += d));
