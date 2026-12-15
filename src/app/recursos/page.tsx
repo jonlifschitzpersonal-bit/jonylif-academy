@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { LibraryView } from "@/components/resources/LibraryView";
+import { publicCatalog } from "@/content/public-catalog";
+import { toSummary } from "@/server/resources";
+
+export const metadata: Metadata = {
+  title: "Recursos gratuitos",
+  description: "Plantillas, guías y herramientas para llevar tus conocimientos de IA a la práctica.",
+};
+
+const BASE = "/recursos";
+
+/**
+ * Biblioteca pública. Sin recursos aprobados no hay destino operativo: responde 404 real
+ * (no una página de preparación) y el enlace sigue oculto en la navegación.
+ */
+export default async function RecursosPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  if (publicCatalog.resources.length === 0) notFound();
+  const params = await searchParams;
+  return <LibraryView resources={publicCatalog.resources.map((r) => toSummary(r, BASE))} params={params} basePath={BASE} />;
+}

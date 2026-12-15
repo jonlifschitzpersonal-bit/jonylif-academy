@@ -115,6 +115,8 @@ test.describe("curso", () => {
     await expect(items.last()).toHaveText("Construye tu propio sistema de IA");
     const numbers = await program.locator("ol").evaluateAll((ols) => ols.map((o) => (o as HTMLOListElement).start));
     expect(numbers).toEqual([1, 4, 7, 9]);
+    // El número es visible (el reset de Tailwind quitaba los marcadores de lista).
+    await expect(program.locator("ol").first()).toHaveCSS("list-style-type", "decimal");
     await expect(page.getByRole("button", { name: "Ocultar todos los módulos" })).toBeVisible();
     await page.getByRole("button", { name: "Ocultar todos los módulos" }).click();
     await expect(program.locator("details[open]")).toHaveCount(0);

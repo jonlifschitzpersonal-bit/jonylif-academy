@@ -465,9 +465,11 @@
     color: var(--copper-ink);
   }
 
+  /* El reset de Tailwind quita los números de las listas: se restauran donde el orden es contenido. */
   .curriculum ol {
     margin: 0;
     padding-left: 30px;
+    list-style: decimal;
   }
 
   .curriculum li {
@@ -496,6 +498,183 @@
     border: 1px solid var(--stone);
   }
 
+  /* ---------- Recursos (DEV-06) ---------- */
+  .resource-card {
+    border: 1px solid var(--stone);
+    background: var(--paper);
+    padding: 0 0 18px;
+    gap: 10px;
+  }
+
+  .resource-card > *:not(.resource-cover) {
+    margin-inline: 18px;
+  }
+
+  .resource-cover {
+    display: grid;
+    place-items: center;
+    width: 100%; /* dentro de .art (grilla centrada) se encogía al tamaño del contenido */
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--stone);
+  }
+
+  .resource-card .resource-cover {
+    border: 0;
+    border-bottom: 1px solid var(--stone);
+  }
+
+  .resource-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .resource-cover-id {
+    font: 400 clamp(40px, 5vw, 64px) / 1 var(--font-display);
+    color: var(--warm-grey);
+  }
+
+  .stage {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .filters label {
+    display: grid;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .filters input,
+  .filters select {
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--warm-grey);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    color: var(--charcoal);
+    font-size: 15px;
+  }
+
+  .resultrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .note-block {
+    display: grid;
+    gap: 10px;
+    border-left: 2px solid var(--link);
+    padding: 10px 14px;
+    color: var(--text-secondary);
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    margin: 0;
+  }
+
+  .meta div {
+    border-top: 1px solid var(--stone);
+    padding: 10px 0;
+    min-width: 0;
+  }
+
+  .meta dt {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .meta dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .two-top {
+    align-items: start;
+  }
+
+  .steps-list {
+    margin: 0;
+    padding-left: 22px;
+    list-style: decimal;
+    display: grid;
+    gap: 6px;
+  }
+
+  .file-list,
+  .related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .file-list li,
+  .related-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--stone);
+    overflow-wrap: anywhere;
+  }
+
+  .related-list li {
+    justify-content: flex-start;
+    align-items: baseline;
+  }
+
+  .related-list a {
+    color: var(--text);
+    min-height: var(--target-min);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .level-map {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .level-step {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
+    border-top: 1px solid var(--warm-grey);
+    padding: 18px 0;
+  }
+
+  .level-number {
+    font: 400 48px / 1 var(--font-display);
+    color: var(--copper-ink);
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 1023px) {
     .two {
@@ -519,8 +698,12 @@
     .hero h1 {
       font-size: clamp(44px, 6.8vw, 72px);
     }
-    .cards {
+    .cards,
+    .level-map {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filters {
+      grid-template-columns: 1fr 1fr;
     }
   }
 
@@ -549,9 +732,18 @@
       width: 100%;
     }
     .two,
-    .cards {
+    .cards,
+    .level-map,
+    .filters {
       grid-template-columns: 1fr;
       gap: 22px;
+    }
+    .filters input,
+    .filters select {
+      font-size: 16px;
+    }
+    .filters .btn {
+      width: 100%;
     }
     .portrait {
       min-height: 190px;

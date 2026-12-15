@@ -1,0 +1,14 @@
+# ADR-0008 — Biblioteca, fichas y roadmap (DEV-06)
+
+- **Fecha:** 2026-12-15 · **Aprobador:** pendiente de revisión del propietario · **Estado:** implementada
+
+## Decisiones
+1. **Sin recursos aprobados, 404 real.** `/recursos`, `/recursos/[slug]` y `/recursos/roadmap` responden 404 mientras la proyección pública no tenga el recurso. No se sirve una página «de preparación» (P02 §6.2 prefiere ocultar). El enlace «Recursos» sigue oculto en la navegación. Hoy los 7 recursos están en borrador, así que todo es 404; el E2E lo verifica, junto con que ningún título ni slug de borrador aparezca.
+2. **Una sola fuente.** Las páginas leen únicamente `src/content/catalog.public.json`, la proyección verificada de DEV-03. Las fichas se generan con `generateStaticParams` y `dynamicParams = false`, así que cualquier slug que no esté publicado es 404 sin render dinámico. Las tarjetas reciben un resumen armado en el servidor, no el recurso completo.
+3. **Filtros en la URL con un formulario GET.** `?q`, `?tema` y `?nivel` funcionan sin JavaScript, se pueden compartir, y «atrás» los conserva. Con JavaScript, los select se envían solos y los campos vacíos no ensucian la URL. Los valores desconocidos se ignoran. La búsqueda mira título y descripción, sin distinguir acentos ni mayúsculas, y los filtros se combinan con AND.
+4. **Temáticas derivadas de los datos.** El prototipo filtra por «Fundamentos, Agentes, Contexto, Aplicaciones», pero el catálogo usa «Agentes, Aplicaciones, Configuración, Contexto, Evaluación, Guía y diagnóstico». Las opciones del filtro salen de los recursos publicados, así nunca hay una opción sin resultados. Queda una inconsistencia del handoff para que el propietario decida la taxonomía final.
+5. **Nivel «todos».** Un recurso para todos los niveles aparece con cualquier filtro de nivel.
+6. **Descargas cerradas por código.** `DOWNLOADS_AVAILABLE = false` (`src/content/delivery.ts`) hasta la publicación por recurso (DEV-17). Mientras tanto, las fichas listan los formatos y tamaños, sin enlace. No es un flag de entorno: habilitarlo exige un cambio revisado.
+7. **Roadmap.** Página especial que se muestra solo con R00 publicado. El mapa de 4 niveles sale del programa académico, y el formato y los requisitos salen de la proyección. La solicitud de la guía es un panel informativo sin formulario hasta DEV-11.
+8. **Revisión con datos ficticios.** `/laboratorio/recursos` (biblioteca, ficha y roadmap) usa fixtures inventados validados con el esquema público. Solo existe en `next dev`. La licencia de los fixtures lleva el marcador del laboratorio, así que `check:artifacts` detectaría si llegaran a un build. No hay `?preview`, rutas ocultas ni flags en el build público.
+9. **Copy del 404.** Se alineó con el handoff: «No encontramos esa página.» (DEV-04 decía «esta página», sin punto).
