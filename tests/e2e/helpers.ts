@@ -16,6 +16,17 @@ export async function expectNoHorizontalOverflow(page: Page) {
 
 /** axe-core con reglas WCAG 2.0, 2.1 y 2.2 A/AA (incluye contraste y tamaño de objetivo desde DEV-14). Detecta, no certifica. */
 export async function expectNoAxeViolations(page: Page) {
+  // Medir el estado final, no uno intermedio: el botón pasa de deshabilitado a habilitado (o a hover) con una
+  // transición de color de 0,15 s y axe llegó a medir los colores a mitad de camino (DEV-14).
+  // Solo las finitas: una animación infinita (p. ej. un indicador de carga) no termina nunca.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
   expect(summary, summary.join("\n")).toEqual([]);
