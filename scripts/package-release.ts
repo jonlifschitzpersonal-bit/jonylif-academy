@@ -120,5 +120,8 @@ writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\
 const bytes = manifest.files.reduce((n, f) => n + f.bytes, 0);
 console.log(`Release ${commit.slice(0, 12)} en ${relative(root, out)}: ${files.length} archivos, ${(bytes / 1048576).toFixed(1)} MiB`);
 console.log(`Marcadores revisados: ${markers.length}. Sin .env, mapas de fuente, ZIP/PDF ni material privado.`);
-if (skipped.length > 0) console.log(`Fuera de la release (rastreado por Next, no permitido): ${skipped.sort().join(", ")}`);
+if (skipped.length > 0) {
+  // public/ y los archivos de los procesos se copian aparte, desde el proyecto; el resto no entra.
+  console.log(`No tomado del rastreo de Next: ${skipped.sort().join(", ")}`);
+}
 if (!manifest.worktree_clean) console.warn("ATENCIÓN: hay cambios sin commitear; esta release no corresponde exactamente al commit.");

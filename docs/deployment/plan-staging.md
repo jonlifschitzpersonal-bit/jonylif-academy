@@ -122,7 +122,7 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 
 Tras A1, el §5 se concreta así: entrada por **Cloudflare Tunnel + Access** en vez de un vhost de Hestia (ADR-0018). Nada de esto se ejecuta sin aprobación.
 
-**Antes, en local (no necesita el VPS):**
+**Antes, en local (no necesita el VPS):** aprobado por el propietario el 2026-12-15. L1 y L2 hechos y probados en local. L3 escrito; L3 y L4 corren cuando el workflow esté en `main`.
 - L1. Validación de Cloudflare Access en el origen (JWT, con pruebas), apagada fuera de staging.
 - L2. Empaquetado `standalone` con manifiesto y SHA-256, y control de artefacto.
 - L3. Workflow manual de build en Linux x64 (si se aprueba la opción (a) de la decisión 2).

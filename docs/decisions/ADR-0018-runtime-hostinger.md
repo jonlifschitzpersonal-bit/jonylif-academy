@@ -48,6 +48,30 @@ El VPS es compartido con unos 25 sitios de terceros, la mayoría WordPress, bajo
   - manifiesto con commit, versión de Node, arquitectura y SHA-256 de cada archivo.
 - **Control:** `check:artifacts` se aplica también al artefacto.
 
+## Implementación local (2026-12-15, aprobada por el propietario)
+- **`src/proxy.ts` y `src/server/access/`:** validación del JWT sin dependencias nuevas.
+  - Las claves del equipo se guardan en memoria 10 minutos; ante una clave nueva se vuelven a pedir, como mucho una vez cada 30 segundos.
+  - Sin claves, responde 503: nunca deja pasar.
+  - Variables: `ACCESS_ENFORCED`, `ACCESS_TEAM_DOMAIN` y `ACCESS_AUD`.
+  - **`APP_ENV=staging` exige `ACCESS_ENFORCED`:** sin eso, la configuración es inválida y el proxy responde 503 a todo.
+  - Dos pruebas de `env` que usaban staging sin Access reciben ahora esa configuración. Lo que comprueban no cambió.
+- **Efecto del proxy en todos los entornos:** Next guarda en memoria el cuerpo de cada petición para clonarlo (10 MB por defecto). Se acota con `proxyClientMaxBodySize: "16kb"`.
+  - Más allá del tope, Next recorta el cuerpo y la API dejaba de ver su tamaño real: las 5 pruebas de 256 KiB pasaron de 413 a 400. Se detectó en `npm run check`.
+  - **Corrección:** el proxy responde el mismo 413 (`{"error":"invalid_request"}`, `no-store`) cuando el `Content-Length` declarado supera 16 KB.
+  - **Límite conocido:** un cuerpo sin `Content-Length` (chunked) de más de 16 KB llega recortado y la API lo rechaza con 400 en vez de 413. Sigue rechazado y sin efecto en la base. Los navegadores siempre envían `Content-Length` con `fetch` y JSON.
+- **`npm run smoke:access`** (en `check` y en la CI): sobre el build real, en staging responden 403 sin token, con token mal formado y con `alg: none` las páginas, el 404, robots, sitemap, el ícono, un archivo de `_next/static` y la API. Sin configuración, todo da 503. El build se hace sin esas variables: confirma que se leen al arrancar.
+- **`npm run package:release`** (con `NEXT_OUTPUT=standalone`):
+  - Turbopack rastrea todo el proyecto por la ruta de la guía, y Next copia los `.env` al standalone. Por eso la release se arma con **lista de permitidos**: `server.js`, `package.json`, `.next` del servidor, `node_modules` rastreados (25 paquetes), `.next/static`, `public/` y los 19 archivos de los procesos del servidor.
+  - Además, `outputFileTracingExcludes` saca `docs`, `tests`, `reports`, `test-results` y similares del standalone.
+  - **Falla si** hay un `.env`, un mapa de fuente, un ZIP o PDF, o un marcador privado en lo que atiende la web (todos los marcadores, incluido el catálogo privado si está).
+  - **Los procesos del servidor** no se sirven por HTTP y tienen que ser idénticos a lo versionado en git. Se escanean con los marcadores estáticos, porque la plantilla del correo de R00 nombra el recurso y ya está en el repo público.
+  - **Manifiesto:** commit, árbol limpio, Node, plataforma, Next, destino y SHA-256 de cada archivo.
+  - **Prueba local** (Windows, valida el mecanismo): 1.768 archivos y 20,4 MiB. Los dos smokes pasan con `node server.js` del artefacto, y los procesos arrancan desde la release.
+- **`.github/workflows/release-artifact.yml`:**
+  - solo `workflow_dispatch`, Ubuntu 24.04 x64, sin secretos;
+  - verifica, construye, arma, prueba el artefacto arrancado, empaqueta con SHA-256 y lo guarda 1 día;
+  - GitHub solo permite dispararlo cuando el archivo está en `main`.
+
 ## Consecuencias
 - **Costo incremental:** USD 0. Túnel y Access en plan Free (Access gratis hasta 50 usuarios).
 - **Huella en el servidor:**
