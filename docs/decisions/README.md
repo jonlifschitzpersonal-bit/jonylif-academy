@@ -14,6 +14,7 @@ Append-only: no se borra ni se reescribe una decisión. Si una cambia, se agrega
 | [ADR-0008](ADR-0008-biblioteca-fichas-roadmap.md) | Biblioteca, fichas y roadmap | Aprobada (PR #5; temáticas del catálogo) | 2026-12-15 |
 | [ADR-0009](ADR-0009-auxiliares-seo.md) | Ayuda, legales, 404, metadata, robots y sitemap | Aprobada (PR #6) | 2026-12-15 |
 | [ADR-0010](ADR-0010-modelo-datos.md) | Modelo de datos de captación, migraciones y PostgreSQL local | Aprobada (PR #7) | 2026-12-15 |
-| [ADR-0011](ADR-0011-solicitudes.md) | Solicitudes: API, idempotencia, límites y formularios | Implementada, en revisión | 2026-12-15 |
+| [ADR-0011](ADR-0011-solicitudes.md) | Solicitudes: API, idempotencia, límites y formularios | Aprobada (PR #8); reemplazada en parte por ADR-0012 | 2026-12-15 |
+| [ADR-0012](ADR-0012-verificacion-correo.md) | Verificación por correo, recuperación y outbox | Implementada, en revisión | 2026-12-15 |
 
-Heredadas y aún como **propuesta** (S05_P01 V3 §13): D-S05-02 (Supabase sin Auth), D-S05-03 (VPS Hostinger), D-S05-04 (Resend, fake primero), D-S05-05 (privado por defecto), D-S05-06 (token 30 min / sesión 15 min), D-S05-07 (analytics sin PII y desactivado), D-S05-08 (0 USD incrementales). Cada una se confirma en su ticket.
+Heredadas y aún como **propuesta** (S05_P01 V3 §13): D-S05-02 (Supabase sin Auth), D-S05-03 (VPS Hostinger), D-S05-04 (Resend, fake primero; el adaptador existe apagado desde ADR-0012), D-S05-05 (privado por defecto), D-S05-06 (token 30 min confirmado en ADR-0012 / sesión 15 min pendiente de DEV-11), D-S05-07 (analytics sin PII y desactivado), D-S05-08 (0 USD incrementales). Cada una se confirma en su ticket.

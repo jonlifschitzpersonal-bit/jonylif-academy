@@ -50,4 +50,10 @@ describe("legales y ayuda", () => {
     expect(text).not.toMatch(/enlace|recuperar|contacto|@/i);
     expect(helpItems({ hasResources: true }).map((q) => q.id)).toContain("ayuda-descarga");
   });
+
+  it("DEV-10: con la lista de espera abierta, la ayuda explica cómo pedir otro enlace (sin contacto inventado)", () => {
+    const item = helpItems({ hasResources: false, recovery: true }).find((q) => q.id === "ayuda-enlace");
+    expect(item?.link).toEqual({ href: "/curso/claude-code/lista-de-espera?recuperar=1", label: "Solicitar otro enlace" });
+    expect(JSON.stringify(item)).not.toMatch(/@|contacto/i);
+  });
 });

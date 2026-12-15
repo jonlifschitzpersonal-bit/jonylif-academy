@@ -36,7 +36,7 @@ export const FLOW_COPY: Record<RequestablePurpose, FlowCopy> = {
 /** Mensajes de estado del formulario (S05_P03 §5). Nunca anuncian un envío o una confirmación que no ocurrió. */
 export const STATUS_TEXT = {
   pendingTitle: "Revisa tu correo.",
-  pendingBody: "Recibimos tu solicitud. Revisa tu correo para confirmar tu dirección.",
+  pendingBody: "Recibimos tu solicitud. Revisa tu correo; si no llega, puedes solicitar otro enlace.",
   pendingMarketing: "Las novedades son aparte: no te suscribimos a nada sin tu confirmación.",
   serviceError: "No pudimos procesar la solicitud. Inténtalo de nuevo.",
   offline: "No hay conexión. Revisa tu conexión a internet e inténtalo de nuevo.",
@@ -44,4 +44,82 @@ export const STATUS_TEXT = {
   unavailable: "El registro no está disponible en este momento. Inténtalo más tarde.",
   noticeOutdated: "El aviso de esta página cambió. Recarga la página para ver la versión vigente.",
   validationSummary: "Revisa el campo marcado.",
+} as const;
+
+/** Recuperación «Solicita un nuevo enlace» (DEV-10, vistas recuperar-curso / recuperar-roadmap; S04 P04 §7). */
+export const RECOVERY_TEXT = {
+  eyebrow: "Recuperación",
+  titleLead: "Solicita un",
+  titleAccent: "nuevo enlace.",
+  intro: "Si el enlace venció o no encuentras el correo, puedes solicitar otro sin suscribirte nuevamente.",
+  neutral: "La respuesta no revelará si la dirección está registrada.",
+  submit: "Solicitar otro enlace",
+  sentTitle: "Revisa tu correo.",
+  sentBody: "Si existe una solicitud con esa dirección, recibirás un enlace nuevo en unos minutos.",
+  sentHint: "Si acabas de pedir uno, espera un minuto antes de volver a intentarlo.",
+  otherAddress: "Usar otra dirección",
+  entryQuestion: "¿Ya te registraste y no encuentras el correo?",
+  entryLink: "Solicita un nuevo enlace",
+  back: "Volver al registro",
+  /** Desde «Revisa tu correo», con el correo que la persona acaba de escribir (solo en memoria). */
+  inlineSent: "Si la solicitud sigue pendiente, te enviaremos un enlace nuevo. Si acabas de pedir uno, espera un minuto.",
+} as const;
+
+/** Rutas de recuperación por propósito (estado de la misma página, sin datos en la URL). */
+export const RECOVERY_PATH: Record<RequestablePurpose, `/${string}`> = {
+  waitlist_course: "/curso/claude-code/lista-de-espera?recuperar=1",
+  roadmap_delivery: "/recursos/roadmap?recuperar=1",
+};
+
+type ConfirmCopy = {
+  intro: string;
+  doneLead: string;
+  doneAccent: string;
+  doneBody: string;
+  doneStep: number;
+  back: { href: `/${string}`; label: string };
+  crumb: { href: `/${string}`; label: string };
+};
+
+/** Pantalla /confirmar (DEV-10). El resultado se muestra solo tras la respuesta real del servidor. */
+export const CONFIRM_COPY: Record<RequestablePurpose, ConfirmCopy> = {
+  waitlist_course: {
+    intro: "Pulsa el botón para confirmar tu dirección y quedar en la lista de espera de la formación.",
+    doneLead: "Ya estás en la",
+    doneAccent: "lista de espera.",
+    doneBody: "Te avisaremos cuando abra la inscripción. No es una compra ni reserva una plaza.",
+    doneStep: 2,
+    back: { href: "/curso/claude-code", label: "Volver al curso" },
+    crumb: { href: "/curso/claude-code", label: "Formación" },
+  },
+  roadmap_delivery: {
+    intro: "Pulsa el botón para confirmar tu dirección y solicitar la guía.",
+    doneLead: "Confirmamos tu",
+    doneAccent: "correo.",
+    doneBody: "La guía todavía no está disponible para descargar. No te anotamos en la lista de espera ni en novedades.",
+    // La entrega (paso 3) llega con DEV-11: sin acceso real no se marca como completada.
+    doneStep: 1,
+    back: { href: "/recursos/roadmap", label: "Volver al roadmap" },
+    crumb: { href: "/recursos/roadmap", label: "Roadmap" },
+  },
+};
+
+export const CONFIRM_TEXT = {
+  status: "Verificación pendiente",
+  titleLead: "Confirma tu",
+  titleAccent: "correo.",
+  button: "Confirmar mi correo",
+  busy: "Confirmando…",
+  noAutoEffect: "Abrir el enlace no confirma nada por sí solo: solo cuenta cuando pulsas el botón.",
+  doneStatus: "Correo confirmado",
+  invalidStatus: "Enlace no válido",
+  invalidLead: "Este enlace ya",
+  invalidAccent: "no es válido.",
+  invalidBody: "Puede que haya vencido, que ya se haya usado o que lo haya reemplazado uno más nuevo. Si ya confirmaste, no necesitas hacer nada más.",
+  invalidAction: "Solicitar otro enlace",
+  serviceError: "No pudimos confirmar tu correo. Inténtalo de nuevo.",
+  rateLimited: "Recibimos demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  unavailable: "La confirmación no está disponible en este momento. Inténtalo más tarde.",
+  offline: STATUS_TEXT.offline,
+  retry: "Reintentar",
 } as const;

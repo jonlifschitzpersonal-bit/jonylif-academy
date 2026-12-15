@@ -5,7 +5,7 @@ import { FLOW_COPY } from "@/content/capture";
 import type { RequestablePurpose } from "@/domain/intents/contract";
 import { FlowSteps } from "./FlowSteps";
 import { IntentForm, type FormPhase } from "./IntentForm";
-import type { IntentTransport } from "./transport";
+import type { IntentTransport, ResendTransport } from "./transport";
 
 /** Página de flujo: pasos, texto introductorio y formulario. El paso avanza solo con la respuesta real del servidor. */
 export function CaptureFlow({
@@ -14,12 +14,16 @@ export function CaptureFlow({
   privacyHref,
   intro,
   transport,
+  resendTransport,
+  recoveryHref,
 }: {
   purpose: RequestablePurpose;
   noticeVersion: string;
   privacyHref?: `/${string}` | undefined;
   intro: ReactNode;
   transport?: IntentTransport;
+  resendTransport?: ResendTransport;
+  recoveryHref?: `/${string}`;
 }) {
   const [phase, setPhase] = useState<FormPhase>("idle");
   return (
@@ -33,6 +37,8 @@ export function CaptureFlow({
           privacyHref={privacyHref}
           onPhaseChange={setPhase}
           {...(transport ? { transport } : {})}
+          {...(resendTransport ? { resendTransport } : {})}
+          {...(recoveryHref ? { recoveryHref } : {})}
         />
       </div>
     </div>

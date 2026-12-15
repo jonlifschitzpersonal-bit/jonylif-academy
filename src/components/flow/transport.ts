@@ -1,4 +1,5 @@
-import type { EmailError, IntentRequest, IntentResponse } from "@/domain/intents/contract";
+import type { EmailError, IntentRequest, IntentResponse, ResendRequest } from "@/domain/intents/contract";
+import type { ConfirmRequest, ConfirmResponse, LinkPurpose } from "@/domain/verification/link";
 import { IDEMPOTENCY_HEADER } from "@/domain/intents/contract";
 
 /**
@@ -19,33 +20,41 @@ export type IntentTransport = (body: IntentRequest, idempotencyKey: string) => P
 
 const TIMEOUT_MS = 15_000;
 
-/** Transporte real: POST /api/intents. Un timeout o una respuesta inesperada se tratan como error del servicio. */
-export const fetchTransport: IntentTransport = async (body, idempotencyKey) => {
+type Posted = { kind: "response"; status: number; data: unknown } | { kind: "offline" } | { kind: "service_error" };
+
+/** POST JSON al propio sitio. Un timeout o un cuerpo ilegible se tratan como error del servicio. */
+async function postJson(path: string, body: unknown, headers: Record<string, string> = {}): Promise<Posted> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { kind: "offline" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetch("/api/intents", {
+    res = await fetch(path, {
       method: "POST",
-      headers: { "content-type": "application/json", [IDEMPOTENCY_HEADER]: idempotencyKey },
+      headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
       signal: controller.signal,
       cache: "no-store",
       credentials: "same-origin",
+      referrerPolicy: "no-referrer",
     });
   } catch {
     return typeof navigator !== "undefined" && navigator.onLine === false ? { kind: "offline" } : { kind: "service_error" };
   } finally {
     clearTimeout(timer);
   }
-  let data: IntentResponse | null = null;
   try {
-    data = (await res.json()) as IntentResponse;
+    return { kind: "response", status: res.status, data: await res.json() };
   } catch {
     return { kind: "service_error" };
   }
-  if (res.status === 202 && "status" in data && data.status === "accepted_pending") return { kind: "accepted" };
+}
+
+function toOutcome(posted: Posted): SubmitOutcome {
+  if (posted.kind !== "response") return posted;
+  const data = posted.data as IntentResponse | null;
+  if (!data || typeof data !== "object") return { kind: "service_error" };
+  if (posted.status === 202 && "status" in data && data.status === "accepted_pending") return { kind: "accepted" };
   if (!("error" in data)) return { kind: "service_error" };
   switch (data.error) {
     case "validation":
@@ -54,6 +63,46 @@ export const fetchTransport: IntentTransport = async (body, idempotencyKey) => {
       return { kind: "notice_outdated" };
     case "idempotency_conflict":
       return { kind: "conflict" };
+    case "rate_limited":
+      return { kind: "rate_limited" };
+    case "unavailable":
+      return { kind: "unavailable" };
+    default:
+      return { kind: "service_error" };
+  }
+}
+
+/** Transporte real: POST /api/intents. */
+export const fetchTransport: IntentTransport = async (body, idempotencyKey) =>
+  toOutcome(await postJson("/api/intents", body, { [IDEMPOTENCY_HEADER]: idempotencyKey }));
+
+/** «Solicitar otro enlace» (DEV-10): POST /api/intents/resend. «accepted» es la respuesta neutral 202. */
+export type ResendTransport = (body: ResendRequest, idempotencyKey: string) => Promise<SubmitOutcome>;
+export const fetchResendTransport: ResendTransport = async (body, idempotencyKey) =>
+  toOutcome(await postJson("/api/intents/resend", body, { [IDEMPOTENCY_HEADER]: idempotencyKey }));
+
+/** Confirmación explícita (DEV-10): POST /api/confirm. Solo un 200 real cuenta como confirmado. */
+export type ConfirmOutcome =
+  | { kind: "confirmed"; purpose: LinkPurpose }
+  | { kind: "invalid" }
+  | { kind: "rate_limited" }
+  | { kind: "unavailable" }
+  | { kind: "service_error" }
+  | { kind: "offline" };
+export type ConfirmTransport = (body: ConfirmRequest) => Promise<ConfirmOutcome>;
+
+export const fetchConfirmTransport: ConfirmTransport = async (body) => {
+  const posted = await postJson("/api/confirm", body);
+  if (posted.kind !== "response") return posted;
+  const data = posted.data as ConfirmResponse | null;
+  if (!data || typeof data !== "object") return { kind: "service_error" };
+  if (posted.status === 200 && "status" in data && data.status === "confirmed" && data.purpose === body.purpose) {
+    return { kind: "confirmed", purpose: data.purpose };
+  }
+  if (!("error" in data)) return { kind: "service_error" };
+  switch (data.error) {
+    case "link_invalid":
+      return { kind: "invalid" };
     case "rate_limited":
       return { kind: "rate_limited" };
     case "unavailable":

@@ -1,5 +1,5 @@
 /**
- * Servidor E2E de captación (DEV-09): PostgreSQL 17 embebido y desechable + `next start` con la captación
+ * Servidor E2E de captación (DEV-09/10): PostgreSQL 17 embebido y desechable + `next start` con la captación
  * encendida SOLO para este proceso local (APP_ENV=ci). Lo lanza Playwright como webServer del proyecto
  * «capture». Datos sintéticos; credenciales aleatorias por ejecución; todo vive en test-results/ y se borra
  * al iniciar la siguiente corrida (Playwright termina el árbol de procesos sin dar tiempo a limpiar).
@@ -59,24 +59,37 @@ await roles.connect();
 await roles.query(`create role academy_e2e login inherit password '${appPassword}' in role academy_app`);
 await roles.end();
 
-// Solo para que las pruebas inspeccionen la base local desechable.
-writeFileSync(`${root}db.json`, JSON.stringify({ superUrl: url("postgres", superPassword, "academy") }));
+const origin = `http://127.0.0.1:${port}`;
+// Configuración compartida por la app y por el procesador del outbox (scripts/outbox-worker.ts), que las pruebas
+// ejecutan como proceso aparte. Correo fake con carpeta de inspección: solo datos sintéticos, en test-results/.
+const captureEnv = {
+  APP_ENV: "ci",
+  APP_ORIGIN: origin,
+  CAPTURE_ENABLED: "true",
+  DATABASE_URL: url("academy_e2e", appPassword, "academy"),
+  RATE_LIMIT_SECRET: randomBytes(32).toString("hex"),
+  OUTBOX_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
+  EMAIL_MODE: "fake",
+  FAKE_EMAIL_DIR: `${root}mail`,
+  // Las pruebas corren en paralelo y comparten la base: topes altos para que no interfieran entre sí.
+  RESEND_LIMIT_GLOBAL_DAY: "100000",
+  EMAIL_SEND_LIMIT_DAY: "100000",
+  EMAIL_SEND_LIMIT_MONTH: "100000",
+};
+
+// Solo para que las pruebas inspeccionen la base local desechable y ejecuten el procesador.
+writeFileSync(`${root}db.json`, JSON.stringify({ superUrl: url("postgres", superPassword, "academy"), workerEnv: captureEnv }));
 
 const log = createWriteStream(`${root}server.log`);
-const origin = `http://127.0.0.1:${port}`;
 const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
 const next = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
   stdio: ["ignore", "pipe", "pipe"],
   env: {
     ...process.env,
     NEXT_TELEMETRY_DISABLED: "1",
-    APP_ENV: "ci",
-    APP_ORIGIN: origin,
-    CAPTURE_ENABLED: "true",
+    ...captureEnv,
     // R00 sigue sin publicar: la captación del roadmap debe seguir cerrada aunque este flag esté encendido.
     ROADMAP_DELIVERY_ENABLED: "true",
-    DATABASE_URL: url("academy_e2e", appPassword, "academy"),
-    RATE_LIMIT_SECRET: randomBytes(32).toString("hex"),
     INTENT_LIMIT_PER_EMAIL_HOUR: "5",
     INTENT_LIMIT_GLOBAL_DAY: "100000",
   },

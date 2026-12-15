@@ -25,6 +25,8 @@ const checks: Check[] = [
   { path: "/recursos/borrador-inexistente", status: 404 },
   { path: "/laboratorio", status: 404 }, // el laboratorio solo existe en next dev
   { path: "/curso/claude-code/lista-de-espera", status: 404 }, // captación apagada por defecto (DEV-09)
+  { path: "/curso/claude-code/lista-de-espera?recuperar=1", status: 404 }, // recuperación, idem (DEV-10)
+  { path: "/confirmar?p=curso", status: 404 }, // confirmación, idem (DEV-10)
 ];
 
 const server = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
@@ -64,15 +66,30 @@ try {
     if (!ok) failed++;
     console.log(`${ok ? "PASS" : "FAIL"} GET ${c.path} -> ${res.status} (esperado ${c.status}), x-robots-tag="${robots}"`);
   }
-  // Captación apagada: la API no acepta solicitudes aunque vengan bien formadas (DEV-09).
-  const api = await fetch(`${base}/api/intents`, {
-    method: "POST",
-    headers: { origin: base, "content-type": "application/json", "idempotency-key": "smoke-0000000000000000" },
-    body: JSON.stringify({ purpose: "waitlist_course", email: "smoke@example.test", marketing: false, notice_version: "x" }),
-  });
-  const apiOk = api.status === 503 && api.headers.get("cache-control") === "no-store";
-  if (!apiOk) failed++;
-  console.log(`${apiOk ? "PASS" : "FAIL"} POST /api/intents -> ${api.status} (esperado 503, no-store)`);
+  // Captación apagada: las API no aceptan nada aunque los pedidos vengan bien formados (DEV-09/10).
+  const posts: { path: string; headers: Record<string, string>; body: unknown }[] = [
+    {
+      path: "/api/intents",
+      headers: { "idempotency-key": "smoke-0000000000000000" },
+      body: { purpose: "waitlist_course", email: "smoke@example.test", marketing: false, notice_version: "x" },
+    },
+    {
+      path: "/api/intents/resend",
+      headers: { "idempotency-key": "smoke-0000000000000001" },
+      body: { purpose: "waitlist_course", email: "smoke@example.test" },
+    },
+    { path: "/api/confirm", headers: {}, body: { token: "A".repeat(43), purpose: "waitlist_course" } },
+  ];
+  for (const p of posts) {
+    const api = await fetch(base + p.path, {
+      method: "POST",
+      headers: { origin: base, "content-type": "application/json", ...p.headers },
+      body: JSON.stringify(p.body),
+    });
+    const apiOk = api.status === 503 && api.headers.get("cache-control") === "no-store";
+    if (!apiOk) failed++;
+    console.log(`${apiOk ? "PASS" : "FAIL"} POST ${p.path} -> ${api.status} (esperado 503, no-store)`);
+  }
 } catch (err) {
   failed++;
   console.error(err instanceof Error ? err.message : err);

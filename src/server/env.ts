@@ -56,6 +56,32 @@ const schema = z
     INTENT_LIMIT_PER_ORIGIN_10MIN: limit(10),
     INTENT_LIMIT_PER_EMAIL_HOUR: limit(5),
     INTENT_LIMIT_GLOBAL_DAY: limit(60),
+    /**
+     * Clave AES-256-GCM (32 bytes en base64) para el token que espera en el outbox hasta salir por correo (DEV-10).
+     * Separada de la base: quien lea la tabla no puede usar los enlaces. Obligatoria con captación.
+     */
+    OUTBOX_ENCRYPTION_KEY: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
+    /** Verificación y recuperación (DEV-10; propuesta aprobada, se revisa en el gate Captación). */
+    VERIFICATION_TTL_MINUTES: limit(30),
+    RESEND_COOLDOWN_SECONDS: limit(60),
+    RESEND_LIMIT_PER_ORIGIN_10MIN: limit(10),
+    RESEND_LIMIT_PER_EMAIL_HOUR: limit(5),
+    RESEND_LIMIT_GLOBAL_DAY: limit(20),
+    CONFIRM_LIMIT_PER_ORIGIN_10MIN: limit(30),
+    /** Tope propio de envíos, por debajo de la cuota del proveedor (días y meses UTC). */
+    EMAIL_SEND_LIMIT_DAY: limit(80),
+    EMAIL_SEND_LIMIT_MONTH: limit(2500),
+    /**
+     * Solo local/CI con correo fake: carpeta donde el adaptador fake deja los mensajes para inspeccionarlos
+     * (datos sintéticos). Vacía: el fake descarta los mensajes.
+     */
+    FAKE_EMAIL_DIR: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
     ROADMAP_DELIVERY_ENABLED: flag,
     ANALYTICS_ENABLED: flag,
     /** Indexación por buscadores: solo tras aprobar el lanzamiento y el dominio (DEV-07, gate Lanzamiento). */
@@ -74,12 +100,17 @@ const schema = z
     if (env.CAPTURE_ENABLED && (!env.RATE_LIMIT_SECRET || env.RATE_LIMIT_SECRET.length < 32)) {
       ctx.addIssue({ code: "custom", message: "La captación requiere RATE_LIMIT_SECRET de al menos 32 caracteres" });
     }
-    // Sin verificación por correo (DEV-10) una alta no puede llegar a la persona: la captación solo se prueba en local/CI.
-    if (env.CAPTURE_ENABLED && (env.APP_ENV === "staging" || env.APP_ENV === "production")) {
-      ctx.addIssue({
-        code: "custom",
-        message: "CAPTURE_ENABLED no se admite en staging ni producción hasta implementar la verificación (DEV-10)",
-      });
+    if (env.CAPTURE_ENABLED && !env.OUTBOX_ENCRYPTION_KEY) {
+      ctx.addIssue({ code: "custom", message: "La captación requiere OUTBOX_ENCRYPTION_KEY" });
+    }
+    if (env.OUTBOX_ENCRYPTION_KEY && !isKey32(env.OUTBOX_ENCRYPTION_KEY)) {
+      ctx.addIssue({ code: "custom", path: ["OUTBOX_ENCRYPTION_KEY"], message: "debe ser una clave de 32 bytes en base64" });
+    }
+    if (env.FAKE_EMAIL_DIR && (env.EMAIL_MODE !== "fake" || !["local", "ci"].includes(env.APP_ENV))) {
+      ctx.addIssue({ code: "custom", path: ["FAKE_EMAIL_DIR"], message: "solo se admite con EMAIL_MODE=fake en local o CI" });
+    }
+    if (env.EMAIL_FROM !== undefined && env.EMAIL_FROM !== "" && !EMAIL_FROM_RE.test(env.EMAIL_FROM)) {
+      ctx.addIssue({ code: "custom", path: ["EMAIL_FROM"], message: "debe ser «Nombre <direccion@dominio>» o una dirección" });
     }
     if (env.TRUSTED_IP_HEADER && !HEADER_NAME_RE.test(env.TRUSTED_IP_HEADER)) {
       ctx.addIssue({ code: "custom", path: ["TRUSTED_IP_HEADER"], message: "debe ser un nombre de cabecera" });
@@ -98,6 +129,13 @@ const schema = z
       }
     }
   });
+
+/** Remitente: dirección simple o «Nombre <dirección>», sin saltos de línea (evita inyección de cabeceras). */
+const EMAIL_FROM_RE = /^(?:[^<>\r\n"]{1,64} <[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/;
+
+function isKey32(value: string): boolean {
+  return /^[A-Za-z0-9+/]{43}=$/.test(value) && Buffer.from(value, "base64").length === 32;
+}
 
 /** Roles privilegiados que nunca atienden peticiones (P03 §4): dueño, superusuario o claves de servicio. */
 const PRIVILEGED_DB_USERS = new Set(["postgres", "supabase_admin", "service_role", "supabase_auth_admin", "academy_app"]);

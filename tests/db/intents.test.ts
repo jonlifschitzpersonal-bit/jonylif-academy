@@ -1,14 +1,17 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { normalizeEmail } from "@/domain/contacts/email";
 import type { RequestablePurpose } from "@/domain/intents/contract";
 import { createDb, type Db } from "@/server/db/client";
 import { createIntent, pruneExpired, type CreateIntentInput, type IntentLimits } from "@/server/intents/create";
+import type { LinkPolicy } from "@/server/verification/issue";
 import { connect, freshDatabase } from "./helpers";
 
 const SECRET = "clave-sintetica-de-pruebas-0123456789abcdef";
 const OPEN: IntentLimits = { perOrigin10min: 1000, perEmailHour: 1000, globalDay: 1000 };
+const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 60, outboxKey: randomBytes(32) };
+const create = (db: Db, secret: string, limits: IntentLimits, i: CreateIntentInput) => createIntent(db, secret, limits, i, LINKS);
 
 function input(email: string, over: Partial<CreateIntentInput> = {}): CreateIntentInput {
   const n = normalizeEmail(email);
@@ -61,10 +64,11 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
     return rows[0] as Record<string, number>;
   }
 
-  it("crea contacto, intención pendiente y evidencia del propósito; sin marketing, verificación ni outbox", async () => {
-    const r = await createIntent(db, SECRET, OPEN, input("  Ana.Perez@Example.TEST "));
+  it("crea contacto, intención pendiente, evidencia del propósito, un enlace y su correo en el outbox; sin marketing", async () => {
+    const r = await create(db, SECRET, OPEN, input("  Ana.Perez@Example.TEST "));
     expect(r).toEqual({ kind: "accepted", replay: false });
-    expect(await counts()).toEqual({ contacts: 1, intents: 1, events: 1, prefs: 0, verifications: 0, outbox: 0, keys: 1 });
+    // DEV-10: la verificación y el correo se crean en la misma transacción del alta.
+    expect(await counts()).toEqual({ contacts: 1, intents: 1, events: 1, prefs: 0, verifications: 1, outbox: 1, keys: 1 });
     const { rows } = await su.query(
       `select c.email, c.email_key, c.name, i.purpose, i.status, i.notice_version, i.origin, i.confirmed_at,
               e.purpose as ev_purpose, e.choice, e.method
@@ -88,7 +92,7 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
   it("la clave de idempotencia y los contadores se guardan solo como huellas; el resultado no tiene datos personales", async () => {
     const i = input("huella@example.test");
-    await createIntent(db, SECRET, OPEN, i);
+    await create(db, SECRET, OPEN, i);
     const keys = await su.query(`select key_hash, fingerprint, result from academy.request_idempotency`);
     expect(keys.rows[0].result).toEqual({ status: "accepted_pending" });
     const stored = Buffer.concat([keys.rows[0].key_hash, keys.rows[0].fingerprint]);
@@ -100,9 +104,9 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
   it("misma clave y mismo contenido (doble clic, reintento): mismo efecto y sin consumir límites", async () => {
     const i = input("doble@example.test");
-    expect(await createIntent(db, SECRET, OPEN, i)).toEqual({ kind: "accepted", replay: false });
-    expect(await createIntent(db, SECRET, OPEN, i)).toEqual({ kind: "accepted", replay: true });
-    expect(await createIntent(db, SECRET, OPEN, { ...i, email: "DOBLE@example.test" })).toEqual({
+    expect(await create(db, SECRET, OPEN, i)).toEqual({ kind: "accepted", replay: false });
+    expect(await create(db, SECRET, OPEN, i)).toEqual({ kind: "accepted", replay: true });
+    expect(await create(db, SECRET, OPEN, { ...i, email: "DOBLE@example.test" })).toEqual({
       kind: "accepted",
       replay: true,
     });
@@ -113,21 +117,21 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
   it("BE-04: misma clave con otro contenido se rechaza (409) sin escribir nada", async () => {
     const i = input("original@example.test");
-    await createIntent(db, SECRET, OPEN, i);
+    await create(db, SECRET, OPEN, i);
     for (const changed of [
       { ...input("otro@example.test"), idempotencyKey: i.idempotencyKey },
       { ...i, marketing: true },
       { ...i, purpose: "roadmap_delivery" as const },
       { ...i, noticeVersion: "v-otra" },
     ]) {
-      expect(await createIntent(db, SECRET, OPEN, changed)).toEqual({ kind: "idempotency_conflict" });
+      expect(await create(db, SECRET, OPEN, changed)).toEqual({ kind: "idempotency_conflict" });
     }
     expect(await counts()).toMatchObject({ contacts: 1, intents: 1, events: 1 });
   });
 
   it("solicitud consciente nueva (otra clave) del mismo correo: respuesta igual, sin duplicar ni cambiar el correo guardado", async () => {
-    await createIntent(db, SECRET, OPEN, input("Repite@example.test"));
-    const again = await createIntent(db, SECRET, OPEN, input("REPITE@EXAMPLE.TEST"));
+    await create(db, SECRET, OPEN, input("Repite@example.test"));
+    const again = await create(db, SECRET, OPEN, input("REPITE@EXAMPLE.TEST"));
     expect(again).toEqual({ kind: "accepted", replay: false });
     expect(await counts("repite@example.test")).toMatchObject({ contacts: 1, intents: 1, events: 1 });
     const { rows } = await su.query(`select email from academy.contacts`);
@@ -135,15 +139,15 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
   });
 
   it("no se asume equivalencia de alias ni puntos: son contactos distintos", async () => {
-    await createIntent(db, SECRET, OPEN, input("ana@example.test"));
-    await createIntent(db, SECRET, OPEN, input("ana+curso@example.test"));
-    await createIntent(db, SECRET, OPEN, input("a.na@example.test"));
+    await create(db, SECRET, OPEN, input("ana@example.test"));
+    await create(db, SECRET, OPEN, input("ana+curso@example.test"));
+    await create(db, SECRET, OPEN, input("a.na@example.test"));
     expect((await counts()).contacts).toBe(3);
   });
 
   it("BE-05: curso y roadmap son independientes con el mismo correo; ninguno habilita marketing", async () => {
-    await createIntent(db, SECRET, OPEN, input("ambos@example.test"));
-    await createIntent(db, SECRET, OPEN, input("ambos@example.test", { purpose: "roadmap_delivery" }));
+    await create(db, SECRET, OPEN, input("ambos@example.test"));
+    await create(db, SECRET, OPEN, input("ambos@example.test", { purpose: "roadmap_delivery" }));
     const { rows } = await su.query(`select purpose, status from academy.intents order by purpose`);
     expect(rows).toEqual([
       { purpose: "roadmap_delivery", status: "accepted_pending" },
@@ -155,7 +159,7 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
   });
 
   it("casilla de novedades marcada: solo evidencia de la solicitud; no crea ni cambia la preferencia", async () => {
-    await createIntent(db, SECRET, OPEN, input("novedades@example.test", { marketing: true }));
+    await create(db, SECRET, OPEN, input("novedades@example.test", { marketing: true }));
     const { rows } = await su.query(
       `select purpose, choice, method, notice_version from academy.consent_events where purpose = 'marketing'`,
     );
@@ -166,8 +170,8 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
   });
 
   it("una baja previa no se reactiva al marcar la casilla, y la casilla sin marcar no revoca un alta", async () => {
-    await createIntent(db, SECRET, OPEN, input("baja@example.test"));
-    await createIntent(db, SECRET, OPEN, input("alta@example.test"));
+    await create(db, SECRET, OPEN, input("baja@example.test"));
+    await create(db, SECRET, OPEN, input("alta@example.test"));
     for (const [key, state] of [
       ["baja@example.test", "opted_out"],
       ["alta@example.test", "opted_in"],
@@ -182,8 +186,8 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
         [ev.rows[0].contact_id, state, ev.rows[0].id],
       );
     }
-    await createIntent(db, SECRET, OPEN, input("baja@example.test", { purpose: "roadmap_delivery", marketing: true }));
-    await createIntent(db, SECRET, OPEN, input("alta@example.test", { purpose: "roadmap_delivery", marketing: false }));
+    await create(db, SECRET, OPEN, input("baja@example.test", { purpose: "roadmap_delivery", marketing: true }));
+    await create(db, SECRET, OPEN, input("alta@example.test", { purpose: "roadmap_delivery", marketing: false }));
     const { rows } = await su.query(
       `select c.email_key, p.state from academy.marketing_preferences p join academy.contacts c on c.id = p.contact_id order by 1`,
     );
@@ -195,7 +199,7 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
   it("BE-04: 8 solicitudes simultáneas con la misma clave → un alta y 7 repeticiones", async () => {
     const i = input("simultanea@example.test");
-    const results = await Promise.all(Array.from({ length: 8 }, () => createIntent(db, SECRET, OPEN, i)));
+    const results = await Promise.all(Array.from({ length: 8 }, () => create(db, SECRET, OPEN, i)));
     expect(results.filter((r) => r.kind === "accepted" && !r.replay)).toHaveLength(1);
     expect(results.filter((r) => r.kind === "accepted" && r.replay)).toHaveLength(7);
     expect(await counts()).toMatchObject({ contacts: 1, intents: 1, events: 1, keys: 1 });
@@ -204,7 +208,7 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
   it("BE-04: 8 solicitudes simultáneas con claves distintas y el mismo correo → un contacto y una intención", async () => {
     const results = await Promise.all(
       Array.from({ length: 8 }, (_, n) =>
-        createIntent(db, SECRET, OPEN, input(n % 2 ? "Carrera@example.test" : "carrera@EXAMPLE.test")),
+        create(db, SECRET, OPEN, input(n % 2 ? "Carrera@example.test" : "carrera@EXAMPLE.test")),
       ),
     );
     expect(results.every((r) => r.kind === "accepted")).toBe(true);
@@ -214,11 +218,11 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
   it("límite por correo y propósito: al superarlo responde con espera y no escribe nada", async () => {
     const limits = { ...OPEN, perEmailHour: 3 };
     for (let n = 0; n < 3; n++) {
-      expect((await createIntent(db, SECRET, limits, input("limite@example.test"))).kind).toBe("accepted");
+      expect((await create(db, SECRET, limits, input("limite@example.test"))).kind).toBe("accepted");
     }
     const before = await counts();
     const blocked = input("limite@example.test");
-    const r = await createIntent(db, SECRET, limits, blocked);
+    const r = await create(db, SECRET, limits, blocked);
     expect(r.kind).toBe("rate_limited");
     if (r.kind === "rate_limited") {
       expect(r.retryAfter).toBeGreaterThan(0);
@@ -226,19 +230,19 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
     }
     expect(await counts()).toEqual(before); // ni clave de idempotencia ni contador extra
     // Otro propósito u otro correo no comparten el contador.
-    expect((await createIntent(db, SECRET, limits, input("limite@example.test", { purpose: "roadmap_delivery" }))).kind).toBe(
+    expect((await create(db, SECRET, limits, input("limite@example.test", { purpose: "roadmap_delivery" }))).kind).toBe(
       "accepted",
     );
-    expect((await createIntent(db, SECRET, limits, input("otro-limite@example.test"))).kind).toBe("accepted");
+    expect((await create(db, SECRET, limits, input("otro-limite@example.test"))).kind).toBe("accepted");
   });
 
   it("límite por origen (solo con IP del proxy de confianza) y límite global", async () => {
     const perOrigin = { ...OPEN, perOrigin10min: 2 };
     const ip = "203.0.113.7";
-    expect((await createIntent(db, SECRET, perOrigin, input("o1@example.test", { clientIp: ip }))).kind).toBe("accepted");
-    expect((await createIntent(db, SECRET, perOrigin, input("o2@example.test", { clientIp: ip }))).kind).toBe("accepted");
-    expect((await createIntent(db, SECRET, perOrigin, input("o3@example.test", { clientIp: ip }))).kind).toBe("rate_limited");
-    expect((await createIntent(db, SECRET, perOrigin, input("o3@example.test", { clientIp: "203.0.113.8" }))).kind).toBe(
+    expect((await create(db, SECRET, perOrigin, input("o1@example.test", { clientIp: ip }))).kind).toBe("accepted");
+    expect((await create(db, SECRET, perOrigin, input("o2@example.test", { clientIp: ip }))).kind).toBe("accepted");
+    expect((await create(db, SECRET, perOrigin, input("o3@example.test", { clientIp: ip }))).kind).toBe("rate_limited");
+    expect((await create(db, SECRET, perOrigin, input("o3@example.test", { clientIp: "203.0.113.8" }))).kind).toBe(
       "accepted",
     );
     const ips = await su.query(`select bucket from academy.rate_limits`);
@@ -246,9 +250,9 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
     await su.query(`truncate academy.rate_limits`);
     const global = { ...OPEN, globalDay: 2 };
-    await createIntent(db, SECRET, global, input("g1@example.test"));
-    await createIntent(db, SECRET, global, input("g2@example.test"));
-    const r = await createIntent(db, SECRET, global, input("g3@example.test"));
+    await create(db, SECRET, global, input("g1@example.test"));
+    await create(db, SECRET, global, input("g2@example.test"));
+    const r = await create(db, SECRET, global, input("g3@example.test"));
     expect(r.kind).toBe("rate_limited");
     if (r.kind === "rate_limited") expect(r.retryAfter).toBeLessThanOrEqual(86_400);
   });
@@ -256,7 +260,7 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
   it("abuso simultáneo: 12 altas en paralelo con límite global 5 → exactamente 5 aceptadas", async () => {
     const limits = { ...OPEN, globalDay: 5 };
     const results = await Promise.all(
-      Array.from({ length: 12 }, (_, n) => createIntent(db, SECRET, limits, input(`abuso${n}@example.test`))),
+      Array.from({ length: 12 }, (_, n) => create(db, SECRET, limits, input(`abuso${n}@example.test`))),
     );
     expect(results.filter((r) => r.kind === "accepted")).toHaveLength(5);
     expect(results.filter((r) => r.kind === "rate_limited")).toHaveLength(7);
@@ -265,14 +269,14 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
   it("una clave vencida deja de valer: el mismo pedido vuelve a evaluarse", async () => {
     const i = input("vencida@example.test");
-    await createIntent(db, SECRET, OPEN, i);
+    await create(db, SECRET, OPEN, i);
     await su.query(`update academy.request_idempotency set created_at = now() - interval '2 days', expires_at = now() - interval '1 day'`);
-    expect(await createIntent(db, SECRET, OPEN, { ...i, marketing: true })).toEqual({ kind: "accepted", replay: false });
+    expect(await create(db, SECRET, OPEN, { ...i, marketing: true })).toEqual({ kind: "accepted", replay: false });
     expect((await counts()).intents).toBe(1);
   });
 
   it("pruneExpired borra contadores y claves vencidas y conserva las vigentes", async () => {
-    await createIntent(db, SECRET, OPEN, input("vigente@example.test"));
+    await create(db, SECRET, OPEN, input("vigente@example.test"));
     await su.query(
       `insert into academy.rate_limits (bucket, window_start, count, expires_at)
        values (decode(repeat('ab', 32), 'hex'), now() - interval '2 days', 3, now() - interval '1 day')`,
@@ -289,7 +293,7 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
 
   it("BE-10: con la base caída, falla (no hay éxito simulado)", async () => {
     const down = createDb("postgres://academy_web:x@127.0.0.1:9/none", { max: 1 });
-    await expect(createIntent(down, SECRET, OPEN, input("caida@example.test"))).rejects.toBeTruthy();
+    await expect(create(down, SECRET, OPEN, input("caida@example.test"))).rejects.toBeTruthy();
     await down.end();
   });
 });

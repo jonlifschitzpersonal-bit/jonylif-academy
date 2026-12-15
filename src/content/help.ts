@@ -1,4 +1,5 @@
 import type { FaqItem } from "./academy";
+import { RECOVERY_PATH } from "./capture";
 
 /**
  * Contenido de /ayuda. Cada pregunta indica cuándo aplica: las de recuperación de enlaces llegan con los
@@ -6,8 +7,10 @@ import type { FaqItem } from "./academy";
  */
 export const HELP_CONTACT: string | null = null; // dirección de soporte aprobada (ninguna por ahora)
 
-export function helpItems({ hasResources }: { hasResources: boolean }): FaqItem[] {
-  const items: FaqItem[] = [
+export type HelpItem = FaqItem & { link?: { href: `/${string}`; label: string } };
+
+export function helpItems({ hasResources, recovery = false }: { hasResources: boolean; recovery?: boolean }): HelpItem[] {
+  const items: HelpItem[] = [
     {
       id: "ayuda-disponible",
       question: "¿Cuándo estará disponible la formación?",
@@ -32,5 +35,15 @@ export function helpItems({ hasResources }: { hasResources: boolean }): FaqItem[
           answer: "Los materiales siguen en revisión. Se publicarán cuando estén aprobados.",
         },
   );
+  // Solo con la lista de espera abierta (DEV-10): antes no hay enlaces que puedan vencer.
+  if (recovery) {
+    items.push({
+      id: "ayuda-enlace",
+      question: "¿Qué hago si mi enlace vence o no me llega el correo?",
+      answer:
+        "Pide un enlace nuevo con la misma dirección. No tienes que registrarte otra vez y no cambia ninguna de tus preferencias.",
+      link: { href: RECOVERY_PATH.waitlist_course, label: "Solicitar otro enlace" },
+    });
+  }
   return items;
 }

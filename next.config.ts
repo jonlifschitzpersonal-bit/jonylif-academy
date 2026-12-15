@@ -27,7 +27,18 @@ export default function config(phase: string): NextConfig {
     // Las páginas `*.dev.tsx` (laboratorio de componentes) solo existen en `next dev`; nunca entran al build.
     pageExtensions: isDevServer ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
     async headers() {
-      return [{ source: "/:path*", headers: baseHeaders }];
+      return [
+        { source: "/:path*", headers: baseHeaders },
+        // Confirmación (DEV-10): sin Referer hacia ningún destino, sin caché y nunca indexable.
+        {
+          source: "/confirmar",
+          headers: [
+            { key: "Referrer-Policy", value: "no-referrer" },
+            { key: "Cache-Control", value: "no-store" },
+            { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ],
+        },
+      ];
     },
   };
 }

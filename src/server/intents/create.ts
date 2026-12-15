@@ -1,17 +1,17 @@
 import type { Db } from "@/server/db/client";
 import { withTransaction } from "@/server/db/client";
 import type { RequestablePurpose } from "@/domain/intents/contract";
+import { issueVerification, requestNewLink, type IntentRef, type LinkPolicy } from "@/server/verification/issue";
+import { claimIdempotency, storeIdempotentResult, takeRateLimits, type RateBucket } from "./guards";
 import { fingerprint } from "./keys";
 
 /**
- * Alta de una solicitud (DEV-09, S05_P03 §4–5). Una sola transacción:
- * idempotencia → límites de frecuencia → contacto → intención → evidencia de consentimiento → resultado.
- * Si algo falla o se supera un límite, se revierte todo: no queda alta, contador ni clave a medias.
- *
- * DEV-10 agrega, en esta misma transacción, la emisión de la verificación y el outbox del correo.
+ * Alta de una solicitud (DEV-09/10, S05_P03 §4–6). Una sola transacción:
+ * idempotencia → límites de frecuencia → contacto → intención → evidencia de consentimiento →
+ * verificación + correo en el outbox → resultado.
+ * Si algo falla o se supera un límite, se revierte todo: no queda alta, enlace, correo ni contador a medias.
  */
 export const CREATE_OPERATION = "intents.create";
-const IDEMPOTENCY_TTL = "24 hours";
 
 export type IntentLimits = { perOrigin10min: number; perEmailHour: number; globalDay: number };
 
@@ -47,12 +47,12 @@ export async function createIntent(
   secret: string,
   limits: IntentLimits,
   input: CreateIntentInput,
+  links: LinkPolicy,
 ): Promise<CreateIntentResult> {
   const keyHash = fingerprint(secret, "idempotency", CREATE_OPERATION, input.idempotencyKey);
   const payload = fingerprint(secret, "payload", input.purpose, input.emailKey, String(input.marketing), input.noticeVersion);
 
-  const buckets: { bucket: Buffer; seconds: number; max: number }[] = [
-    // Orden fijo (global primero) en todas las transacciones: sin interbloqueos entre contadores.
+  const buckets: RateBucket[] = [
     { bucket: fingerprint(secret, "rate", CREATE_OPERATION, "global"), seconds: 86_400, max: limits.globalDay },
     {
       bucket: fingerprint(secret, "rate", CREATE_OPERATION, "email", input.purpose, input.emailKey),
@@ -70,42 +70,14 @@ export async function createIntent(
 
   try {
     return await withTransaction(db, async (c) => {
-      // 1. Idempotencia. Una clave vencida se descarta; una clave en uso por otra transacción espera a que termine.
-      await c.query(
-        `delete from academy.request_idempotency where operation = $1 and key_hash = $2 and expires_at <= now()`,
-        [CREATE_OPERATION, keyHash],
-      );
-      const claimed = await c.query(
-        `insert into academy.request_idempotency (operation, key_hash, fingerprint, expires_at)
-         values ($1, $2, $3, now() + interval '${IDEMPOTENCY_TTL}')
-         on conflict (operation, key_hash) do nothing`,
-        [CREATE_OPERATION, keyHash, payload],
-      );
-      if (claimed.rowCount === 0) {
-        const prev = await c.query<{ fingerprint: Buffer; result: unknown }>(
-          `select fingerprint, result from academy.request_idempotency where operation = $1 and key_hash = $2`,
-          [CREATE_OPERATION, keyHash],
-        );
-        const row = prev.rows[0];
-        if (!row || !row.fingerprint.equals(payload)) return { kind: "idempotency_conflict" };
-        if (row.result === null) throw new Error("idempotency row without result");
-        // Mismo pedido repetido (doble clic, reintento tras timeout): mismo efecto, sin escribir nada más.
-        return { kind: "accepted", replay: true };
-      }
+      // 1. Idempotencia: doble clic o reintento tras timeout = mismo efecto, sin escribir nada más.
+      const claim = await claimIdempotency(c, CREATE_OPERATION, keyHash, payload);
+      if (claim === "conflict") return { kind: "idempotency_conflict" };
+      if (claim === "replay") return { kind: "accepted", replay: true };
 
       // 2. Límites de frecuencia: contador atómico por ventana fija. Si se supera, se revierte todo.
-      for (const b of buckets) {
-        const r = await c.query<{ count: number; retry_after: number }>(
-          `insert into academy.rate_limits (bucket, window_start, count, expires_at)
-           select $1, w.start, 1, w.start + make_interval(secs => $2::int)
-             from (select to_timestamp(floor(extract(epoch from now()) / $2::int) * $2::int) as start) w
-           on conflict (bucket, window_start) do update set count = academy.rate_limits.count + 1
-           returning count, ceil(extract(epoch from (expires_at - now())))::int as retry_after`,
-          [b.bucket, b.seconds],
-        );
-        const row = r.rows[0]!;
-        if (row.count > b.max) throw new Abort({ kind: "rate_limited", retryAfter: Math.max(1, row.retry_after) });
-      }
+      const retryAfter = await takeRateLimits(c, buckets);
+      if (retryAfter !== null) throw new Abort({ kind: "rate_limited", retryAfter });
 
       // 3. Contacto: deduplicado por email_key. Nunca se cambia el email ni el nombre de uno existente.
       const contact = await c.query<{ id: string }>(
@@ -116,18 +88,28 @@ export async function createIntent(
       );
       const contactId = contact.rows[0]!.id;
 
-      // 4. Intención del propósito exacto. Si ya existe, respuesta neutral sin cambios (el reenvío es DEV-10).
-      const intent = await c.query(
+      // 4. Intención del propósito exacto, con su evidencia y su primer enlace.
+      const created = await c.query<{ id: string }>(
         `insert into academy.intents (contact_id, purpose, notice_version, origin) values ($1, $2, $3, 'web')
-         on conflict (contact_id, purpose) do nothing`,
+         on conflict (contact_id, purpose) do nothing
+         returning id`,
         [contactId, input.purpose, input.noticeVersion],
       );
-      if (intent.rowCount === 1) {
+      if (created.rowCount === 1) {
         await c.query(
           `insert into academy.consent_events (contact_id, purpose, choice, notice_version, method)
            values ($1, $2, 'requested', $3, 'web_form')`,
           [contactId, input.purpose, input.noticeVersion],
         );
+        await issueVerification(c, { id: created.rows[0]!.id, purpose: input.purpose, status: "accepted_pending" }, links);
+      } else {
+        // Ya existía: respuesta neutral y la intención no cambia. Si sigue pendiente y pasó la espera mínima,
+        // sale un enlace nuevo (como «Solicitar otro enlace»); si el curso ya está confirmado, nada.
+        const existing = await c.query<IntentRef>(
+          `select id, purpose, status from academy.intents where contact_id = $1 and purpose = $2 for update`,
+          [contactId, input.purpose],
+        );
+        await requestNewLink(c, existing.rows[0]!, links);
       }
 
       // 5. Novedades: solo evidencia de la solicitud. No cambia la preferencia ni suscribe (DEV-12 la confirma).
@@ -141,11 +123,7 @@ export async function createIntent(
       }
 
       // 6. Resultado reutilizable por los reintentos con la misma clave. Sin datos de la persona.
-      await c.query(`update academy.request_idempotency set result = $3 where operation = $1 and key_hash = $2`, [
-        CREATE_OPERATION,
-        keyHash,
-        JSON.stringify(ACCEPTED_RESULT),
-      ]);
+      await storeIdempotentResult(c, CREATE_OPERATION, keyHash, ACCEPTED_RESULT);
       return { kind: "accepted", replay: false };
     });
   } catch (e) {

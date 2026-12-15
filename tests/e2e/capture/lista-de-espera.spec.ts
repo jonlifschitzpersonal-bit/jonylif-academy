@@ -81,7 +81,7 @@ test.describe("lista de espera con backend real", () => {
     const heading = page.getByRole("heading", { name: "Revisa tu correo." });
     await expect(heading).toBeFocused();
     await expect(page.getByRole("list", { name: "Progreso" }).locator('[aria-current="step"]')).toHaveText("2. Verificación");
-    await expect(page.getByText("Recibimos tu solicitud. Revisa tu correo para confirmar tu dirección.")).toBeVisible();
+    await expect(page.getByText("Recibimos tu solicitud. Revisa tu correo; si no llega, puedes solicitar otro enlace.")).toBeVisible();
     expect(page.url()).not.toContain("example");
     const storage = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
     expect(storage.toLowerCase()).not.toContain(addr);

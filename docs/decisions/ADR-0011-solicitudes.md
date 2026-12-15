@@ -1,6 +1,6 @@
 # ADR-0011 — Solicitudes: API, idempotencia, límites y formularios (DEV-09)
 
-- **Estado:** Implementada, en revisión (DEV-09)
+- **Estado:** Aprobada (DEV-09, PR #8 mergeado). Decisiones 1 (guarda de staging/producción), 5 (alta repetida sin efecto) y 10 (sin «solicitar otro enlace») reemplazadas en parte por [ADR-0012](ADR-0012-verificacion-correo.md).
 - **Fecha:** 2026-12-15
 - **Contexto:** S05_P03 §5 y §8, S05_P01 V3 §9, `specs/flow-contracts.md`, `specs/component-contracts.md` y las vistas `registro-curso` y `registro-roadmap` de `views.json`. Plan aprobado por el propietario el 2026-12-15, con tres decisiones: casilla de novedades = solo evidencia, sin campo nombre, y los límites iniciales de §4.
 
