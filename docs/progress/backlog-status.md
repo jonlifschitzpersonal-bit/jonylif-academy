@@ -17,6 +17,6 @@ Fuente: `specs/backlog.md` del handoff. Estados: PENDIENTE · EN CURSO · EN REV
 | DEV-11 | HECHO | [Informe](S05_DEV11_resultados_entrega.md); ADR-0013; PR #10 mergeado. Entrega cerrada por defecto: R00 en borrador, manifiesto de entrega vacío |
 | DEV-12 | HECHO | [Informe](S05_DEV12_resultados_preferencias.md); ADR-0014; PR #11 mergeado. Novedades apagadas por defecto (`MARKETING_ENABLED=false`); la baja funciona siempre que haya base |
 | DEV-13 | HECHO | [Informe](S05_DEV13_resultados_analitica.md); ADR-0015; PR #12 mergeado. Analítica apagada por defecto (`ANALYTICS_ENABLED=false`); encenderla requiere el gate Legal |
-| DEV-14 | EN CURSO | Rama `feat/DEV-14-qa-transversal`. Plan aprobado: Firefox y WebKit de Playwright, Lighthouse fijado, pruebas humanas pendientes |
+| DEV-14 | EN REVISIÓN | [Informe](S05_DEV14_resultados_qa.md); ADR-0016. PASS: QA-01 a QA-10, QA-12 a QA-14 y QA-16 (QA-07 solo automático; QA-12 de laboratorio). BLOCKED: QA-11 (lector de pantalla) y QA-15 (usuarios). NOT RUN: QA-07 en dispositivos físicos |
 | DEV-15 a DEV-17 | PENDIENTE | Cada etapa requiere aprobación explícita |
 | DEV-18 | FUERA DE ALCANCE | |
