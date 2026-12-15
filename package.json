@@ -21,7 +21,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run test:db && npm run build && npm run check:artifacts && npm run smoke && npm run test:e2e",
     "test:e2e": "playwright test",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "db:migrate": "node scripts/db-migrate.ts"
+    "db:migrate": "node scripts/db-migrate.ts",
+    "outbox:work": "node scripts/outbox-worker.ts"
   },
   "dependencies": {
     "next": "16.5.1",

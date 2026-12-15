@@ -26,6 +26,7 @@ npm run check:artifacts  # busca material privado en .next/ y public/ (después 
 npm run test:e2e    # Playwright: build real en :3110 y laboratorio (next dev) en :3210
 npm run check       # lint, typecheck, test, test:db, build, check:artifacts, smoke y test:e2e, en orden
 npm run db:migrate  # aplica db/migrations a MIGRATION_DATABASE_URL (solo bases locales)
+npm run outbox:work # procesa una vez los correos pendientes del outbox (correo fake por defecto)
 
 npm run catalog:project  # regenera src/content/catalog.public.json desde el catálogo privado
 npm run catalog:check    # falla si el archivo versionado no coincide con la proyección
@@ -62,7 +63,7 @@ Copiar `.env.example` a `.env.local` si hace falta. Todas las variables son de s
 
 ```text
 src/app/          rutas (App Router)
-src/server/       código solo de servidor (env; DB, correo y storage más adelante)
+src/server/       código solo de servidor (env, DB, captación, verificación, outbox y correo)
 scripts/          utilidades de verificación (smoke HTTP)
 tests/            pruebas Vitest
 docs/decisions/   ADR append-only
@@ -82,6 +83,14 @@ Las referencias privadas (handoff, catálogo interno, recursos) viven fuera del 
 - Esquema `academy` en `db/migrations/` (SQL versionado, inmutable una vez aplicado). Modelo, roles y límites en ADR-0010.
 - Las pruebas no necesitan Docker ni Supabase: `npm run test:db` crea un PostgreSQL 17 temporal y lo borra al terminar.
 - La aplicación se conecta con un rol de login que hereda de `academy_app` (`DATABASE_URL`); nunca con `postgres` ni `service_role`. La migración usa otra credencial.
+
+## Verificación por correo (DEV-10)
+
+- El alta crea, en la misma transacción, un enlace de un solo uso (30 min) y su correo en el outbox. El token se guarda como hash y, mientras espera salir, cifrado con `OUTBOX_ENCRYPTION_KEY` (ADR-0012).
+- El correo **no sale desde la petición web**: lo envía `npm run outbox:work`, que se ejecuta a mano en local. En staging lo hará un timer dedicado (DEV-15).
+- Con `EMAIL_MODE=fake` (por defecto) no hay red ni correo real. En local o CI, `FAKE_EMAIL_DIR` guarda cada mensaje como JSON para leer el enlace; sin esa variable, el mensaje se descarta. Usar solo direcciones `@example.test`.
+- Enlace: `/confirmar?p=curso#<token>`. Abrir la página no confirma nada; confirma el botón «Confirmar mi correo» (`POST /api/confirm`). Recuperación: `?recuperar=1` en la lista de espera (`POST /api/intents/resend`).
+- Para probar a mano en local: `.env.local` con `CAPTURE_ENABLED=true`, `DATABASE_URL` de un rol que herede de `academy_app`, `RATE_LIMIT_SECRET`, `OUTBOX_ENCRYPTION_KEY` (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`) y `FAKE_EMAIL_DIR=.local-mail`.
 
 ## Diagnóstico rápido
 

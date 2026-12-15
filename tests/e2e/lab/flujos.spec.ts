@@ -23,7 +23,8 @@ test.describe("formulario de solicitud (laboratorio)", () => {
     const busy = page.getByRole("button", { name: "Enviando…" });
     await expect(busy).toBeDisabled();
     await expect(page.locator("form")).toHaveAttribute("aria-busy", "true");
-    await expect(page.getByRole("status")).toHaveText("Enviando la solicitud…");
+    // Acotado al formulario: `next dev` agrega su propio role="status" («Compiling…»).
+    await expect(page.locator("form").getByRole("status")).toHaveText("Enviando la solicitud…");
     await page.screenshot({ path: shotPath("dev-09/lab-carga-390"), fullPage: false });
     await expect(page.getByRole("heading", { name: "Revisa tu correo." })).toBeVisible({ timeout: 6000 });
     await expect(calls(page)).toHaveText("Envíos: 1 · claves distintas: 1");
@@ -88,5 +89,65 @@ test.describe("formulario de solicitud (laboratorio)", () => {
     await expectNoAxeViolations(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator("#obtener").screenshot({ path: shotPath("dev-09/lab-roadmap-pendiente-1440") });
+  });
+});
+
+/** DEV-10: pantalla de confirmación y recuperación con transporte simulado (sin red, token sintético). */
+test.describe("confirmación y recuperación (laboratorio)", () => {
+  const CONFIRM = "/laboratorio/flujos/confirmar";
+  const confirmScenario = (page: Page, value: string) =>
+    page.getByLabel("Escenario de confirmación (solo laboratorio)").selectOption(value);
+
+  test("cada respuesta del servidor tiene su estado; solo un 200 muestra «confirmado»", async ({ page }) => {
+    await page.goto(CONFIRM);
+    const button = page.getByRole("button", { name: "Confirmar mi correo" });
+    await expect(button).toBeEnabled();
+    await button.click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ya estás en la lista de espera.");
+
+    for (const [value, text] of [
+      ["service_error", "No pudimos confirmar tu correo. Inténtalo de nuevo."],
+      ["offline", "No hay conexión. Revisa tu conexión a internet e inténtalo de nuevo."],
+      ["rate_limited", "Recibimos demasiados intentos. Espera unos minutos e inténtalo de nuevo."],
+      ["unavailable", "La confirmación no está disponible en este momento. Inténtalo más tarde."],
+    ] as const) {
+      await confirmScenario(page, value);
+      await page.getByRole("button", { name: "Confirmar mi correo" }).click();
+      const alert = page.locator(".flow-panel").getByRole("alert");
+      await expect(alert).toHaveText(text);
+      await expect(alert).toBeFocused();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Confirma tu correo.");
+    }
+    await confirmScenario(page, "invalid");
+    await page.getByRole("button", { name: "Confirmar mi correo" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no es válido.");
+    await confirmScenario(page, "missing");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no es válido.");
+  });
+
+  test("roadmap: confirmado pero sin guía disponible (la entrega es DEV-11)", async ({ page }) => {
+    await page.goto(`${CONFIRM}?p=roadmap`);
+    await page.getByRole("button", { name: "Confirmar mi correo" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Confirmamos tu correo.");
+    await expect(page.getByText("La guía todavía no está disponible para descargar.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Progreso" }).locator('[aria-current="step"]')).toHaveText("2. Verificación");
+    await expect(page.getByText(/Tu guía está lista/)).toHaveCount(0);
+  });
+
+  test("recuperación: respuesta neutral y errores anunciados", async ({ page }) => {
+    await page.goto(CONFIRM);
+    const form = page.locator('form[data-ready="true"]');
+    await expect(form).toHaveCount(1);
+    await form.getByLabel("Correo electrónico (obligatorio)").fill("sin-arroba");
+    await form.getByRole("button", { name: "Solicitar otro enlace" }).click();
+    await expect(form.getByText("Revisa el correo: debe tener la forma nombre@dominio.com.")).toBeVisible();
+    await scenario(page, "rate_limited");
+    await form.getByLabel("Correo electrónico (obligatorio)").fill("recupera@example.test");
+    await form.getByRole("button", { name: "Solicitar otro enlace" }).click();
+    await expect(form.getByRole("alert")).toHaveText("Recibimos demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.");
+    await scenario(page, "ok");
+    await form.getByRole("button", { name: "Solicitar otro enlace" }).click();
+    await expect(page.getByRole("heading", { name: "Revisa tu correo." })).toBeFocused();
+    await expect(page.getByText("Si existe una solicitud con esa dirección, recibirás un enlace nuevo en unos minutos.")).toBeVisible();
   });
 });

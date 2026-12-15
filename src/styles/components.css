@@ -839,6 +839,46 @@
     color: var(--link);
   }
 
+  /* Panel de resultado y confirmación (S04 P04 .flow-panel / .flow-note; DEV-10). */
+  .flow-panel {
+    display: grid;
+    gap: 20px;
+    max-width: 880px;
+    min-width: 0;
+    padding: clamp(20px, 4vw, 48px);
+    border: 1px solid var(--stone);
+    background: var(--paper);
+  }
+
+  .flow-panel h1 {
+    max-width: 18ch;
+    font-size: clamp(38px, 5vw, 68px);
+  }
+
+  .flow-panel h1:focus {
+    outline: none;
+  }
+
+  .flow-panel .btn {
+    white-space: normal;
+  }
+
+  .flow-status[data-tone="success"] {
+    color: var(--success);
+  }
+
+  .flow-status[data-tone="error"] {
+    color: var(--error);
+  }
+
+  .flow-note {
+    border-left: 3px solid var(--copper-ink);
+    padding: 12px 16px;
+    background: var(--paper);
+    color: var(--charcoal);
+    font-size: 14px;
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 800px) {
     .flow-layout {

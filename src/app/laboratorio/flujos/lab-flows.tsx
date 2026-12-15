@@ -2,8 +2,11 @@
 
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { CaptureFlow } from "@/components/flow/CaptureFlow";
+import { ConfirmView } from "@/components/flow/ConfirmView";
 import { IntentForm } from "@/components/flow/IntentForm";
-import type { IntentTransport, SubmitOutcome } from "@/components/flow/transport";
+import { RecoveryForm } from "@/components/flow/RecoveryForm";
+import type { ConfirmOutcome, ConfirmTransport, IntentTransport, ResendTransport, SubmitOutcome } from "@/components/flow/transport";
+import type { LinkPurpose } from "@/domain/verification/link";
 import type { RequestablePurpose } from "@/domain/intents/contract";
 
 /**
@@ -53,7 +56,9 @@ function useLabTransport() {
     },
     [],
   );
-  return { scenario, setScenario, calls, distinct, transport };
+  // Reenvío simulado: mismo escenario que el alta (aceptado = respuesta neutral 202).
+  const resendTransport = useMemo<ResendTransport>(() => (body, key) => transport({ ...body, marketing: false, notice_version: "lab" }, key), [transport]);
+  return { scenario, setScenario, calls, distinct, transport, resendTransport };
 }
 
 function Controls({ lab }: { lab: ReturnType<typeof useLabTransport> }) {
@@ -82,7 +87,14 @@ export function LabCaptureFlow({ purpose, noticeVersion, intro }: { purpose: Req
   return (
     <div className="stack">
       <Controls lab={lab} />
-      <CaptureFlow purpose={purpose} noticeVersion={noticeVersion} intro={intro} transport={lab.transport} />
+      <CaptureFlow
+        purpose={purpose}
+        noticeVersion={noticeVersion}
+        intro={intro}
+        transport={lab.transport}
+        resendTransport={lab.resendTransport}
+        recoveryHref="/laboratorio/flujos/confirmar"
+      />
     </div>
   );
 }
@@ -92,7 +104,82 @@ export function LabRoadmapForm({ noticeVersion }: { noticeVersion: string }) {
   return (
     <div className="stack" style={{ minWidth: 0 }}>
       <Controls lab={lab} />
-      <IntentForm purpose="roadmap_delivery" noticeVersion={noticeVersion} transport={lab.transport} headingLevel="h3" />
+      <IntentForm
+        purpose="roadmap_delivery"
+        noticeVersion={noticeVersion}
+        transport={lab.transport}
+        resendTransport={lab.resendTransport}
+        recoveryHref="/laboratorio/flujos/confirmar"
+        headingLevel="h3"
+      />
+    </div>
+  );
+}
+
+/** Recuperación con el transporte simulado del laboratorio. */
+export function LabRecovery({ purpose }: { purpose: RequestablePurpose }) {
+  const lab = useLabTransport();
+  return (
+    <div className="stack" style={{ minWidth: 0 }}>
+      <Controls lab={lab} />
+      <RecoveryForm purpose={purpose} transport={lab.resendTransport} />
+    </div>
+  );
+}
+
+const CONFIRM_SCENARIOS = {
+  confirmed: "Confirmado (200)",
+  invalid: "Enlace no válido (410)",
+  service_error: "Error del servicio (503)",
+  offline: "Sin conexión",
+  rate_limited: "Demasiados intentos (429)",
+  unavailable: "Confirmación deshabilitada (503)",
+  missing: "Página abierta sin token",
+} as const;
+type ConfirmScenario = keyof typeof CONFIRM_SCENARIOS;
+
+/** /confirmar con token sintético y respuestas simuladas (sin red). Cambiar el escenario reinicia la vista. */
+export function LabConfirm({ purpose }: { purpose: LinkPurpose }) {
+  const id = useId();
+  const [scenario, setScenario] = useState<ConfirmScenario>("confirmed");
+  const scenarioRef = useRef<ConfirmScenario>("confirmed");
+  const transport = useMemo<ConfirmTransport>(
+    () => async (body) => {
+      await new Promise((r) => setTimeout(r, 400));
+      const s = scenarioRef.current;
+      if (s === "confirmed" || s === "missing") return { kind: "confirmed", purpose: body.purpose };
+      return { kind: s } as ConfirmOutcome;
+    },
+    [],
+  );
+  return (
+    <div className="stack" style={{ minWidth: 0 }}>
+      <div className="note-block" style={{ minWidth: 0 }}>
+        <label htmlFor={id} className="small">
+          Escenario de confirmación (solo laboratorio)
+        </label>
+        <select
+          id={id}
+          style={{ width: "100%", minWidth: 0 }}
+          value={scenario}
+          onChange={(e) => {
+            scenarioRef.current = e.target.value as ConfirmScenario;
+            setScenario(e.target.value as ConfirmScenario);
+          }}
+        >
+          {Object.entries(CONFIRM_SCENARIOS).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </div>
+      <ConfirmView
+        key={`${purpose}-${scenario}`}
+        purpose={purpose}
+        transport={transport}
+        initialToken={scenario === "missing" ? null : "LAB_TOKEN_SINTETICO_0000000000000000000000"}
+      />
     </div>
   );
 }

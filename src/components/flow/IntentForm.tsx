@@ -2,13 +2,14 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { FLOW_COPY, MARKETING_OPT_IN_HELP, MARKETING_OPT_IN_LABEL, STATUS_TEXT } from "@/content/capture";
+import Link from "next/link";
+import { FLOW_COPY, MARKETING_OPT_IN_HELP, MARKETING_OPT_IN_LABEL, RECOVERY_PATH, RECOVERY_TEXT, STATUS_TEXT } from "@/content/capture";
 import { normalizeEmail } from "@/domain/contacts/email";
 import { EMAIL_ERROR_TEXT, type EmailError, type RequestablePurpose } from "@/domain/intents/contract";
-import { fetchTransport, type IntentTransport } from "./transport";
+import { fetchResendTransport, fetchTransport, type IntentTransport, type ResendTransport } from "./transport";
 
 /**
- * Formulario de solicitud (DEV-09; contratos Field, Checkbox, FormStatus y VerificationPanel del handoff).
+ * Formulario de solicitud (DEV-09/10; contratos Field, Checkbox, FormStatus y VerificationPanel del handoff).
  * - El correo vive solo en memoria: nunca en localStorage, sessionStorage ni en la URL.
  * - Un reintento del mismo contenido reutiliza la clave de idempotencia; cambiar el contenido genera otra.
  * - Solo una respuesta 202 real lleva al estado pendiente; ningún otro estado anuncia éxito.
@@ -43,6 +44,8 @@ export function IntentForm({
   noticeVersion,
   privacyHref,
   transport = fetchTransport,
+  resendTransport = fetchResendTransport,
+  recoveryHref,
   onPhaseChange,
   headingLevel = "h2",
 }: {
@@ -51,6 +54,10 @@ export function IntentForm({
   /** Enlace al aviso de privacidad solo cuando está aprobado (gate Legal). */
   privacyHref?: `/${string}` | undefined;
   transport?: IntentTransport;
+  /** «Solicitar otro enlace» desde el estado pendiente (DEV-10), con el correo que sigue en memoria. */
+  resendTransport?: ResendTransport;
+  /** Destino de «Solicita un nuevo enlace»; por defecto, el estado de recuperación de la página del propósito. */
+  recoveryHref?: `/${string}`;
   onPhaseChange?: (phase: FormPhase) => void;
   headingLevel?: "h2" | "h3";
 }) {
@@ -63,6 +70,7 @@ export function IntentForm({
   const [marketing, setMarketing] = useState(false);
   const [emailError, setEmailError] = useState<EmailError | null>(null);
   const [sentMarketing, setSentMarketing] = useState(false);
+  const [resend, setResend] = useState<"idle" | "sending" | "sent" | "error" | "rate_limited" | "offline">("idle");
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -103,6 +111,7 @@ export function IntentForm({
     switch (outcome.kind) {
       case "accepted":
         setSentMarketing(marketing);
+        setResend("idle");
         setPhase("accepted_pending", "pending");
         return;
       case "validation":
@@ -123,6 +132,33 @@ export function IntentForm({
     setPhase("idle", "email");
   }
 
+  // Pedido consciente de otro enlace: clave nueva en cada clic. La respuesta es neutral y no cambia el consentimiento.
+  const resendInFlight = useRef(false);
+  async function resendLink() {
+    if (resendInFlight.current) return;
+    resendInFlight.current = true;
+    setResend("sending");
+    const outcome = await resendTransport({ purpose, email }, newKey()).finally(() => {
+      resendInFlight.current = false;
+    });
+    setResend(
+      outcome.kind === "accepted"
+        ? "sent"
+        : outcome.kind === "rate_limited" || outcome.kind === "offline"
+          ? outcome.kind
+          : "error",
+    );
+  }
+
+  const resendMessage = {
+    idle: "",
+    sending: "Enviando la solicitud…",
+    sent: RECOVERY_TEXT.inlineSent,
+    error: STATUS_TEXT.serviceError,
+    rate_limited: STATUS_TEXT.rateLimited,
+    offline: STATUS_TEXT.offline,
+  }[resend];
+
   const Heading = headingLevel;
 
   if (phase === "accepted_pending") {
@@ -135,10 +171,16 @@ export function IntentForm({
         <p>{STATUS_TEXT.pendingBody}</p>
         {sentMarketing ? <p className="small muted">{STATUS_TEXT.pendingMarketing}</p> : null}
         <div className="actions">
+          <Button variant="secondary" onClick={resendLink} loading={resend === "sending"} loadingLabel="Enviando…">
+            {RECOVERY_TEXT.submit}
+          </Button>
           <Button variant="secondary" onClick={correctAddress}>
             Corregir dirección
           </Button>
         </div>
+        <p className="small" role="status" aria-live="polite" data-resend={resend}>
+          {resendMessage}
+        </p>
       </div>
     );
   }
@@ -210,6 +252,13 @@ export function IntentForm({
       </Button>
       <p className="sr-only" role="status" aria-live="polite">
         {submitting ? "Enviando la solicitud…" : ""}
+      </p>
+      <p className="small muted">
+        {RECOVERY_TEXT.entryQuestion}{" "}
+        <Link className="text-link" href={recoveryHref ?? RECOVERY_PATH[purpose]}>
+          {RECOVERY_TEXT.entryLink}
+        </Link>
+        .
       </p>
     </form>
   );

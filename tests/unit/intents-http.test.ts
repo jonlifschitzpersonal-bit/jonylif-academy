@@ -10,12 +10,13 @@ const BASE_ENV = {
   CAPTURE_ENABLED: "true",
   DATABASE_URL: "postgres://academy_web:x@127.0.0.1:5432/db",
   RATE_LIMIT_SECRET: "k".repeat(40),
+  OUTBOX_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
 };
 const KEY = "0f8b7c1e-3a2d-4c5b-9e6f-112233445566";
 const BODY = { purpose: "waitlist_course", email: "ana@example.test", marketing: false, notice_version: CAPTURE_NOTICE_VERSION };
 
 function deps(over: Partial<IntentDeps> & { envVars?: Record<string, string> } = {}) {
-  const create = vi.fn<(db: Db, secret: string, limits: unknown, input: CreateIntentInput) => Promise<CreateIntentResult>>(
+  const create = vi.fn<(db: Db, secret: string, limits: unknown, input: CreateIntentInput, links: unknown) => Promise<CreateIntentResult>>(
     async () => ({ kind: "accepted", replay: false }),
   );
   const log = vi.fn();

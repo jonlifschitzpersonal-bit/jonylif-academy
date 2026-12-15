@@ -46,3 +46,10 @@ export const EMAIL_ERROR_TEXT: Record<EmailError, string> = {
   unsupported:
     "Por ahora no admitimos direcciones con comillas, acentos u otros caracteres especiales, ni con una IP como dominio.",
 };
+
+/** POST /api/intents/resend (DEV-10): solo propósito y correo. Misma respuesta neutral que el alta. */
+export const resendRequestSchema = z.strictObject({
+  purpose: z.enum(REQUESTABLE_PURPOSES),
+  email: z.string().max(EMAIL_MAX + 64),
+});
+export type ResendRequest = z.infer<typeof resendRequestSchema>;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { IntentForm } from "@/components/flow/IntentForm";
+import { RecoveryForm } from "@/components/flow/RecoveryForm";
 import { RoadmapView } from "@/components/resources/RoadmapView";
 import { publicCatalog } from "@/content/public-catalog";
 import { ROADMAP_ID } from "@/domain/catalog/library";
@@ -19,13 +20,18 @@ export const metadata: Metadata = roadmap
 
 /**
  * Roadmap (R00). Mientras R00 no esté aprobado, 404 real: sin detalles, portada, mapa ni formulario.
- * El formulario (DEV-09, vista registro-roadmap) aparece solo si su captación está abierta en esta petición.
+ * El formulario (DEV-09, vista registro-roadmap) aparece solo si su captación está abierta en esta petición;
+ * con `?recuperar=1`, en su lugar va «Solicitar otro enlace» (DEV-10, vista recuperar-roadmap).
  */
-export default async function RoadmapPage() {
+export default async function RoadmapPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!roadmap) notFound();
   await connection();
-  const requestForm = captureOpen("roadmap_delivery") ? (
+  const { recuperar } = await searchParams;
+  const open = captureOpen("roadmap_delivery");
+  const requestForm = !open ? undefined : recuperar !== undefined ? (
+    <RecoveryForm purpose="roadmap_delivery" headingLevel="h3" />
+  ) : (
     <IntentForm purpose="roadmap_delivery" noticeVersion={CAPTURE_NOTICE_VERSION} privacyHref={privacyHref()} headingLevel="h3" />
-  ) : undefined;
+  );
   return <RoadmapView resource={roadmap} cover={coverSrc(roadmap.cover)} basePath="/recursos" requestForm={requestForm} />;
 }

@@ -3,6 +3,7 @@ import { parseServerEnv } from "@/server/env";
 
 const SECRET = "s".repeat(32);
 const DB = "postgres://academy_web:x@127.0.0.1:5432/db";
+const KEY = Buffer.alloc(32, 1).toString("base64");
 
 describe("parseServerEnv", () => {
   it("por defecto desactiva todas las integraciones", () => {
@@ -45,6 +46,7 @@ describe("parseServerEnv", () => {
         CAPTURE_ENABLED: "true",
         DATABASE_URL: "postgres://academy_web:x@127.0.0.1:5432/db",
         RATE_LIMIT_SECRET: SECRET,
+        OUTBOX_ENCRYPTION_KEY: KEY,
       }).CAPTURE_ENABLED,
     ).toBe(true);
   });
@@ -88,15 +90,48 @@ describe("parseServerEnv", () => {
     );
   });
 
-  it("sin verificación (DEV-10) la captación no se admite en staging ni producción", () => {
-    for (const APP_ENV of ["staging", "production"]) {
-      expect(() =>
-        parseServerEnv({ APP_ENV, CAPTURE_ENABLED: "true", DATABASE_URL: DB, RATE_LIMIT_SECRET: SECRET, EMAIL_MODE: "fake" }),
-      ).toThrow(/DEV-10/);
+  it("DEV-10: la captación exige la clave del outbox y ya se admite en staging (producción sigue sin correo fake)", () => {
+    const base = { CAPTURE_ENABLED: "true", DATABASE_URL: DB, RATE_LIMIT_SECRET: SECRET };
+    expect(() => parseServerEnv(base)).toThrow(/OUTBOX_ENCRYPTION_KEY/);
+    for (const bad of ["corta", Buffer.alloc(16).toString("base64"), Buffer.alloc(33).toString("base64")]) {
+      expect(() => parseServerEnv({ ...base, OUTBOX_ENCRYPTION_KEY: bad })).toThrow(/OUTBOX_ENCRYPTION_KEY/);
     }
-    expect(parseServerEnv({ APP_ENV: "ci", CAPTURE_ENABLED: "true", DATABASE_URL: DB, RATE_LIMIT_SECRET: SECRET }).CAPTURE_ENABLED).toBe(
-      true,
-    );
+    const ok = { ...base, OUTBOX_ENCRYPTION_KEY: KEY };
+    expect(parseServerEnv({ ...ok, APP_ENV: "staging" }).CAPTURE_ENABLED).toBe(true);
+    expect(() => parseServerEnv({ ...ok, APP_ENV: "production" })).toThrow(/Producción/);
+    expect(
+      parseServerEnv({ ...ok, APP_ENV: "production", EMAIL_MODE: "resend", RESEND_API_KEY: "re_x", EMAIL_FROM: "Academia <hola@academia.example>" })
+        .CAPTURE_ENABLED,
+    ).toBe(true);
+  });
+
+  it("DEV-10: valores por defecto de verificación, recuperación y tope de envíos", () => {
+    expect(parseServerEnv({})).toMatchObject({
+      VERIFICATION_TTL_MINUTES: 30,
+      RESEND_COOLDOWN_SECONDS: 60,
+      RESEND_LIMIT_PER_ORIGIN_10MIN: 10,
+      RESEND_LIMIT_PER_EMAIL_HOUR: 5,
+      RESEND_LIMIT_GLOBAL_DAY: 20,
+      CONFIRM_LIMIT_PER_ORIGIN_10MIN: 30,
+      EMAIL_SEND_LIMIT_DAY: 80,
+      EMAIL_SEND_LIMIT_MONTH: 2500,
+    });
+  });
+
+  it("DEV-10: la carpeta del correo fake solo en local/CI y con correo fake", () => {
+    expect(parseServerEnv({ FAKE_EMAIL_DIR: "test-results/mail" }).FAKE_EMAIL_DIR).toBe("test-results/mail");
+    expect(() => parseServerEnv({ APP_ENV: "staging", FAKE_EMAIL_DIR: "x" })).toThrow(/FAKE_EMAIL_DIR/);
+    expect(() =>
+      parseServerEnv({ FAKE_EMAIL_DIR: "x", EMAIL_MODE: "resend", RESEND_API_KEY: "re_x", EMAIL_FROM: "hola@academia.example" }),
+    ).toThrow(/FAKE_EMAIL_DIR/);
+  });
+
+  it("DEV-10: el remitente no admite saltos de línea ni formatos raros", () => {
+    const r = { EMAIL_MODE: "resend", RESEND_API_KEY: "re_x" };
+    expect(parseServerEnv({ ...r, EMAIL_FROM: "hola@academia.example" }).EMAIL_FROM).toBe("hola@academia.example");
+    for (const bad of ["hola", "A <hola@academia.example>\r\nBcc: x@y.z", "<hola@academia.example>"]) {
+      expect(() => parseServerEnv({ ...r, EMAIL_FROM: bad })).toThrow(/EMAIL_FROM/);
+    }
   });
 
   it("límites por defecto y configurables; rechaza valores no enteros", () => {
