@@ -1,36 +1,114 @@
+import type { Metadata } from "next";
+import { Illustration } from "@/components/art/Illustration";
+import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { FeatureCards } from "@/components/sections/FeatureCards";
+import { Hero } from "@/components/sections/Hero";
+import { InstructorSection } from "@/components/sections/InstructorSection";
+import { ButtonLink } from "@/components/ui/Button";
+import { Stats } from "@/components/ui/Stats";
+import { COURSE, HOME_FAQ, HOME_RESULTS, INSTRUCTOR, PLANNED_STATS, faqFor } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
-import { parseServerEnv } from "@/server/env";
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: { absolute: "jonylif academy — Aprende a construir con inteligencia artificial" },
+  description:
+    "Academia de inteligencia artificial en español. Primera formación en preparación: Claude Code: De Cero a Experto.",
+};
 
-const yesNo = (v: boolean) => (v ? "activada" : "desactivada");
+/**
+ * Inicio (DEV-05). Orden del prototipo: hero, primera formación, resultados, metodología, [recursos],
+ * instructor, FAQ y CTA final. La sección de recursos se omite mientras no haya recursos aprobados (DEV-06).
+ */
+export default function HomePage() {
+  const eyebrow = sectionCounter(2);
+  const hasResources = publicCatalog.resources.length > 0;
 
-/** Pantalla de diagnóstico interno. La home comercial llega en DEV-05. */
-export default function DiagnosticPage() {
-  const env = parseServerEnv(process.env);
-  const rows: [string, string][] = [
-    ["Entorno", env.APP_ENV],
-    ["Correo", env.EMAIL_MODE],
-    ["Captación", yesNo(env.CAPTURE_ENABLED)],
-    ["Entrega del roadmap", yesNo(env.ROADMAP_DELIVERY_ENABLED)],
-    ["Analítica", yesNo(env.ANALYTICS_ENABLED)],
-    ["Recursos publicados", String(publicCatalog.resources.length)],
-  ];
   return (
-    <section className="section" aria-labelledby="diag-title">
-      <div className="wrap stack">
-        <p className="eyebrow">Desarrollo interno · no publicar</p>
-        <h1 id="diag-title">jonylif academy</h1>
-        <p className="muted">Scaffold local de la aplicación. Las páginas definitivas llegan en DEV-05 a DEV-07.</p>
-        <dl className="grid max-w-xl grid-cols-2 gap-2">
-          {rows.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-fg-muted">{k}</dt>
-              <dd className="m-0">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
+    <>
+      <Hero
+        eyebrow="Academia de inteligencia artificial"
+        title={
+          <>
+            Aprende a construir con <em>inteligencia artificial.</em>
+          </>
+        }
+        description="Desde tus primeros pasos hasta crear aplicaciones, agentes y automatizaciones. Aprende mediante proyectos y en español."
+        primary={{ href: COURSE.path, label: "Ver la formación" }}
+        illustration="construccion"
+      />
+
+      <EditorialSection
+        id="formacion"
+        tone="dark"
+        eyebrow={eyebrow("Primera formación")}
+        title={
+          <>
+            {COURSE.nameLead} <em>{COURSE.nameAccent}</em>
+          </>
+        }
+      >
+        <div className="two">
+          <div className="stack">
+            <p>{COURSE.subtitle}</p>
+            <Stats items={PLANNED_STATS} label="Programa previsto" />
+            <ButtonLink href={`${COURSE.path}#${COURSE.programAnchor}`} arrow>
+              Conoce el programa
+            </ButtonLink>
+          </div>
+          <Illustration name="portadaCurso" framed />
+        </div>
+      </EditorialSection>
+
+      <EditorialSection
+        id="resultados"
+        eyebrow={eyebrow("Resultados")}
+        title={
+          <>
+            De las ideas a <em>proyectos reales.</em>
+          </>
+        }
+      >
+        <FeatureCards items={HOME_RESULTS} />
+      </EditorialSection>
+
+      <EditorialSection id="metodologia" eyebrow={eyebrow("Metodología")} title="Aprende. Practica. Comprueba. Construye.">
+        <div className="two">
+          <Illustration name="reservas" framed />
+          <div className="stack">
+            <p>
+              Aprende mediante ejemplos progresivos. Comprueba qué funciona y corrige los problemas antes de continuar.
+            </p>
+            <p className="muted">Proyecto integrador previsto: AI Product Studio.</p>
+          </div>
+        </div>
+      </EditorialSection>
+
+      <InstructorSection
+        id={INSTRUCTOR.anchor}
+        eyebrow={eyebrow("Instructor")}
+        title={INSTRUCTOR.homeTitle}
+        bio={INSTRUCTOR.homeBio}
+      />
+
+      <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Preguntas frecuentes" items={faqFor(HOME_FAQ, hasResources)} />
+
+      <EditorialSection
+        id="proximo-paso"
+        tone="dark"
+        eyebrow={eyebrow("Próximo paso")}
+        title={
+          <>
+            Todo empieza con <em>una idea.</em>
+          </>
+        }
+      >
+        <div className="actions">
+          <ButtonLink href={COURSE.path} arrow>
+            Ver la formación
+          </ButtonLink>
+        </div>
+      </EditorialSection>
+    </>
   );
 }

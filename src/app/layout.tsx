@@ -6,7 +6,7 @@ import { fontVariables } from "@/styles/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "jonylif academy — entorno interno",
+  title: { default: "jonylif academy", template: "%s · jonylif academy" },
   robots: { index: false, follow: false },
 };
 

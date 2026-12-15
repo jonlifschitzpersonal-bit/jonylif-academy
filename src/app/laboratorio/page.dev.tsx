@@ -8,7 +8,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Eyebrow, Note, Section } from "@/components/ui/Section";
 import { Stats } from "@/components/ui/Stats";
 import { TextLink } from "@/components/ui/TextLink";
+import { publicCatalog } from "@/content/public-catalog";
 import type { NavItem } from "@/content/site-nav";
+import { parseServerEnv } from "@/server/env";
 import { LoadingButtonDemo } from "./lab-demos";
 
 /**
@@ -67,12 +69,40 @@ function ButtonMatrix() {
   );
 }
 
+const yesNo = (v: boolean) => (v ? "activada" : "desactivada");
+
+/** Diagnóstico del entorno local (antes estaba en `/`, hasta que llegó la home en DEV-05). */
+function Diagnostics() {
+  const env = parseServerEnv(process.env);
+  const rows: [string, string][] = [
+    ["Entorno", env.APP_ENV],
+    ["Correo", env.EMAIL_MODE],
+    ["Captación", yesNo(env.CAPTURE_ENABLED)],
+    ["Entrega del roadmap", yesNo(env.ROADMAP_DELIVERY_ENABLED)],
+    ["Analítica", yesNo(env.ANALYTICS_ENABLED)],
+    ["Recursos publicados", String(publicCatalog.resources.length)],
+  ];
+  return (
+    <dl className="grid max-w-xl grid-cols-2 gap-2">
+      {rows.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="text-fg-muted">{k}</dt>
+          <dd className="m-0">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function LaboratorioPage() {
   return (
     <>
-      <p className="wrap small muted" data-lab-marker={LAB_MARKER}>
-        Laboratorio local · {LAB_MARKER} · datos ficticios
-      </p>
+      <div className="wrap stack">
+        <p className="small muted" data-lab-marker={LAB_MARKER}>
+          Laboratorio local · {LAB_MARKER} · datos ficticios
+        </p>
+        <Diagnostics />
+      </div>
 
       <Hero
         eyebrow="Hero (demo)"

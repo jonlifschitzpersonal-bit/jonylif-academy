@@ -13,6 +13,7 @@ const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", impo
 type Check = { path: string; status: number };
 const checks: Check[] = [
   { path: "/", status: 200 },
+  { path: "/curso/claude-code", status: 200 },
   { path: "/no-existe", status: 404 },
   { path: "/recursos/borrador-inexistente", status: 404 },
   { path: "/laboratorio", status: 404 }, // el laboratorio solo existe en next dev

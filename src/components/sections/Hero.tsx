@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Illustration } from "@/components/art/Illustration";
+import type { IllustrationName } from "@/components/art/illustrations";
 import { ButtonLink } from "@/components/ui/Button";
 
 type HeroLink = { href: `/${string}`; label: string };
@@ -7,6 +9,8 @@ type HeroLink = { href: `/${string}`; label: string };
  * Hero editorial: eyebrow, H1 único de la página, texto, CTA y arte.
  * En mobile el texto y los CTA van antes que la ilustración (orden del DOM).
  * El arte es decorativo salvo que se pase `artLabel`; nunca lleva texto esencial.
+ * `illustration` usa una ilustración editorial del prototipo; `art`, cualquier otro nodo.
+ * `badge` va entre el eyebrow y el H1; `children` (cifras, notas) va después de los CTA.
  */
 export function Hero({
   eyebrow,
@@ -16,6 +20,9 @@ export function Hero({
   secondary,
   art,
   artLabel,
+  illustration,
+  badge,
+  children,
 }: {
   eyebrow: string;
   title: ReactNode;
@@ -24,12 +31,16 @@ export function Hero({
   secondary?: HeroLink;
   art?: ReactNode;
   artLabel?: string;
+  illustration?: IllustrationName;
+  badge?: string;
+  children?: ReactNode;
 }) {
   return (
     <section className="section hero" aria-labelledby="hero-title">
       <div className="wrap two">
         <div className="stack">
           <p className="eyebrow">{eyebrow}</p>
+          {badge ? <p className="badge">{badge}</p> : null}
           <h1 id="hero-title" tabIndex={-1}>
             {title}
           </h1>
@@ -48,8 +59,10 @@ export function Hero({
               ) : null}
             </div>
           ) : null}
+          {children}
         </div>
-        {art ? (
+        {illustration ? <Illustration name={illustration} label={artLabel} /> : null}
+        {!illustration && art ? (
           artLabel ? (
             <div className="art" role="img" aria-label={artLabel}>
               {art}

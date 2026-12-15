@@ -391,6 +391,111 @@
     color: var(--text);
   }
 
+  /* ---------- Páginas editoriales (DEV-05) ---------- */
+  .art-framed {
+    background: var(--paper);
+    border: 1px solid var(--stone);
+  }
+
+  .dark .art-framed {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+  }
+
+  /* Texto de las ilustraciones con las fuentes autoalojadas (no con el nombre de familia del sistema). */
+  .art .svg-serif {
+    font-family: var(--font-display);
+  }
+
+  .art .svg-sans {
+    font-family: var(--font-body);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-width: 0;
+    border-top: 1px solid var(--warm-grey);
+    padding: 16px 0 0;
+  }
+
+  .card h3 {
+    font-size: 1.25rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    border: 1px solid var(--border-functional);
+    border-radius: 3px;
+    padding: 4px 9px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .portrait {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 250px;
+    padding: 35px;
+    background: var(--portrait-bg, #eae3d9);
+    color: var(--charcoal);
+  }
+
+  .portrait-initials {
+    font: 400 88px / 1 var(--font-display);
+    letter-spacing: -0.06em;
+  }
+
+  .portrait-initials span {
+    color: var(--copper-ink);
+  }
+
+  .curriculum ol {
+    margin: 0;
+    padding-left: 30px;
+  }
+
+  .curriculum li {
+    padding: 7px 5px;
+  }
+
+  .curriculum-count {
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  /* Panel claro dentro de una sección oscura (estado de la lista de espera, futuros formularios). */
+  .panel {
+    --bg: var(--paper);
+    --text: var(--charcoal);
+    --text-secondary: var(--warm-grey);
+    --link: var(--copper-ink);
+    --focus: var(--copper-ink);
+    --border-functional: var(--warm-grey);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    padding: 28px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--stone);
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 1023px) {
     .two {
@@ -413,6 +518,9 @@
     }
     .hero h1 {
       font-size: clamp(44px, 6.8vw, 72px);
+    }
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -440,9 +548,16 @@
     .nav .btn {
       width: 100%;
     }
-    .two {
+    .two,
+    .cards {
       grid-template-columns: 1fr;
       gap: 22px;
+    }
+    .portrait {
+      min-height: 190px;
+    }
+    .panel {
+      padding: 20px;
     }
     .section {
       padding-block: 48px;
@@ -489,6 +604,9 @@
     }
     .hero h1 {
       font-size: 43px;
+    }
+    .panel {
+      padding: 16px;
     }
   }
 }

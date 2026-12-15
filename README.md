@@ -33,7 +33,13 @@ Para los E2E hace falta Chromium de Playwright: `npx playwright install chromium
 
 ## Design system y laboratorio (DEV-04)
 
-Los tokens están en `src/styles/tokens.css` (fuente de verdad) y Tailwind los usa a través de `@theme inline` en `src/app/globals.css`. Los componentes están en `src/components/`. El laboratorio de componentes vive en `http://localhost:3000/laboratorio` y **solo existe en `npm run dev`**: `next build` lo excluye (ADR-0006).
+Los tokens están en `src/styles/tokens.css` (fuente de verdad) y Tailwind los usa a través de `@theme inline` en `src/app/globals.css`. Los componentes están en `src/components/`. El laboratorio de componentes vive en `http://localhost:3000/laboratorio` y **solo existe en `npm run dev`**: `next build` lo excluye (ADR-0006). También muestra el diagnóstico del entorno local (flags y cantidad de recursos publicados).
+
+## Páginas (DEV-05)
+
+- `/`: inicio. `/curso/claude-code`: curso, con el programa por niveles.
+- El contenido está en `src/content/academy.ts`; los nombres de los módulos salen del programa académico vigente (ADR-0007).
+- La navegación solo muestra destinos operativos (`src/content/site-nav.ts`).
 
 ## Catálogo de recursos (DEV-03)
 
