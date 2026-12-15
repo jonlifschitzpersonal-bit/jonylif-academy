@@ -36,6 +36,7 @@ try {
       ttlMinutes: env.VERIFICATION_TTL_MINUTES,
       sendLimitDay: env.EMAIL_SEND_LIMIT_DAY,
       sendLimitMonth: env.EMAIL_SEND_LIMIT_MONTH,
+      marketingEnabled: env.MARKETING_ENABLED,
     });
     for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += s[k];
     if (s.claimed === 0) break;

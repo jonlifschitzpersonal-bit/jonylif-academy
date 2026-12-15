@@ -1,6 +1,6 @@
 # ADR-0013 — Entrega protegida de R00: derecho, sesión de descarga y archivos verificados (DEV-11)
 
-- **Estado:** Implementada, en revisión (DEV-11)
+- **Estado:** Aprobada (PR #10)
 - **Fecha:** 2026-12-15
 - **Contexto:**
   - S05_P03 §4 (`resource_access`, `access_sessions`), §7 (DEV-11) y matriz BE-13/BE-14;

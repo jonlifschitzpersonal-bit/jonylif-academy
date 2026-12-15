@@ -9,7 +9,16 @@ export const HELP_CONTACT: string | null = null; // dirección de soporte aproba
 
 export type HelpItem = FaqItem & { link?: { href: `/${string}`; label: string } };
 
-export function helpItems({ hasResources, recovery = false }: { hasResources: boolean; recovery?: boolean }): HelpItem[] {
+export function helpItems({
+  hasResources,
+  recovery = false,
+  marketing = false,
+}: {
+  hasResources: boolean;
+  recovery?: boolean;
+  /** Novedades abiertas (DEV-12): explica cómo darse de baja. */
+  marketing?: boolean;
+}): HelpItem[] {
   const items: HelpItem[] = [
     {
       id: "ayuda-disponible",
@@ -43,6 +52,14 @@ export function helpItems({ hasResources, recovery = false }: { hasResources: bo
       answer:
         "Pide un enlace nuevo con la misma dirección. No tienes que registrarte otra vez y no cambia ninguna de tus preferencias.",
       link: { href: RECOVERY_PATH.waitlist_course, label: "Solicitar otro enlace" },
+    });
+  }
+  if (marketing) {
+    items.push({
+      id: "ayuda-novedades",
+      question: "¿Cómo dejo de recibir novedades?",
+      answer:
+        "Las novedades son opcionales y solo las recibes si las confirmaste. Cada correo de novedades trae un enlace para darte de baja; darte de baja no cambia tu lista de espera ni tu acceso a la guía.",
     });
   }
   return items;

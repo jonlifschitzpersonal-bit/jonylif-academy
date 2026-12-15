@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { confirmLink } from "@/domain/verification/link";
 import { createFakeSender } from "@/server/email/fake";
 import { createResendSender } from "@/server/email/resend";
-import { verificationEmail } from "@/server/email/templates";
+import { marketingConfirmationEmail, verificationEmail } from "@/server/email/templates";
 import type { EmailMessage } from "@/server/email/types";
 
 const TOKEN = "A".repeat(43);
@@ -36,6 +36,29 @@ describe("plantillas de verificación (borrador)", () => {
       expect(e.html).toContain('lang="es"');
     });
   }
+
+  it("novedades (DEV-12): una finalidad, confirmación explícita, enlace de baja y sin venta ni tracking", () => {
+    const UNSUB = "B".repeat(43);
+    const link = confirmLink(origin, "marketing", TOKEN);
+    const unsubscribeLink = `${origin}/novedades/baja#${UNSUB}`;
+    const e = marketingConfirmationEmail({ link, unsubscribeLink, origin, ttlMinutes: 30 });
+    expect(e.subject).toBe("Confirma si quieres recibir novedades");
+    expect(link).toBe(`${origin}/confirmar?p=novedades#${TOKEN}`);
+    for (const body of [e.text, e.html]) {
+      expect(body).toContain(link);
+      expect(body).toContain(unsubscribeLink);
+      expect(body).toContain("30 minutos");
+      expect(body).toContain(`${origin}/ayuda`);
+      expect(body).toMatch(/no lo solicitaste/);
+      expect(body).toMatch(/Sin tu confirmación no te enviaremos novedades/);
+      expect(body).toMatch(/independiente de tu lista de espera y de la guía/);
+      expect(body).not.toMatch(/precio|oferta|descuento|plazas|compra ahora/i);
+    }
+    expect(e.text.split(TOKEN)).toHaveLength(2);
+    expect(e.text.split(UNSUB)).toHaveLength(2);
+    expect(e.html).not.toMatch(/<img|<script|<link|url\(|@import/i);
+    for (const [, href] of e.html.matchAll(/href="([^"]+)"/g)) expect(href!.startsWith(origin)).toBe(true);
+  });
 
   it("la lista de espera aclara que no es compra ni reserva; el roadmap, que no anota al curso", () => {
     const o = "http://localhost:3000";

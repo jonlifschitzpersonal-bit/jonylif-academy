@@ -14,9 +14,18 @@ describe("parseServerEnv", () => {
       STORAGE_MODE: "disabled",
       CAPTURE_ENABLED: false,
       ROADMAP_DELIVERY_ENABLED: false,
+      MARKETING_ENABLED: false,
       ANALYTICS_ENABLED: false,
       INDEXING_ENABLED: false,
     });
+  });
+
+  it("DEV-12: novedades apagadas por defecto; enlace de baja de un año, con tope de 730 días", () => {
+    const env = parseServerEnv({});
+    expect(env).toMatchObject({ MARKETING_ENABLED: false, UNSUBSCRIBE_TTL_DAYS: 365, PREFERENCES_LIMIT_PER_ORIGIN_10MIN: 30 });
+    expect(parseServerEnv({ UNSUBSCRIBE_TTL_DAYS: "90" }).UNSUBSCRIBE_TTL_DAYS).toBe(90);
+    expect(() => parseServerEnv({ UNSUBSCRIBE_TTL_DAYS: "731" })).toThrow(/UNSUBSCRIBE_TTL_DAYS/);
+    expect(() => parseServerEnv({ MARKETING_ENABLED: "1" })).toThrow();
   });
 
   it("la indexación exige producción y un dominio https real", () => {

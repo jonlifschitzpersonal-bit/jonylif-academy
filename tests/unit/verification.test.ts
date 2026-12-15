@@ -31,7 +31,9 @@ describe("enlace de confirmación", () => {
   it("solo dos propósitos admitidos en el enlace; marketing no", () => {
     expect(purposeFromSlug("curso")).toBe("waitlist_course");
     expect(purposeFromSlug("roadmap")).toBe("roadmap_delivery");
-    for (const s of ["marketing", "", null, undefined, "CURSO", "__proto__"]) expect(purposeFromSlug(s)).toBeNull();
+    expect(purposeFromSlug("novedades")).toBe("marketing");
+    expect(slugFor("marketing")).toBe("novedades");
+    for (const s of ["marketing", "", null, undefined, "CURSO", "__proto__", "toString"]) expect(purposeFromSlug(s)).toBeNull();
     expect(slugFor("roadmap_delivery")).toBe("roadmap");
   });
 });

@@ -27,6 +27,8 @@ const checks: Check[] = [
   { path: "/curso/claude-code/lista-de-espera", status: 404 }, // captación apagada por defecto (DEV-09)
   { path: "/curso/claude-code/lista-de-espera?recuperar=1", status: 404 }, // recuperación, idem (DEV-10)
   { path: "/confirmar?p=curso", status: 404 }, // confirmación, idem (DEV-10)
+  { path: "/confirmar?p=novedades", status: 404 }, // novedades apagadas por defecto (DEV-12)
+  { path: "/novedades/baja", status: 404 }, // baja: sin base de datos configurada no hay nada que dar de baja (DEV-12)
   { path: "/recursos/roadmap/gracias", status: 404 }, // entrega de R00 cerrada: sin aprobación ni almacenamiento (DEV-11)
   { path: "/recursos/roadmap/guia", status: 404 },
   { path: "/recursos/roadmap/descarga", status: 404 },
@@ -82,6 +84,7 @@ try {
       body: { purpose: "waitlist_course", email: "smoke@example.test" },
     },
     { path: "/api/confirm", headers: {}, body: { token: "A".repeat(43), purpose: "waitlist_course" } },
+    { path: "/api/preferences", headers: {}, body: { token: "A".repeat(43), action: "unsubscribe" } },
   ];
   for (const p of posts) {
     const api = await fetch(base + p.path, {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ConfirmView } from "@/components/flow/ConfirmView";
 import { purposeFromSlug } from "@/domain/verification/link";
-import { captureOpen } from "@/server/capture";
+import { linkOpen } from "@/server/capture";
 
 export const metadata: Metadata = {
   title: "Confirma tu correo",
@@ -15,14 +15,15 @@ export const metadata: Metadata = {
 /**
  * /confirmar (DEV-10, vista «Confirmar email»). GET solo presenta la pantalla: no lee ni consume credenciales
  * (el token va en el fragmento y nunca llega aquí) ni cambia nada. El propósito de la query decide los textos;
- * el servidor lo contrasta con el token al confirmar. Propósito desconocido o captación cerrada: 404 real.
+ * el servidor lo contrasta con el token al confirmar. Propósito desconocido o captación cerrada (novedades:
+ * además MARKETING_ENABLED): 404 real.
  * Cabeceras: no-referrer y sin caché (next.config.ts), noindex.
  */
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
   const { p } = await searchParams;
   const purpose = purposeFromSlug(typeof p === "string" ? p : null);
-  if (!purpose || !captureOpen(purpose)) notFound();
+  if (!purpose || !linkOpen(purpose)) notFound();
   return (
     <section className="section">
       <div className="wrap stack">

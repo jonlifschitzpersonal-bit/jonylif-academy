@@ -9,7 +9,7 @@ import {
   resendRequestSchema,
   type IntentResponse,
 } from "@/domain/intents/contract";
-import { captureOpenFor } from "@/server/capture";
+import { captureOpenFor, marketingOpenFor } from "@/server/capture";
 import type { Db } from "@/server/db/client";
 import type { ServerEnv } from "@/server/env";
 import { clientIp, jsonReply, readJson, rejectForeign, sqlStateOf } from "@/server/http/common";
@@ -116,7 +116,8 @@ export async function handleCreateIntent(req: Request, deps: IntentDeps): Promis
         purpose: body.purpose,
         email: email.email,
         emailKey: email.key,
-        marketing: body.marketing,
+        // Con novedades apagadas la casilla no se muestra: si llega marcada igual, no se registra nada.
+        marketing: body.marketing && marketingOpenFor(env),
         noticeVersion: body.notice_version,
         idempotencyKey: p.key,
         clientIp: ipFor(req, env, deps, "intents"),

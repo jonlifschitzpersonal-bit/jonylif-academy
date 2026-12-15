@@ -95,6 +95,14 @@ const schema = z
       .optional()
       .transform((v) => (v === "" ? undefined : v)),
     ROADMAP_DELIVERY_ENABLED: flag,
+    /**
+     * Novedades (DEV-12, ADR-0014). Apagado: la casilla no aparece, no se registran pedidos y no salen correos de
+     * confirmación. La baja funciona siempre que haya base de datos: no depende de este flag ni de la captación.
+     */
+    MARKETING_ENABLED: flag,
+    /** Vigencia de cada enlace de baja (ADR-0014 §5: un año). Reutilizable mientras esté vigente. */
+    UNSUBSCRIBE_TTL_DAYS: limit(365),
+    PREFERENCES_LIMIT_PER_ORIGIN_10MIN: limit(30),
     ANALYTICS_ENABLED: flag,
     /** Indexación por buscadores: solo tras aprobar el lanzamiento y el dominio (DEV-07, gate Lanzamiento). */
     INDEXING_ENABLED: flag,
@@ -111,6 +119,9 @@ const schema = z
     }
     if (env.ROADMAP_DELIVERY_ENABLED && env.STORAGE_MODE !== "filesystem") {
       ctx.addIssue({ code: "custom", message: "ROADMAP_DELIVERY_ENABLED requiere STORAGE_MODE=filesystem" });
+    }
+    if (env.UNSUBSCRIBE_TTL_DAYS > 730) {
+      ctx.addIssue({ code: "custom", path: ["UNSUBSCRIBE_TTL_DAYS"], message: "máximo 730 días" });
     }
     if (env.ACCESS_SESSION_TTL_MINUTES > 60) {
       ctx.addIssue({ code: "custom", path: ["ACCESS_SESSION_TTL_MINUTES"], message: "la sesión de descarga es breve: máximo 60 minutos" });

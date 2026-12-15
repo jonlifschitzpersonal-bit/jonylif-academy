@@ -16,6 +16,7 @@ export function CaptureFlow({
   transport,
   resendTransport,
   recoveryHref,
+  marketingOptIn = false,
 }: {
   purpose: RequestablePurpose;
   noticeVersion: string;
@@ -24,6 +25,7 @@ export function CaptureFlow({
   transport?: IntentTransport;
   resendTransport?: ResendTransport;
   recoveryHref?: `/${string}`;
+  marketingOptIn?: boolean;
 }) {
   const [phase, setPhase] = useState<FormPhase>("idle");
   return (
@@ -36,6 +38,7 @@ export function CaptureFlow({
           noticeVersion={noticeVersion}
           privacyHref={privacyHref}
           onPhaseChange={setPhase}
+          marketingOptIn={marketingOptIn}
           {...(transport ? { transport } : {})}
           {...(resendTransport ? { resendTransport } : {})}
           {...(recoveryHref ? { recoveryHref } : {})}

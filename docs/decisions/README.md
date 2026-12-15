@@ -16,6 +16,7 @@ Append-only: no se borra ni se reescribe una decisión. Si una cambia, se agrega
 | [ADR-0010](ADR-0010-modelo-datos.md) | Modelo de datos de captación, migraciones y PostgreSQL local | Aprobada (PR #7) | 2026-12-15 |
 | [ADR-0011](ADR-0011-solicitudes.md) | Solicitudes: API, idempotencia, límites y formularios | Aprobada (PR #8); reemplazada en parte por ADR-0012 | 2026-12-15 |
 | [ADR-0012](ADR-0012-verificacion-correo.md) | Verificación por correo, recuperación y outbox | Aprobada (PR #9); reemplazada en parte por ADR-0013 | 2026-12-15 |
-| [ADR-0013](ADR-0013-entrega-r00.md) | Entrega protegida de R00: derecho, sesión de descarga y archivos verificados | Implementada, en revisión | 2026-12-15 |
+| [ADR-0013](ADR-0013-entrega-r00.md) | Entrega protegida de R00: derecho, sesión de descarga y archivos verificados | Aprobada (PR #10) | 2026-12-15 |
+| [ADR-0014](ADR-0014-novedades-baja.md) | Novedades: confirmación propia, baja y trazabilidad | Implementada, en revisión | 2026-12-15 |
 
 Heredadas y aún como **propuesta** (S05_P01 V3 §13): D-S05-02 (Supabase sin Auth; la parte de Storage se reemplaza por una carpeta privada del servidor en ADR-0013), D-S05-03 (VPS Hostinger), D-S05-04 (Resend, fake primero; el adaptador existe apagado desde ADR-0012), D-S05-05 (privado por defecto), D-S05-06 (confirmada: token 30 min en ADR-0012 y sesión 15 min en ADR-0013), D-S05-07 (analytics sin PII y desactivado), D-S05-08 (0 USD incrementales). Cada una se confirma en su ticket.

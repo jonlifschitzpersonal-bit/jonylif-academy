@@ -38,6 +38,15 @@ export default function config(phase: string): NextConfig {
             { key: "X-Robots-Tag", value: "noindex, nofollow" },
           ],
         },
+        // Baja de novedades (DEV-12): mismo tratamiento que la confirmación.
+        {
+          source: "/novedades/baja",
+          headers: [
+            { key: "Referrer-Policy", value: "no-referrer" },
+            { key: "Cache-Control", value: "no-store" },
+            { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ],
+        },
         // Entrega protegida de R00 (DEV-11): privada, sin caché compartida, sin Referer y nunca indexable.
         {
           source: "/recursos/roadmap/:entrega(gracias|guia|descarga)",

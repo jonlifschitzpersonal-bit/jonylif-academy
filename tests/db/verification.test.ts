@@ -22,7 +22,7 @@ const SECRET = "clave-sintetica-de-pruebas-0123456789abcdef";
 const OPEN: IntentLimits = { perOrigin10min: 1000, perEmailHour: 1000, globalDay: 1000 };
 const OPEN_RESEND: ResendLimits = { perOrigin10min: 1000, perEmailHour: 1000, globalDay: 1000 };
 const KEY = randomBytes(32);
-const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 60, outboxKey: KEY };
+const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 60, outboxKey: KEY, unsubscribeDays: 365 };
 const ORIGIN = "https://academia.example";
 const TOKEN_IN_TEXT = /#([A-Za-z0-9_-]{43})/;
 
@@ -80,6 +80,7 @@ describe("verificación, recuperación y outbox en PostgreSQL real (DEV-10)", ()
       ttlMinutes: 30,
       sendLimitDay: 1000,
       sendLimitMonth: 1000,
+      marketingEnabled: true,
       random: () => 0.5,
       ...rest,
     };
@@ -467,6 +468,7 @@ describe("verificación, recuperación y outbox en PostgreSQL real (DEV-10)", ()
         ttlMinutes: 30,
         sendLimitDay: 1000,
         sendLimitMonth: 1000,
+        marketingEnabled: true,
       };
       const first = processOutbox(db, cfg);
       // Mientras el primero espera al proveedor, su lease vence y otro procesador termina el mensaje.

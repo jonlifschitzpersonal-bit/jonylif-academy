@@ -1,15 +1,15 @@
 import type { Db } from "../db/client.ts";
 import { withTransaction } from "../db/client.ts";
-import { confirmLink, type LinkPurpose } from "../../domain/verification/link.ts";
-import { verificationEmail } from "../email/templates.ts";
+import { confirmLink, unsubscribeLink, type LinkPurpose } from "../../domain/verification/link.ts";
+import { marketingConfirmationEmail, verificationEmail, type RenderedEmail } from "../email/templates.ts";
 import type { EmailSender, SendResult } from "../email/types.ts";
 import { fingerprint } from "../intents/keys.ts";
-import { VERIFICATION_EMAIL, type VerificationPayload } from "../verification/issue.ts";
+import { MARKETING_CONFIRMATION, VERIFICATION_EMAIL, type VerificationPayload } from "../verification/issue.ts";
 import { hashToken, TOKEN_RE } from "../verification/tokens.ts";
 import { openPayload } from "./crypto.ts";
 
 /**
- * Procesador del outbox de correos de verificación (DEV-10, S05_P03 §6.2). Nunca corre dentro de una
+ * Procesador del outbox de correos de verificación (DEV-10, S05_P03 §6.2) y de confirmación de novedades (DEV-12). Nunca corre dentro de una
  * petición web: lo ejecuta un script (`npm run outbox:work`) y, en staging, un timer dedicado (DEV-15).
  *
  * Estados (columna `status` de ADR-0010 → estado de P03):
@@ -21,6 +21,8 @@ import { openPayload } from "./crypto.ts";
  *   lease vencido (procesador caído) se recupera. El cierre exige seguir siendo el dueño del lease.
  * - Antes de enviar: el enlace debe seguir vigente con margen, sin usar ni revocar, y la intención pendiente
  *   (o roadmap confirmado, recuperación). Si no, se cancela: no se envían enlaces obsoletos.
+ * - Novedades: además MARKETING_ENABLED (gate verificado también aquí, no solo en la web) y la credencial de baja
+ *   en el payload. Una baja revoca el enlace, así que su correo pendiente se cancela.
  * - Tope propio diario y mensual (UTC) antes de llamar al proveedor; al llegar, frena sin dar por fallido.
  * - Reintentos acotados con backoff exponencial y jitter, respetando Retry-After, con la MISMA clave de envío.
  * - En estado terminal se borra el payload cifrado. El error guardado es un código corto, sin datos.
@@ -33,6 +35,8 @@ export type WorkerConfig = {
   ttlMinutes: number;
   sendLimitDay: number;
   sendLimitMonth: number;
+  /** Gate de novedades: apagado, sus correos pendientes se cancelan en lugar de enviarse. */
+  marketingEnabled: boolean;
   maxAttempts?: number;
   leaseSeconds?: number;
   /** No enviar un enlace al que le queda menos que esto: llegaría vencido. */
@@ -42,7 +46,7 @@ export type WorkerConfig = {
 
 export type WorkerSummary = { claimed: number; sent: number; retried: number; failed: number; cancelled: number; deferred: number };
 
-type Claimed = { id: string; event_key: string; attempts: number; payload_encrypted: Buffer | null; lease: string };
+type Claimed = { id: string; event_key: string; kind: string; attempts: number; payload_encrypted: Buffer | null; lease: string };
 
 const DEFAULTS = { maxAttempts: 5, leaseSeconds: 120, minRemainingSeconds: 120 };
 
@@ -60,7 +64,7 @@ export async function processOutbox(db: Db, cfg: WorkerConfig, batch = 20): Prom
   const { rows } = await db.query<Claimed>(
     `with due as (
        select id from academy.outbox
-        where kind = $1
+        where kind = any($1::text[])
           and ((status = 'pending' and next_attempt_at <= now()) or (status = 'processing' and lease_until < now()))
         order by next_attempt_at
         limit $2
@@ -68,8 +72,8 @@ export async function processOutbox(db: Db, cfg: WorkerConfig, batch = 20): Prom
      update academy.outbox o
         set status = 'processing', lease_until = now() + make_interval(secs => $3::int), updated_at = now()
        from due where o.id = due.id
-     returning o.id, o.event_key, o.attempts, o.payload_encrypted, o.lease_until::text as lease`,
-    [VERIFICATION_EMAIL, batch, opts.leaseSeconds],
+     returning o.id, o.event_key, o.kind, o.attempts, o.payload_encrypted, o.lease_until::text as lease`,
+    [[VERIFICATION_EMAIL, MARKETING_CONFIRMATION], batch, opts.leaseSeconds],
   );
   summary.claimed = rows.length;
 
@@ -84,14 +88,18 @@ type Outcome = "sent" | "retried" | "failed" | "cancelled" | "deferred";
 
 async function processOne(db: Db, cfg: WorkerConfig & typeof DEFAULTS, row: Claimed): Promise<Outcome> {
   const payload = row.payload_encrypted ? openPayload(cfg.outboxKey, row.payload_encrypted, row.event_key) : null;
+  const marketing = row.kind === MARKETING_CONFIRMATION;
   let token: string | null = null;
+  let unsub: string | null = null;
   try {
     const parsed = payload ? (JSON.parse(payload) as Partial<VerificationPayload>) : null;
     if (parsed && typeof parsed.t === "string" && TOKEN_RE.test(parsed.t)) token = parsed.t;
+    if (parsed && typeof parsed.u === "string" && TOKEN_RE.test(parsed.u)) unsub = parsed.u;
   } catch {
     token = null;
   }
-  if (!token) return finish(db, row, "failed", { error: "payload_unreadable" });
+  if (!token || (marketing && !unsub)) return finish(db, row, "failed", { error: "payload_unreadable" });
+  if (marketing && !cfg.marketingEnabled) return finish(db, row, "cancelled", { error: "gate_closed" });
 
   const check = await db.query<{ purpose: LinkPurpose; status: string; usable: boolean; fresh: boolean; email: string }>(
     `select v.purpose, i.status,
@@ -107,6 +115,7 @@ async function processOne(db: Db, cfg: WorkerConfig & typeof DEFAULTS, row: Clai
   const v = check.rows[0];
   if (!v || !v.usable) return finish(db, row, "cancelled", { error: "superseded" });
   if (!v.fresh) return finish(db, row, "cancelled", { error: "expired_before_send" });
+  if ((v.purpose === "marketing") !== marketing) return finish(db, row, "failed", { error: "payload_unreadable" });
   const pendingOrReaccess = v.status === "accepted_pending" || (v.status === "confirmed" && v.purpose === "roadmap_delivery");
   if (!pendingOrReaccess) return finish(db, row, "cancelled", { error: "not_needed" });
 
@@ -114,12 +123,11 @@ async function processOne(db: Db, cfg: WorkerConfig & typeof DEFAULTS, row: Clai
   const quota = await reserveSendQuota(db, cfg);
   if (quota !== null) return finish(db, row, "deferred", { nextAttemptAt: quota });
 
-  const email = verificationEmail({
-    purpose: v.purpose,
-    link: confirmLink(cfg.origin, v.purpose, token),
-    origin: cfg.origin,
-    ttlMinutes: cfg.ttlMinutes,
-  });
+  const link = confirmLink(cfg.origin, v.purpose, token);
+  const email: RenderedEmail =
+    v.purpose === "marketing"
+      ? marketingConfirmationEmail({ link, unsubscribeLink: unsubscribeLink(cfg.origin, unsub!), origin: cfg.origin, ttlMinutes: cfg.ttlMinutes })
+      : verificationEmail({ purpose: v.purpose, link, origin: cfg.origin, ttlMinutes: cfg.ttlMinutes });
   let result: SendResult;
   try {
     result = await cfg.sender({ to: v.email, ...email, idempotencyKey: row.event_key });

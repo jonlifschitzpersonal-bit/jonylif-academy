@@ -28,7 +28,7 @@ const SECRET = "clave-sintetica-de-pruebas-0123456789abcdef";
 const OPEN: IntentLimits = { perOrigin10min: 1000, perEmailHour: 1000, globalDay: 1000 };
 const OPEN_RESEND: ResendLimits = { perOrigin10min: 1000, perEmailHour: 1000, globalDay: 1000 };
 const KEY = randomBytes(32);
-const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 0, outboxKey: KEY };
+const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 0, outboxKey: KEY, unsubscribeDays: 365 };
 const ORIGIN = "https://academia.example";
 const TOKEN_IN_TEXT = /#([A-Za-z0-9_-]{43})/;
 const COOKIE_RE = /^__Secure-ja_r00=([A-Za-z0-9_-]{43}); Path=\/recursos\/roadmap; Max-Age=900; HttpOnly; SameSite=Strict; Secure$/;
@@ -111,6 +111,7 @@ describe("entrega protegida de R00 en PostgreSQL real (DEV-11)", () => {
       ttlMinutes: 30,
       sendLimitDay: 1000,
       sendLimitMonth: 1000,
+      marketingEnabled: true,
       random: () => 0.5,
     });
     return TOKEN_IN_TEXT.exec(sender.sent.at(-1)!.text)![1]!;
