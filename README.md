@@ -18,12 +18,14 @@ npm ci              # instalación reproducible desde package-lock.json
 npm run dev         # desarrollo en http://localhost:3000
 npm run lint        # ESLint, 0 warnings permitidos
 npm run typecheck   # tsc --noEmit (strict)
-npm test            # Vitest
+npm test            # Vitest (unitarias)
+npm run test:db     # integración SQL: PostgreSQL 17 desechable (embebido), migraciones, roles y concurrencia
 npm run build       # build de producción
 npm run smoke       # levanta el build en :3100, comprueba 200/404/noindex y lo detiene
 npm run check:artifacts  # busca material privado en .next/ y public/ (después del build)
 npm run test:e2e    # Playwright: build real en :3110 y laboratorio (next dev) en :3210
-npm run check       # lint, typecheck, test, build, check:artifacts, smoke y test:e2e, en orden
+npm run check       # lint, typecheck, test, test:db, build, check:artifacts, smoke y test:e2e, en orden
+npm run db:migrate  # aplica db/migrations a MIGRATION_DATABASE_URL (solo bases locales)
 
 npm run catalog:project  # regenera src/content/catalog.public.json desde el catálogo privado
 npm run catalog:check    # falla si el archivo versionado no coincide con la proyección
@@ -74,6 +76,12 @@ Las referencias privadas (handoff, catálogo interno, recursos) viven fuera del 
 
 - `/ayuda` está publicada. `/privacidad` y `/terminos` responden 404 hasta que haya texto aprobado en `src/content/legal.ts`.
 - `INDEXING_ENABLED=false` por defecto: noindex, `robots.txt` con `Disallow: /` y sitemap vacío. Para activarlo hacen falta `APP_ENV=production`, un `APP_ORIGIN` https con el dominio aprobado y la aprobación del lanzamiento (ADR-0009).
+
+## Base de datos (DEV-08)
+
+- Esquema `academy` en `db/migrations/` (SQL versionado, inmutable una vez aplicado). Modelo, roles y límites en ADR-0010.
+- Las pruebas no necesitan Docker ni Supabase: `npm run test:db` crea un PostgreSQL 17 temporal y lo borra al terminar.
+- La aplicación se conecta con un rol de login que hereda de `academy_app` (`DATABASE_URL`); nunca con `postgres` ni `service_role`. La migración usa otra credencial.
 
 ## Diagnóstico rápido
 

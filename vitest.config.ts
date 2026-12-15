@@ -7,6 +7,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    exclude: ["tests/db/**", "**/node_modules/**"],
     environment: "node",
   },
 });

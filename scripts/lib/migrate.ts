@@ -1,0 +1,94 @@
+/**
+ * Migrador SQL mínimo (DEV-08). Aplica db/migrations/*.sql en orden, cada archivo en su propia transacción,
+ * con lock de sesión y checksum: una migración ya aplicada no puede cambiar. No hay "down" ni reset aquí.
+ * Guarda: en esta etapa solo se migra una base local desechable (ADR-0010). Staging/producción llegan en DEV-15
+ * con credencial de migración propia y aprobación.
+ */
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import pg from "pg";
+
+export const MIGRATION_FILE_RE = /^(\d{4})_[a-z0-9_]+\.sql$/;
+const LOCK_ID = 7_401_202_612; // número fijo para pg_advisory_lock
+
+export type Migration = { version: string; name: string; sql: string; checksum: string };
+
+export function loadMigrations(dir: string): Migration[] {
+  const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+  const seen = new Set<string>();
+  return files.map((name) => {
+    const m = MIGRATION_FILE_RE.exec(name);
+    if (!m) throw new Error(`Nombre de migración inválido: ${name}`);
+    const version = m[1]!;
+    if (seen.has(version)) throw new Error(`Versión de migración repetida: ${version}`);
+    seen.add(version);
+    const sql = readFileSync(join(dir, name), "utf8").replace(/\r\n/g, "\n");
+    return { version, name, sql, checksum: createHash("sha256").update(sql).digest("hex") };
+  });
+}
+
+/** Solo bases locales: localhost, 127.0.0.1 o ::1. Lanza sin incluir credenciales en el mensaje. */
+export function assertLocalDatabase(url: string): void {
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    throw new Error("URL de base de datos inválida");
+  }
+  if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(host)) {
+    throw new Error(`Migración rechazada: el host "${host}" no es local (DEV-08 solo migra bases locales desechables)`);
+  }
+}
+
+export async function migrate(url: string, dir: string): Promise<{ applied: string[]; skipped: string[] }> {
+  assertLocalDatabase(url);
+  const migrations = loadMigrations(dir);
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  const applied: string[] = [];
+  const skipped: string[] = [];
+  try {
+    await client.query("select pg_advisory_lock($1)", [LOCK_ID]);
+    await client.query(`
+      create schema if not exists academy_migrations;
+      revoke all on schema academy_migrations from public;
+      create table if not exists academy_migrations.applied (
+        version text primary key, name text not null, checksum text not null,
+        applied_at timestamptz not null default now()
+      );`);
+    const { rows } = await client.query<{ version: string; checksum: string }>(
+      "select version, checksum from academy_migrations.applied",
+    );
+    const done = new Map(rows.map((r) => [r.version, r.checksum]));
+    for (const m of migrations) {
+      const prev = done.get(m.version);
+      if (prev !== undefined) {
+        if (prev !== m.checksum) throw new Error(`La migración ${m.name} cambió después de aplicarse (checksum distinto)`);
+        skipped.push(m.name);
+        continue;
+      }
+      await client.query("begin");
+      try {
+        await client.query(m.sql);
+        await client.query("insert into academy_migrations.applied (version, name, checksum) values ($1, $2, $3)", [
+          m.version,
+          m.name,
+          m.checksum,
+        ]);
+        await client.query("commit");
+        applied.push(m.name);
+      } catch (e) {
+        await client.query("rollback");
+        throw new Error(`Falló la migración ${m.name}: ${(e as Error).message}`);
+      }
+    }
+    for (const v of done.keys()) {
+      if (!migrations.some((m) => m.version === v)) throw new Error(`La base tiene la migración ${v}, que no existe en el repo`);
+    }
+  } finally {
+    await client.query("select pg_advisory_unlock($1)", [LOCK_ID]).catch(() => undefined);
+    await client.end();
+  }
+  return { applied, skipped };
+}
