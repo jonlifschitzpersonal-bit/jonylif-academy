@@ -88,8 +88,11 @@ const next = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H"
     ...process.env,
     NEXT_TELEMETRY_DISABLED: "1",
     ...captureEnv,
-    // R00 sigue sin publicar: la captación del roadmap debe seguir cerrada aunque este flag esté encendido.
+    // R00 sigue sin publicar ni entrega aprobada: la captación y la entrega del roadmap deben seguir cerradas
+    // aunque el flag y el almacenamiento estén configurados (DEV-11). La carpeta queda vacía: nunca se lee.
     ROADMAP_DELIVERY_ENABLED: "true",
+    STORAGE_MODE: "filesystem",
+    DELIVERY_FILES_DIR: `${root}entregas-vacia`,
     INTENT_LIMIT_PER_EMAIL_HOUR: "5",
     INTENT_LIMIT_GLOBAL_DAY: "100000",
   },

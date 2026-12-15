@@ -1,6 +1,6 @@
 # ADR-0012 — Verificación por correo, recuperación y outbox (DEV-10)
 
-- **Estado:** Implementada, en revisión (DEV-10)
+- **Estado:** Aprobada (PR #9). Reemplazada en parte por [ADR-0013](ADR-0013-entrega-r00.md) (§10: resultado del roadmap)
 - **Fecha:** 2026-12-15
 - **Contexto:** S05_P03 §6 y §10 (BE-06 a BE-12), S05_P01 V3 §9, `specs/flow-contracts.md`, `specs/component-contracts.md` (VerificationPanel) y las vistas `verificar-*`, `resultado-curso` y `recuperar-*` de `views.json`. Plan aprobado por el propietario el 2026-12-15 con las cuatro recomendaciones: token en el fragmento, valores iniciales, cancelar el envío vencido y adaptador Resend sin SDK y apagado.
 - **Reemplaza en parte a:** ADR-0011, decisiones 1 (guarda de staging/producción), 5 (alta repetida sin efecto) y 10 (sin «solicitar otro enlace»).

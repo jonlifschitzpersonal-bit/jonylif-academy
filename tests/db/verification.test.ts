@@ -170,7 +170,7 @@ describe("verificación, recuperación y outbox en PostgreSQL real (DEV-10)", ()
   describe("confirmación (POST explícito)", () => {
     it("BE-07: confirma el propósito exacto una sola vez, con evidencia por enlace; no toca marketing", async () => {
       const token = await requestAndDeliver("confirma@example.test");
-      expect(await confirm(token)).toEqual({ kind: "confirmed", purpose: "waitlist_course" });
+      expect(await confirm(token)).toEqual({ kind: "confirmed", purpose: "waitlist_course", session: null });
       expect(await intentState("confirma@example.test")).toEqual({
         status: "confirmed",
         confirmed_at: true,
@@ -217,7 +217,7 @@ describe("verificación, recuperación y outbox en PostgreSQL real (DEV-10)", ()
       const second = tokenFrom(w.sender);
       expect(second).not.toBe(first);
       expect(await confirm(first)).toEqual({ kind: "invalid" });
-      expect(await confirm(second)).toEqual({ kind: "confirmed", purpose: "waitlist_course" });
+      expect(await confirm(second)).toEqual({ kind: "confirmed", purpose: "waitlist_course", session: null });
     });
 
     it("BE-08: una dirección nueva no hereda la confirmación de otra", async () => {

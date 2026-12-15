@@ -31,8 +31,12 @@ export type ConfirmRequest = { token: string; purpose: LinkPurpose };
  * Respuestas públicas. `link_invalid` agrupa inexistente, usado, vencido, revocado y propósito cruzado:
  * no se distingue para no dar pistas sobre credenciales ajenas.
  */
+/**
+ * `delivery` (solo roadmap, DEV-11): «authorized» si la confirmación abrió una sesión de descarga (cookie
+ * HttpOnly en la misma respuesta); «not_available» si el acceso está revocado.
+ */
 export type ConfirmResponse =
-  | { status: "confirmed"; purpose: LinkPurpose }
+  | { status: "confirmed"; purpose: LinkPurpose; delivery?: "authorized" | "not_available" }
   | { error: "link_invalid" }
   | { error: "invalid_request" }
   | { error: "forbidden" }

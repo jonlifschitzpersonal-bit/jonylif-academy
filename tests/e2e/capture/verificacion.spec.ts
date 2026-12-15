@@ -20,22 +20,29 @@ async function register(page: Page, address: string) {
   await expect(page.getByRole("heading", { name: "Revisa tu correo." })).toBeVisible();
 }
 
+/** Correos ya leídos por cada dirección (cada `deliver` consume exactamente uno). */
+const consumed = new Map<string, number>();
+
 /**
- * Corre el procesador y devuelve el enlace del último correo nuevo de la dirección. Las pruebas corren en
- * paralelo: otro procesador puede haber reservado el mensaje (SKIP LOCKED) y estar enviándolo, así que se espera.
+ * Corre el procesador y devuelve el enlace del SIGUIENTE correo de la dirección. Las pruebas corren en paralelo:
+ * el procesador de otra prueba puede haber enviado ya este mensaje (o tenerlo reservado con SKIP LOCKED). Por eso
+ * no se cuenta «lo que había antes» (podía incluir el correo esperado y la espera no terminaba nunca), sino cuántos
+ * correos de esta dirección ya se leyeron.
  */
 async function deliver(address: string): Promise<string> {
-  const before = mailFor(address).length;
+  const index = consumed.get(address) ?? 0;
   await expect
     .poll(
       () => {
+        if (mailFor(address).length > index) return mailFor(address).length;
         runOutboxWorker();
         return mailFor(address).length;
       },
       { message: "el correo fake no recibió el mensaje", timeout: 15_000 },
     )
-    .toBeGreaterThan(before);
-  return confirmLinkIn(mailFor(address).at(-1)!);
+    .toBeGreaterThan(index);
+  consumed.set(address, index + 1);
+  return confirmLinkIn(mailFor(address)[index]!);
 }
 
 async function openLink(page: Page, link: string) {
@@ -128,6 +135,12 @@ test.describe("verificación por correo con backend real", () => {
     expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
     for (const path of ["/confirmar", "/confirmar?p=marketing", "/confirmar?p=roadmap"]) {
       expect((await page.request.get(path)).status(), path).toBe(404);
+    }
+    // DEV-11: flag de entrega y almacenamiento configurados, pero R00 sin entrega aprobada → todo sigue cerrado.
+    for (const path of ["/recursos/roadmap/gracias", "/recursos/roadmap/guia", "/recursos/roadmap/descarga"]) {
+      const r = await page.request.get(path, { maxRedirects: 0, headers: { cookie: `ja_r00=${"A".repeat(43)}` } });
+      expect(r.status(), path).toBe(404);
+      expect(r.headers()["cache-control"], path).toContain("no-store");
     }
     // Un GET a la API nunca confirma.
     expect((await page.request.get("/api/confirm")).status()).toBe(405);

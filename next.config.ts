@@ -38,6 +38,15 @@ export default function config(phase: string): NextConfig {
             { key: "X-Robots-Tag", value: "noindex, nofollow" },
           ],
         },
+        // Entrega protegida de R00 (DEV-11): privada, sin caché compartida, sin Referer y nunca indexable.
+        {
+          source: "/recursos/roadmap/:entrega(gracias|guia|descarga)",
+          headers: [
+            { key: "Referrer-Policy", value: "no-referrer" },
+            { key: "Cache-Control", value: "private, no-store" },
+            { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          ],
+        },
       ];
     },
   };

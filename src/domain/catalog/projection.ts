@@ -1,3 +1,4 @@
+import { deliveryManifestSchema, type Delivery, type DeliveryManifest } from "./delivery.ts";
 import { privateCatalogSchema, type PrivateResource } from "./private-schema.ts";
 import {
   RESOURCE_ID_RE,
@@ -22,7 +23,7 @@ export class ProjectionError extends Error {
 }
 
 export type Exclusion = { id: string; reasons: string[] };
-export type ProjectionResult = { catalog: PublicCatalog; excluded: Exclusion[]; warnings: string[] };
+export type ProjectionResult = { catalog: PublicCatalog; delivery: DeliveryManifest; excluded: Exclusion[]; warnings: string[] };
 
 /** Recursos cuya entrega completa va por el flujo protegido (DEV-11), nunca como descarga directa. */
 const PROTECTED_DELIVERY = new Set(["R00"]);
@@ -87,6 +88,28 @@ function projectDownloads(r: PrivateResource, approval: Approval): PublicResourc
     const basename = `${match[1]}.${format}`;
     return { format, href: `/descargas/${r.slug}/${r.version}/${basename}`, bytes: asset.bytes, sha256: asset.sha256 };
   });
+}
+
+/**
+ * Entrega protegida (DEV-11): R00 con aprobación `download` en su versión pasa al manifiesto PRIVADO de entrega,
+ * nunca a las descargas públicas. Exige exactamente un PDF y un HTML con tamaño y checksum; si no, aborta.
+ */
+function projectDelivery(r: PrivateResource, approval: Approval): Delivery | null {
+  if (!PROTECTED_DELIVERY.has(r.id) || !approval.scopes.includes("download")) return null;
+  const files: Partial<Record<"pdf" | "html", Delivery["pdf"]>> = {};
+  for (const asset of r.assets ?? []) {
+    const match = isSafeRelativePath(asset.path) ? DOWNLOAD_RE.exec(asset.path) : null;
+    if (!match) throw new ProjectionError(`${r.id}: archivo con path no permitido`);
+    const format = match[2];
+    if (format !== "pdf" && format !== "html") throw new ProjectionError(`${r.id}: la entrega protegida solo admite PDF y HTML`);
+    if (files[format]) throw new ProjectionError(`${r.id}: más de un archivo ${format}`);
+    if (!asset.bytes || asset.bytes <= 0 || !asset.sha256 || !SHA256_RE.test(asset.sha256)) {
+      throw new ProjectionError(`${r.id}: archivo sin tamaño o checksum válidos`);
+    }
+    files[format] = { file: `${match[1]}.${format}`, bytes: asset.bytes, sha256: asset.sha256 };
+  }
+  if (!files.pdf || !files.html) throw new ProjectionError(`${r.id}: la entrega protegida requiere un PDF y un HTML`);
+  return { id: "R00", version: r.version, pdf: files.pdf, html: files.html };
 }
 
 function projectTutorialUrl(r: PrivateResource): string | null {
@@ -160,7 +183,9 @@ export function projectCatalog(privateInput: unknown, approvalsInput: unknown): 
   }));
 
   const catalog = publicCatalogSchema.parse({ schema_version: 1, resources: out });
-  return { catalog, excluded, warnings };
+  const deliveries = candidates.map(({ r, approval }) => projectDelivery(r, approval)).filter((d): d is Delivery => d !== null);
+  const delivery = deliveryManifestSchema.parse({ schema_version: 1, deliveries });
+  return { catalog, delivery, excluded, warnings };
 }
 
 /** JSON estable (2 espacios, newline final) para que el archivo versionado sea reproducible. */

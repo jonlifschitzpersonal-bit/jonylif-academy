@@ -8,9 +8,13 @@ export const SYNTHETIC_PRIVATE_MARKER = "SINTETICO-PRIVADO-7F3A-NO-PUBLICAR";
 export const LAB_MARKER = "LAB-LOCAL-NO-PUBLICAR-4C1D";
 
 /** Cadenas que solo existen en el catálogo interno o en el paquete de referencias. */
+/** Marcador de los archivos sintéticos de entrega (tests/fixtures/delivery, DEV-11). */
+export const DELIVERY_FIXTURE_MARKER = "FIXTURE-ENTREGA-R00-NO-PUBLICAR";
+
 export const STATIC_FORBIDDEN = [
   SYNTHETIC_PRIVATE_MARKER,
   LAB_MARKER,
+  DELIVERY_FIXTURE_MARKER,
   "catalog.internal",
   "release_gates_pending",
   "internal_review",

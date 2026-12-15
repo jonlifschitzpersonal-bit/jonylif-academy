@@ -125,11 +125,21 @@ test.describe("confirmación y recuperación (laboratorio)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no es válido.");
   });
 
-  test("roadmap: confirmado pero sin guía disponible (la entrega es DEV-11)", async ({ page }) => {
+  test("roadmap: con acceso abierto pasa a la entrega; sin acceso (revocado) no promete la guía (DEV-11)", async ({ page }) => {
     await page.goto(`${CONFIRM}?p=roadmap`);
+    await confirmScenario(page, "delivery_authorized");
     await page.getByRole("button", { name: "Confirmar mi correo" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Confirmamos tu correo.");
-    await expect(page.getByText("La guía todavía no está disponible para descargar.")).toBeVisible();
+    // En producción la pantalla se reemplaza por /recursos/roadmap/gracias; el laboratorio se queda aquí.
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveText("Preparando tu guía…");
+    await expect(h1).toBeFocused();
+    await expect(page.getByRole("link", { name: "Ir a mi guía" })).toHaveAttribute("href", "/recursos/roadmap/gracias");
+    await expect(page.getByRole("list", { name: "Progreso" }).locator('[aria-current="step"]')).toHaveText("3. Entrega");
+
+    await confirmScenario(page, "delivery_not_available");
+    await page.getByRole("button", { name: "Confirmar mi correo" }).click();
+    await expect(h1).toHaveText("Confirmamos tu correo.");
+    await expect(page.getByText("La guía no está disponible en este momento.")).toBeVisible();
     await expect(page.getByRole("list", { name: "Progreso" }).locator('[aria-current="step"]')).toHaveText("2. Verificación");
     await expect(page.getByText(/Tu guía está lista/)).toHaveCount(0);
   });
@@ -150,4 +160,54 @@ test.describe("confirmación y recuperación (laboratorio)", () => {
     await expect(page.getByRole("heading", { name: "Revisa tu correo." })).toBeFocused();
     await expect(page.getByText("Si existe una solicitud con esa dirección, recibirás un enlace nuevo en unos minutos.")).toBeVisible();
   });
+});
+
+test.describe("entrega del roadmap (laboratorio, DEV-11)", () => {
+  const PAGE = "/laboratorio/flujos/entrega";
+  const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
+
+  test("lista: guía y PDF son enlaces simples a las rutas protegidas, con paso 3 y sin éxito falso", async ({ page }) => {
+    await page.goto(`${PAGE}?estado=lista`);
+    await expect(h1(page)).toHaveText("Tu guía está lista.");
+    const guide = page.getByRole("link", { name: "Abrir mi guía digital" });
+    await expect(guide).toHaveAttribute("href", "/recursos/roadmap/guia");
+    await expect(page.getByRole("link", { name: /Descargar PDF/ })).toHaveAttribute("href", "/recursos/roadmap/descarga");
+    await expect(page.getByRole("list", { name: "Progreso" }).locator('[aria-current="step"]')).toHaveText("3. Entrega");
+    await expect(page.locator(".flow-panel").getByRole("alert")).toHaveCount(0);
+  });
+
+  test("error de archivo: aviso anunciado sin ocultar el acceso; otros estados no muestran la guía", async ({ page }) => {
+    await page.goto(`${PAGE}?estado=error-archivo`);
+    await expect(page.locator(".flow-panel").getByRole("alert")).toHaveText(/No pudimos entregar el archivo/);
+    for (const [estado, title] of [
+      ["sin-acceso", "Necesitas un enlace nuevo."],
+      ["sin-acceso-cerrado", "Necesitas un enlace nuevo."],
+      ["denegado", "La guía no está disponible."],
+      ["servicio", "No pudimos comprobar tu acceso."],
+    ] as const) {
+      await page.goto(`${PAGE}?estado=${estado}`);
+      await expect(h1(page)).toHaveText(title);
+      await expect(page.getByRole("link", { name: "Abrir mi guía digital" })).toHaveCount(0);
+      await expect(page.getByText(/Tu guía está lista/)).toHaveCount(0);
+    }
+    await page.goto(`${PAGE}?estado=sin-acceso`);
+    await expect(page.getByRole("link", { name: "Solicitar otro enlace" })).toHaveAttribute("href", "/recursos/roadmap?recuperar=1");
+    await page.goto(`${PAGE}?estado=sin-acceso-cerrado`);
+    await expect(page.getByRole("link", { name: "Solicitar otro enlace" })).toHaveCount(0);
+  });
+
+  for (const width of [390, 1440] as const) {
+    test(`estados a ${width}px: sin desborde ni violaciones axe`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const estado of ["lista", "error-archivo", "sin-acceso", "denegado", "servicio"]) {
+        await page.goto(`${PAGE}?estado=${estado}`);
+        await expect(page.locator(`[data-phase]`)).toHaveCount(1);
+        await expectNoHorizontalOverflow(page);
+        await expectNoAxeViolations(page);
+        if (estado === "lista" || estado === "sin-acceso") {
+          await page.locator(".flow-panel").screenshot({ path: shotPath(`dev-11/entrega-${estado}-${width}`) });
+        }
+      }
+    });
+  }
 });

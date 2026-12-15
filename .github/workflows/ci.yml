@@ -30,7 +30,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Navegador para E2E (solo Chromium)
-        run: npx playwright install --with-deps chromium
+        # El runner trae un repositorio apt de Microsoft que no usamos y que a veces responde 403: sin él,
+        # la instalación de dependencias del navegador no se cae por un tercero.
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
+          npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

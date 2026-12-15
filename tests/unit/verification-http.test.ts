@@ -5,6 +5,7 @@ import { handleResend, type IntentDeps } from "@/server/intents/http";
 import type { ResendInput, ResendResult } from "@/server/intents/resend";
 import type { ConfirmInput, ConfirmResult } from "@/server/verification/confirm";
 import { handleConfirm, type ConfirmDeps } from "@/server/verification/http";
+import type { SessionPolicy } from "@/server/delivery/access";
 
 const ORIGIN = "http://localhost:3000";
 const ENV = {
@@ -39,7 +40,7 @@ describe("POST /api/intents/resend (DEV-10)", () => {
       env: () => parseServerEnv({ ...ENV, ...over.envVars }),
       db: () => ({}) as Db,
       resend,
-      roadmapPublished: false,
+      roadmapDelivery: null,
       log,
       ...over,
     };
@@ -101,16 +102,15 @@ describe("POST /api/intents/resend (DEV-10)", () => {
 
 describe("POST /api/confirm (DEV-10)", () => {
   function deps(over: Partial<ConfirmDeps> & { envVars?: Record<string, string> } = {}) {
-    const confirm = vi.fn<(db: Db, s: string, l: number, i: ConfirmInput) => Promise<ConfirmResult>>(async (_db, _s, _l, i) => ({
-      kind: "confirmed",
-      purpose: i.purpose,
-    }));
+    const confirm = vi.fn<(db: Db, s: string, l: number, i: ConfirmInput, delivery: SessionPolicy | null) => Promise<ConfirmResult>>(
+      async (_db, _s, _l, i) => ({ kind: "confirmed", purpose: i.purpose, session: null }),
+    );
     const log = vi.fn();
     const d: ConfirmDeps = {
       env: () => parseServerEnv({ ...ENV, ...over.envVars }),
       db: () => ({}) as Db,
       confirm,
-      roadmapPublished: false,
+      roadmapDelivery: null,
       log,
       ...over,
     };

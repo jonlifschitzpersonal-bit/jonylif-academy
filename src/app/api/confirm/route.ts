@@ -1,4 +1,4 @@
-import { ROADMAP_PUBLISHED } from "@/server/capture";
+import { ROADMAP_DELIVERY } from "@/server/delivery/manifest";
 import { appDb } from "@/server/db/pool";
 import { parseServerEnv } from "@/server/env";
 import { handleConfirm } from "@/server/verification/http";
@@ -10,7 +10,7 @@ export function POST(request: Request): Promise<Response> {
   return handleConfirm(request, {
     env: () => parseServerEnv(process.env),
     db: appDb,
-    roadmapPublished: ROADMAP_PUBLISHED,
+    roadmapDelivery: ROADMAP_DELIVERY,
     log: (event, detail) => console.warn(JSON.stringify({ event, ...detail })),
   });
 }

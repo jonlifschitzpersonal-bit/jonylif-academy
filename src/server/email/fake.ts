@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { EmailMessage, EmailSender, SendResult } from "./types.ts";
 
@@ -32,7 +32,10 @@ export function createFakeSender(opts: { scenarios?: FakeScenario[]; sinkDir?: s
         const id = createHash("sha256").update(message.idempotencyKey).digest("hex").slice(0, 24);
         if (opts.sinkDir) {
           mkdirSync(opts.sinkDir, { recursive: true });
-          writeFileSync(join(opts.sinkDir, `${Date.now()}-${id}.json`), JSON.stringify(message));
+          // Escritura atómica (temporal + rename): quien lea la carpeta en paralelo nunca ve un JSON a medias.
+          const name = join(opts.sinkDir, `${Date.now()}-${id}.json`);
+          writeFileSync(`${name}.tmp`, JSON.stringify(message));
+          renameSync(`${name}.tmp`, name);
         }
         return { kind: "accepted", providerId: `fake-${id}` };
       }
