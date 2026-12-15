@@ -6,6 +6,7 @@ import { publicCatalog } from "@/content/public-catalog";
 import { detailResources, relatedOf } from "@/domain/catalog/library";
 import { coverSrc, toSummary } from "@/server/resources";
 import { canonical } from "@/server/site";
+import { TrackView } from "@/components/analytics/TrackView";
 
 const BASE = "/recursos";
 
@@ -31,12 +32,16 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
   const resource = findResource((await params).slug);
   if (!resource) notFound();
   return (
-    <ResourceDetailView
+    <>
+      <TrackView name="resource_view" page="resource_detail" resource={{ id: resource.id, version: resource.version }} />
+      <ResourceDetailView
       resource={resource}
       cover={coverSrc(resource.cover)}
       related={relatedOf(resource, publicCatalog.resources).map((r) => toSummary(r, BASE))}
       basePath={BASE}
       downloadsAvailable={DOWNLOADS_AVAILABLE}
-    />
+        trackDownloads
+      />
+    </>
   );
 }

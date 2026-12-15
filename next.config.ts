@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import { approvedLegalSlugs } from "./src/content/legal";
 
 /**
  * Cabeceras comunes. Mientras la indexación no esté aprobada (INDEXING_ENABLED, validado en
@@ -15,10 +16,20 @@ const baseHeaders = [
   ...(indexing ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
 ];
 
+/**
+ * Eventos del navegador (DEV-13, ADR-0015): se fijan al construir. Solo con ANALYTICS_ENABLED y, en producción,
+ * con el aviso de privacidad aprobado. Apagado, el código de envío queda inerte y el minificador lo descarta.
+ * El servidor vuelve a decidir en cada evento (src/server/analytics/record.ts): esto no habilita nada por sí solo.
+ */
+const analyticsClient =
+  process.env.ANALYTICS_ENABLED === "true" &&
+  (process.env.APP_ENV !== "production" || approvedLegalSlugs().includes("privacidad"));
+
 export default function config(phase: string): NextConfig {
   const isDevServer = phase === PHASE_DEVELOPMENT_SERVER;
   return {
     reactStrictMode: true,
+    env: { NEXT_PUBLIC_ANALYTICS: analyticsClient ? "1" : "0" },
     poweredByHeader: false,
     productionBrowserSourceMaps: false,
     // Regla del proyecto: no crear configuraciones de agentes. Evita que `next dev` escriba AGENTS.md.

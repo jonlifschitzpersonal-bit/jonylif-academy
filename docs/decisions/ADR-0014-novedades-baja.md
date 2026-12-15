@@ -1,6 +1,6 @@
 # ADR-0014 — Novedades: confirmación propia, baja y trazabilidad (DEV-12)
 
-- **Estado:** Implementada, en revisión (DEV-12)
+- **Estado:** Aprobada (PR #11)
 - **Fecha:** 2026-12-15
 - **Contexto:**
   - S05_P03 §4 (`marketing_preferences`, `consent_events`), §5 (propósitos), §8 (DEV-12) y matriz BE-16/BE-17;

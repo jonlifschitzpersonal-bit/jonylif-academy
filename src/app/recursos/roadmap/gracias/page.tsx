@@ -27,7 +27,13 @@ export default async function DeliveryResultPage({ searchParams }: { searchParam
   let state: DeliveryViewState;
   switch (status.kind) {
     case "authorized":
-      state = { kind: "authorized", ttlMinutes: status.ttlMinutes, pdfBytes: status.delivery.pdf.bytes, fileError: entrega === "error" };
+      state = {
+        kind: "authorized",
+        ttlMinutes: status.ttlMinutes,
+        pdfBytes: status.delivery.pdf.bytes,
+        fileError: entrega === "error",
+        track: { id: status.delivery.id, version: status.delivery.version },
+      };
       break;
     case "no_access":
       state = { kind: "no_access", ttlMinutes: status.ttlMinutes, recoveryOpen: captureOpen("roadmap_delivery") };

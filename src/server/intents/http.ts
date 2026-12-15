@@ -9,6 +9,8 @@ import {
   resendRequestSchema,
   type IntentResponse,
 } from "@/domain/intents/contract";
+import { sanitizeAttribution } from "@/domain/analytics/campaigns";
+import { analyticsContext, type AnalyticsContext } from "@/server/analytics/record";
 import { captureOpenFor, marketingOpenFor } from "@/server/capture";
 import type { Db } from "@/server/db/client";
 import type { ServerEnv } from "@/server/env";
@@ -27,7 +29,14 @@ import { resendLink, type ResendInput, type ResendLimits, type ResendResult } fr
 export type IntentDeps = {
   env: () => ServerEnv;
   db: (url: string) => Db;
-  create?: (db: Db, secret: string, limits: IntentLimits, input: CreateIntentInput, links: LinkPolicy) => Promise<CreateIntentResult>;
+  create?: (
+    db: Db,
+    secret: string,
+    limits: IntentLimits,
+    input: CreateIntentInput,
+    links: LinkPolicy,
+    analytics: AnalyticsContext | null,
+  ) => Promise<CreateIntentResult>;
   resend?: (db: Db, secret: string, limits: ResendLimits, input: ResendInput, links: LinkPolicy) => Promise<ResendResult>;
   afterAccept?: (db: Db) => Promise<void>;
   roadmapDelivery: Delivery | null;
@@ -102,6 +111,7 @@ export async function handleCreateIntent(req: Request, deps: IntentDeps): Promis
   if (!email.ok) return reply(422, { error: "validation", fields: { email: email.reason } });
 
   const db = deps.db(env.DATABASE_URL);
+  const analytics = analyticsContext(env, (code) => deps.log("analytics.record_failed", { code }));
   let result: CreateIntentResult;
   try {
     result = await (deps.create ?? createIntent)(
@@ -121,8 +131,11 @@ export async function handleCreateIntent(req: Request, deps: IntentDeps): Promis
         noticeVersion: body.notice_version,
         idempotencyKey: p.key,
         clientIp: ipFor(req, env, deps, "intents"),
+        // Campaña (DEV-13): se vuelve a filtrar contra la lista cerrada; con la analítica apagada no se guarda.
+        attribution: analytics ? sanitizeAttribution(body.campaign) : null,
       },
       p.links,
+      analytics,
     );
   } catch (e) {
     deps.log("intents.db_error", { code: sqlStateOf(e) });

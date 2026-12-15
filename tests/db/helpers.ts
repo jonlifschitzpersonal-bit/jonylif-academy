@@ -16,6 +16,8 @@ export async function freshDatabase(opts: { empty?: boolean } = {}) {
     name,
     superUrl: url("postgres", info.superPassword),
     appUrl: url(info.appUser, info.appPassword),
+    reportingUrl: url(info.reportingUser, info.rolePassword),
+    retentionUrl: url(info.retentionUser, info.rolePassword),
     anonUrl: url(info.anonUser, info.rolePassword),
     authUrl: url(info.authUser, info.rolePassword),
     async drop() {

@@ -68,6 +68,9 @@ const captureEnv = {
   CAPTURE_ENABLED: "true",
   // Novedades (DEV-12) encendidas para probar su confirmación y la baja; el procesador también lo lee.
   MARKETING_ENABLED: "true",
+  // Analítica (DEV-13) encendida en el servidor. El build es el de siempre (sin eventos del navegador): así se
+  // prueba también que el envío desde el navegador depende del build y no de este flag.
+  ANALYTICS_ENABLED: "true",
   DATABASE_URL: url("academy_e2e", appPassword, "academy"),
   RATE_LIMIT_SECRET: randomBytes(32).toString("hex"),
   OUTBOX_ENCRYPTION_KEY: randomBytes(32).toString("base64"),

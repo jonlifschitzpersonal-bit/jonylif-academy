@@ -51,3 +51,14 @@ export function privateDrafts(): { slug: string; title: string }[] | null {
   const data = JSON.parse(readFileSync(path, "utf8")) as { resources?: { slug: string; title: string }[] };
   return (data.resources ?? []).map((r) => ({ slug: r.slug, title: r.title }));
 }
+
+/**
+ * ¿El build incluye el envío de eventos del navegador? (DEV-13: se decide al construir con ANALYTICS_ENABLED).
+ * Mira los scripts del inicio, que siempre lleva la vista medida.
+ */
+export async function buildHasAnalytics(page: Page): Promise<boolean> {
+  await page.goto("/");
+  const scripts = await page.locator("script[src]").evaluateAll((els) => els.map((e) => (e as HTMLScriptElement).src));
+  for (const src of scripts) if ((await (await page.request.get(src)).text()).includes("/api/events")) return true;
+  return false;
+}

@@ -14,6 +14,9 @@ const TABLES = [
   "request_idempotency",
   "rate_limits",
   "unsubscribe_credentials",
+  "analytics_events",
+  "analytics_daily",
+  "intent_attribution",
 ];
 
 // BE-02: roles públicos sin acceso; el rol de aplicación solo con los permisos necesarios.

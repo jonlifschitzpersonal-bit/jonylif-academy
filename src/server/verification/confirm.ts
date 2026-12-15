@@ -1,4 +1,5 @@
 import type { LinkPurpose } from "@/domain/verification/link";
+import { loadAttribution, recordInTransaction, type AnalyticsContext } from "@/server/analytics/record";
 import { withTransaction, type Db } from "@/server/db/client";
 import { openDeliverySession, type SessionPolicy } from "@/server/delivery/access";
 import { takeRateLimits, type RateBucket } from "@/server/intents/guards";
@@ -38,6 +39,8 @@ export async function confirmToken(
   delivery: SessionPolicy | null = null,
   /** Política de enlaces si las novedades están abiertas (MARKETING_ENABLED); null = no se emite su correo. */
   marketing: LinkPolicy | null = null,
+  /** Analítica (DEV-13): null = apagada. El evento sale solo con la transición real y nunca revierte la confirmación. */
+  analytics: AnalyticsContext | null = null,
 ): Promise<ConfirmResult> {
   return withTransaction(db, async (c) => {
     if (input.clientIp) {
@@ -51,8 +54,10 @@ export async function confirmToken(
     const hash = hashToken(input.token);
     const ref = await c.query<{ intent_id: string }>(`select intent_id from academy.verifications where token_hash = $1`, [hash]);
     if (!ref.rows[0]) return { kind: "invalid" };
-    const intent = await c.query<{ status: string; contact_id: string; notice_version: string }>(
-      `select status, contact_id, notice_version from academy.intents where id = $1 for update`,
+    const intent = await c.query<{ status: string; contact_id: string; notice_version: string; cohort_date: string }>(
+      `select status, contact_id, notice_version,
+              to_char(requested_at at time zone 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD') as cohort_date
+         from academy.intents where id = $1 for update`,
       [ref.rows[0].intent_id],
     );
     const found = await c.query<{
@@ -82,6 +87,8 @@ export async function confirmToken(
         return { kind: "invalid" };
       }
       await c.query(`update academy.verifications set used_at = now() where id = $1`, [v.id]);
+      // Opt-in solo por la confirmación de su propio enlace; sin campaña ni cohorte (no se cruza con otros propósitos).
+      await recordInTransaction(c, analytics, { name: "marketing_opt_in" });
       return { kind: "confirmed", purpose: input.purpose, session: null };
     }
 
@@ -93,6 +100,12 @@ export async function confirmToken(
          values ($1, $2, 'confirmed', $3, 'email_link')`,
         [i.contact_id, v.purpose, i.notice_version],
       );
+      // Única por intención: la transición pendiente → confirmada ocurre una vez (fila bloqueada).
+      await recordInTransaction(c, analytics, {
+        name: v.purpose === "waitlist_course" ? "waitlist_signup_confirmed" : "roadmap_email_confirmed",
+        cohortDate: i.cohort_date,
+        attribution: await loadAttribution(c, analytics, v.intent_id),
+      });
     }
     const session =
       input.purpose === "roadmap_delivery" && delivery ? await openDeliverySession(c, v.intent_id, delivery) : null;

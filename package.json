@@ -22,7 +22,10 @@
     "test:e2e": "playwright test",
     "test:db": "vitest run --config vitest.db.config.ts",
     "db:migrate": "node scripts/db-migrate.ts",
-    "outbox:work": "node scripts/outbox-worker.ts"
+    "outbox:work": "node scripts/outbox-worker.ts",
+    "analytics:report": "node scripts/analytics-report.ts",
+    "analytics:retention": "node scripts/analytics-retention.ts",
+    "ops:status": "node scripts/ops-status.ts"
   },
   "dependencies": {
     "next": "16.5.1",
