@@ -229,6 +229,13 @@ describe("novedades: consentimiento separado y baja (DEV-12)", () => {
   it("BE-16: la baja prevalece sobre un enlace pendiente y cancela su correo sin enviar", async () => {
     const news = await subscribeFlow("previa@example.test");
     expect(await unsub(unsubIn(news))).toEqual({ kind: "unsubscribed" });
+    // La baja revoca en la base los enlaces de novedades vigentes (no solo los ignora al confirmar).
+    const live = await su.query(
+      `select count(*)::int as n from academy.verifications v join academy.intents i on i.id = v.intent_id
+         join academy.contacts c on c.id = i.contact_id
+        where c.email_key = 'previa@example.test' and i.purpose = 'marketing' and v.used_at is null and v.revoked_at is null`,
+    );
+    expect(live.rows[0].n).toBe(0);
     expect(await confirm(linkIn(news).token, "marketing")).toEqual({ kind: "invalid" });
     expect(await pref("previa@example.test")).toMatchObject({ state: "opted_out" });
 
