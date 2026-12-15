@@ -29,6 +29,28 @@ describe("parseServerEnv", () => {
     ).toBe(true);
   });
 
+  it("la captación y la entrega exigen DATABASE_URL de un rol no privilegiado", () => {
+    expect(() => parseServerEnv({ CAPTURE_ENABLED: "true" })).toThrow(/DATABASE_URL/);
+    expect(() => parseServerEnv({ ROADMAP_DELIVERY_ENABLED: "true", DATABASE_URL: "" })).toThrow(/DATABASE_URL/);
+    for (const user of ["postgres", "postgres.abcdefgh", "service_role", "supabase_admin", "academy_app"]) {
+      expect(() => parseServerEnv({ DATABASE_URL: `postgres://${user}:secreto@127.0.0.1:5432/db` })).toThrow(/rol privilegiado/);
+    }
+    expect(() => parseServerEnv({ DATABASE_URL: "mysql://app:x@127.0.0.1/db" })).toThrow(/postgres:\/\//);
+    expect(() => parseServerEnv({ DATABASE_URL: "postgres://127.0.0.1/db" })).toThrow(/usuario/);
+    expect(
+      parseServerEnv({ CAPTURE_ENABLED: "true", DATABASE_URL: "postgres://academy_web:x@127.0.0.1:5432/db" }).CAPTURE_ENABLED,
+    ).toBe(true);
+  });
+
+  it("los errores de configuración nunca incluyen el valor de la credencial", () => {
+    try {
+      parseServerEnv({ DATABASE_URL: "postgres://postgres:Sup3rSecreto@127.0.0.1/db" });
+      expect.unreachable();
+    } catch (e) {
+      expect((e as Error).message).not.toContain("Sup3rSecreto");
+    }
+  });
+
   it("falla cerrado si se pide correo real sin configuración", () => {
     expect(() => parseServerEnv({ EMAIL_MODE: "resend" })).toThrow(/RESEND_API_KEY/);
   });

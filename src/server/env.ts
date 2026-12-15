@@ -19,6 +19,11 @@ const schema = z
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
     STORAGE_MODE: z.enum(["disabled", "supabase"]).default("disabled"),
+    /** Conexión del rol de aplicación (privilegios mínimos, DEV-08). La de migración es otra y no vive aquí. */
+    DATABASE_URL: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
     CAPTURE_ENABLED: flag,
     ROADMAP_DELIVERY_ENABLED: flag,
     ANALYTICS_ENABLED: flag,
@@ -32,6 +37,13 @@ const schema = z
     if (env.APP_ENV === "production" && env.EMAIL_MODE === "fake" && (env.CAPTURE_ENABLED || env.ROADMAP_DELIVERY_ENABLED)) {
       ctx.addIssue({ code: "custom", message: "Producción no admite correo fake con captación o entrega activas" });
     }
+    if ((env.CAPTURE_ENABLED || env.ROADMAP_DELIVERY_ENABLED) && !env.DATABASE_URL) {
+      ctx.addIssue({ code: "custom", message: "La captación y la entrega requieren DATABASE_URL" });
+    }
+    if (env.DATABASE_URL) {
+      const db = databaseUrlProblem(env.DATABASE_URL);
+      if (db) ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: db });
+    }
     if (env.INDEXING_ENABLED) {
       const origin = new URL(env.APP_ORIGIN);
       if (env.APP_ENV !== "production" || origin.protocol !== "https:" || ["localhost", "127.0.0.1"].includes(origin.hostname)) {
@@ -42,6 +54,23 @@ const schema = z
       }
     }
   });
+
+/** Roles privilegiados que nunca atienden peticiones (P03 §4): dueño, superusuario o claves de servicio. */
+const PRIVILEGED_DB_USERS = new Set(["postgres", "supabase_admin", "service_role", "supabase_auth_admin", "academy_app"]);
+
+function databaseUrlProblem(value: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return "no es una URL válida";
+  }
+  if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") return "debe ser una URL postgres://";
+  const user = decodeURIComponent(url.username).split(".")[0] ?? "";
+  if (!user) return "debe indicar el usuario del rol de aplicación";
+  if (PRIVILEGED_DB_USERS.has(user)) return "no puede usar un rol privilegiado; usar un rol de login que herede de academy_app";
+  return null;
+}
 
 export type ServerEnv = z.infer<typeof schema>;
 

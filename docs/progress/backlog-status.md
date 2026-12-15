@@ -10,8 +10,8 @@ Fuente: `specs/backlog.md` del handoff. Estados: PENDIENTE · EN CURSO · EN REV
 | DEV-04 | HECHO | [Informe](S05_DEV04_resultados_design_system.md); ADR-0006; tracking aprobado por el propietario; PR #3 mergeado |
 | DEV-05 | HECHO | [Informe](S05_DEV05_resultados_inicio_curso.md); ADR-0007; textos e ilustraciones aprobados por el propietario; PR #4 mergeado |
 | DEV-06 | HECHO | [Informe](S05_DEV06_resultados_recursos.md); ADR-0008; temáticas del catálogo aprobadas por el propietario; PR #5 mergeado |
-| DEV-07 | EN REVISIÓN | [Informe](S05_DEV07_resultados_auxiliares_seo.md); ADR-0009. Legales en 404 hasta el gate Legal; indexación apagada hasta el gate Lanzamiento |
-| DEV-08 | PENDIENTE | Decisión pendiente: Postgres embebido o Docker (no hay Docker en la PC) |
+| DEV-07 | HECHO | [Informe](S05_DEV07_resultados_auxiliares_seo.md); ADR-0009; PR #6 mergeado. Legales en 404 hasta el gate Legal; indexación apagada hasta el gate Lanzamiento |
+| DEV-08 | EN REVISIÓN | [Informe](S05_DEV08_resultados_modelo_datos.md); ADR-0010. PostgreSQL 17 embebido para pruebas; sin Supabase real ni datos |
 | DEV-09 a DEV-12 | PENDIENTE | |
 | DEV-13, DEV-14 | PENDIENTE | |
 | DEV-15 a DEV-17 | PENDIENTE | Cada etapa requiere aprobación explícita |

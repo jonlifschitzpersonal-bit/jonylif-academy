@@ -34,6 +34,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Integración SQL (PostgreSQL 17 desechable, sin red ni secretos)
+        run: npm run test:db
       - run: npm run build
       - run: npm run check:artifacts
       - run: npm run smoke
