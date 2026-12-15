@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { WIDTHS, expectNoAxeViolations, expectNoHorizontalOverflow, shotPath, watchPage } from "../helpers";
 import { CAPTURE_NOTICE_VERSION } from "../../../src/content/capture";
-import { stateFor } from "./db";
+import { stateFor, withDb } from "./db";
 
 /**
  * DEV-09 de punta a punta: build real con CAPTURE_ENABLED, PostgreSQL embebido y datos sintéticos.
@@ -153,15 +153,19 @@ test.describe("lista de espera con backend real", () => {
     await expect(page.getByRole("list", { name: "Progreso" }).locator('[aria-current="step"]')).toHaveText("1. Solicitud");
   });
 
-  test("casilla de novedades: queda la evidencia de la solicitud, sin preferencia ni suscripción", async ({ page }) => {
+  test("casilla de novedades (DEV-12): evidencia y preferencia pendiente, sin suscripción hasta su propia confirmación", async ({ page }) => {
     const addr = newEmail();
     await open(page, PATH);
     await email(page).fill(addr);
     await page.getByText(/También quiero recibir/).click(); // la etiqueta entera es clicable
     await expect(page.getByRole("checkbox", { name: /novedades/ })).toBeChecked();
     await submit(page).click();
-    await expect(page.getByText("Las novedades son aparte: no te suscribimos a nada sin tu confirmación.")).toBeVisible();
-    expect(await stateFor(addr)).toEqual({ contacts: 1, intents: 1, purpose_events: 1, marketing_events: 1, prefs: 0 });
+    await expect(page.getByText(/Las novedades son aparte: te pediremos que las confirmes en otro correo/)).toBeVisible();
+    expect(await stateFor(addr)).toEqual({ contacts: 1, intents: 1, purpose_events: 1, marketing_events: 1, prefs: 1 });
+    const pref = await withDb(async (c) =>
+      (await c.query(`select p.state from academy.marketing_preferences p join academy.contacts ct on ct.id = p.contact_id where ct.email_key = $1`, [addr])).rows,
+    );
+    expect(pref).toEqual([{ state: "pending" }]);
   });
 
   test("repetir con el mismo correo da la misma respuesta (no revela registro) y no duplica", async ({ page }) => {

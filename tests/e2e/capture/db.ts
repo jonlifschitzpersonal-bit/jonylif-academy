@@ -23,7 +23,7 @@ export async function stateFor(emailKey: string) {
     const { rows } = await c.query(
       `select (select count(*) from academy.contacts where email_key = $1)::int as contacts,
               (select count(*) from academy.intents i join academy.contacts ct on ct.id = i.contact_id
-                where ct.email_key = $1)::int as intents,
+                where ct.email_key = $1 and i.purpose <> 'marketing')::int as intents,
               (select count(*) from academy.consent_events e join academy.contacts ct on ct.id = e.contact_id
                 where ct.email_key = $1 and e.purpose <> 'marketing')::int as purpose_events,
               (select count(*) from academy.consent_events e join academy.contacts ct on ct.id = e.contact_id

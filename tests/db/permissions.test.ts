@@ -13,6 +13,7 @@ const TABLES = [
   "outbox",
   "request_idempotency",
   "rate_limits",
+  "unsubscribe_credentials",
 ];
 
 // BE-02: roles públicos sin acceso; el rol de aplicación solo con los permisos necesarios.
@@ -99,6 +100,23 @@ describe("BE-02 · roles y permisos", () => {
       await sqlState(app.query(`insert into academy.rate_limits (bucket, window_start, count, expires_at) values ($1, now(), 1, now() + interval '1 hour')`, [hash32()])),
     ).toBe("ok");
     expect(await sqlState(app.query(`delete from academy.rate_limits where expires_at < now() + interval '2 hours'`))).toBe("ok");
+  });
+
+  it("credenciales de baja (DEV-12): el rol de aplicación solo crea y lee; no las cambia ni las borra", async () => {
+    const { rows } = await app.query(
+      `insert into academy.contacts (email, email_key) values ('u@example.test', 'u@example.test') returning id`,
+    );
+    const cred = await app.query(
+      `insert into academy.unsubscribe_credentials (contact_id, token_hash, expires_at) values ($1, $2, now() + interval '1 day') returning id`,
+      [rows[0].id, hash32()],
+    );
+    const id = cred.rows[0].id as string;
+    expect(await sqlState(app.query(`update academy.unsubscribe_credentials set expires_at = now() + interval '9 years' where id = $1`, [id]))).toBe("42501");
+    expect(await sqlState(app.query(`update academy.unsubscribe_credentials set contact_id = contact_id where id = $1`, [id]))).toBe("42501");
+    expect(await sqlState(app.query(`delete from academy.unsubscribe_credentials where id = $1`, [id]))).toBe("42501");
+    expect(
+      await sqlState(app.query(`insert into academy.unsubscribe_credentials (contact_id, purpose, token_hash, expires_at) values ($1, 'waitlist_course', $2, now() + interval '1 day')`, [rows[0].id, hash32()])),
+    ).toBe("23514");
   });
 
   it("consent_events es append-only incluso para el rol de aplicación", async () => {

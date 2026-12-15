@@ -1,5 +1,5 @@
 import type { EmailError, IntentRequest, IntentResponse, ResendRequest } from "@/domain/intents/contract";
-import type { ConfirmRequest, ConfirmResponse, LinkPurpose } from "@/domain/verification/link";
+import type { ConfirmRequest, ConfirmResponse, LinkPurpose, PreferencesRequest, PreferencesResponse } from "@/domain/verification/link";
 import { IDEMPOTENCY_HEADER } from "@/domain/intents/contract";
 
 /**
@@ -100,6 +100,35 @@ export const fetchConfirmTransport: ConfirmTransport = async (body) => {
     const delivery = data.delivery === "authorized" || data.delivery === "not_available" ? data.delivery : null;
     return { kind: "confirmed", purpose: data.purpose, delivery };
   }
+  if (!("error" in data)) return { kind: "service_error" };
+  switch (data.error) {
+    case "link_invalid":
+      return { kind: "invalid" };
+    case "rate_limited":
+      return { kind: "rate_limited" };
+    case "unavailable":
+      return { kind: "unavailable" };
+    default:
+      return { kind: "service_error" };
+  }
+};
+
+/** Baja de novedades (DEV-12): POST /api/preferences. Solo un 200 real cuenta como baja registrada. */
+export type UnsubscribeOutcome =
+  | { kind: "unsubscribed" }
+  | { kind: "invalid" }
+  | { kind: "rate_limited" }
+  | { kind: "unavailable" }
+  | { kind: "service_error" }
+  | { kind: "offline" };
+export type UnsubscribeTransport = (body: PreferencesRequest) => Promise<UnsubscribeOutcome>;
+
+export const fetchUnsubscribeTransport: UnsubscribeTransport = async (body) => {
+  const posted = await postJson("/api/preferences", body);
+  if (posted.kind !== "response") return posted;
+  const data = posted.data as PreferencesResponse | null;
+  if (!data || typeof data !== "object") return { kind: "service_error" };
+  if (posted.status === 200 && "status" in data && data.status === "unsubscribed") return { kind: "unsubscribed" };
   if (!("error" in data)) return { kind: "service_error" };
   switch (data.error) {
     case "link_invalid":

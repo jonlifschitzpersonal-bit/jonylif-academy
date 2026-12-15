@@ -10,7 +10,7 @@ import { connect, freshDatabase } from "./helpers";
 
 const SECRET = "clave-sintetica-de-pruebas-0123456789abcdef";
 const OPEN: IntentLimits = { perOrigin10min: 1000, perEmailHour: 1000, globalDay: 1000 };
-const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 60, outboxKey: randomBytes(32) };
+const LINKS: LinkPolicy = { ttlMinutes: 30, cooldownSeconds: 60, outboxKey: randomBytes(32), unsubscribeDays: 365 };
 const create = (db: Db, secret: string, limits: IntentLimits, i: CreateIntentInput) => createIntent(db, secret, limits, i, LINKS);
 
 function input(email: string, over: Partial<CreateIntentInput> = {}): CreateIntentInput {
@@ -158,15 +158,20 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
     expect(ev.rows[0].n).toBe(0);
   });
 
-  it("casilla de novedades marcada: solo evidencia de la solicitud; no crea ni cambia la preferencia", async () => {
+  it("casilla de novedades marcada (DEV-12): evidencia, pedido y preferencia pendientes; sin correo hasta probar la dirección", async () => {
     await create(db, SECRET, OPEN, input("novedades@example.test", { marketing: true }));
     const { rows } = await su.query(
       `select purpose, choice, method, notice_version from academy.consent_events where purpose = 'marketing'`,
     );
     expect(rows).toEqual([{ purpose: "marketing", choice: "requested", method: "web_form", notice_version: "v-test" }]);
-    expect(await counts()).toMatchObject({ prefs: 0, intents: 1 });
-    const mk = await su.query(`select count(*)::int as n from academy.intents where purpose = 'marketing'`);
-    expect(mk.rows[0].n).toBe(0);
+    const pref = await su.query(`select state, notice_version from academy.marketing_preferences`);
+    expect(pref.rows).toEqual([{ state: "pending", notice_version: "v-test" }]);
+    const mk = await su.query(`select status from academy.intents where purpose = 'marketing'`);
+    expect(mk.rows).toEqual([{ status: "accepted_pending" }]);
+    // Un solo correo: el del curso. El de novedades espera a que la persona confirme su dirección.
+    expect(await counts()).toMatchObject({ intents: 2, verifications: 1, outbox: 1 });
+    const kinds = await su.query(`select kind from academy.outbox`);
+    expect(kinds.rows).toEqual([{ kind: "verification_email" }]);
   });
 
   it("una baja previa no se reactiva al marcar la casilla, y la casilla sin marcar no revoca un alta", async () => {
@@ -272,7 +277,9 @@ describe("POST /api/intents — alta en PostgreSQL real (DEV-09)", () => {
     await create(db, SECRET, OPEN, i);
     await su.query(`update academy.request_idempotency set created_at = now() - interval '2 days', expires_at = now() - interval '1 day'`);
     expect(await create(db, SECRET, OPEN, { ...i, marketing: true })).toEqual({ kind: "accepted", replay: false });
-    expect((await counts()).intents).toBe(1);
+    // Se evaluó de nuevo: la intención del curso no se duplica; el pedido de novedades es su propia intención (DEV-12).
+    const { rows } = await su.query(`select purpose from academy.intents order by purpose`);
+    expect(rows).toEqual([{ purpose: "marketing" }, { purpose: "waitlist_course" }]);
   });
 
   it("pruneExpired borra contadores y claves vencidas y conserva las vigentes", async () => {

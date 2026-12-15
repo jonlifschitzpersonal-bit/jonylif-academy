@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { CONFIRM_COPY, CONFIRM_TEXT, FLOW_COPY, RECOVERY_PATH } from "@/content/capture";
+import { CONFIRM_COPY, CONFIRM_TEXT } from "@/content/capture";
 import { DELIVERY_PATHS } from "@/content/delivery";
 import type { LinkPurpose } from "@/domain/verification/link";
 import { FlowSteps } from "./FlowSteps";
@@ -99,12 +99,12 @@ export function ConfirmView({
 
   const step = phase === "confirmed" ? copy.doneStep : phase === "delivering" ? 2 : 1;
   const errorText = ERROR_TEXT[phase];
-  const recovery = RECOVERY_PATH[purpose];
+  const recovery = copy.recovery;
 
   return (
     <div className="stack" data-phase={phase}>
-      <Breadcrumbs items={[{ label: "Inicio", href: "/" }, copy.crumb, { label: "Confirmación" }]} />
-      <FlowSteps steps={FLOW_COPY[purpose].steps} current={step} />
+      <Breadcrumbs items={[{ label: "Inicio", href: "/" }, ...(copy.crumb ? [copy.crumb] : []), { label: "Confirmación" }]} />
+      <FlowSteps steps={copy.steps} current={step} />
       <div className="flow-panel">
         {phase === "delivering" ? (
           <>
@@ -123,7 +123,7 @@ export function ConfirmView({
         ) : phase === "confirmed" ? (
           <>
             <p className="flow-status" data-tone="success">
-              {CONFIRM_TEXT.doneStatus}
+              {copy.doneStatus}
             </p>
             <h1 ref={headingRef} tabIndex={-1}>
               {copy.doneLead} <em>{copy.doneAccent}</em>
@@ -145,9 +145,10 @@ export function ConfirmView({
               {CONFIRM_TEXT.invalidLead} <em>{CONFIRM_TEXT.invalidAccent}</em>
             </h1>
             <p>{CONFIRM_TEXT.invalidBody}</p>
+            {copy.invalidHint ? <p>{copy.invalidHint}</p> : null}
             <div className="actions">
-              <ButtonLink href={recovery}>{CONFIRM_TEXT.invalidAction}</ButtonLink>
-              <ButtonLink href={copy.back.href} variant="secondary">
+              {recovery ? <ButtonLink href={recovery}>{CONFIRM_TEXT.invalidAction}</ButtonLink> : null}
+              <ButtonLink href={copy.back.href} variant={recovery ? "secondary" : "primary"}>
                 {copy.back.label}
               </ButtonLink>
             </div>
@@ -156,7 +157,7 @@ export function ConfirmView({
           <>
             <p className="flow-status">{CONFIRM_TEXT.status}</p>
             <h1 ref={headingRef} tabIndex={-1}>
-              {CONFIRM_TEXT.titleLead} <em>{CONFIRM_TEXT.titleAccent}</em>
+              {copy.titleLead} <em>{copy.titleAccent}</em>
             </h1>
             <p>{copy.intro}</p>
             {errorText ? (
@@ -171,7 +172,7 @@ export function ConfirmView({
                 loadingLabel={CONFIRM_TEXT.busy}
                 disabled={phase === "reading"}
               >
-                {phase === "service_error" || phase === "offline" ? CONFIRM_TEXT.retry : CONFIRM_TEXT.button}
+                {phase === "service_error" || phase === "offline" ? CONFIRM_TEXT.retry : copy.button}
               </Button>
             </div>
             <p className="flow-note">{CONFIRM_TEXT.noAutoEffect}</p>

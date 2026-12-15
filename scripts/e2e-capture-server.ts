@@ -66,6 +66,8 @@ const captureEnv = {
   APP_ENV: "ci",
   APP_ORIGIN: origin,
   CAPTURE_ENABLED: "true",
+  // Novedades (DEV-12) encendidas para probar su confirmación y la baja; el procesador también lo lee.
+  MARKETING_ENABLED: "true",
   DATABASE_URL: url("academy_e2e", appPassword, "academy"),
   RATE_LIMIT_SECRET: randomBytes(32).toString("hex"),
   OUTBOX_ENCRYPTION_KEY: randomBytes(32).toString("base64"),

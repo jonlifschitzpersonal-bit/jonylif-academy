@@ -9,5 +9,6 @@ export function linkPolicy(env: ServerEnv): LinkPolicy {
     ttlMinutes: env.VERIFICATION_TTL_MINUTES,
     cooldownSeconds: env.RESEND_COOLDOWN_SECONDS,
     outboxKey: parseOutboxKey(env.OUTBOX_ENCRYPTION_KEY),
+    unsubscribeDays: env.UNSUBSCRIBE_TTL_DAYS,
   };
 }

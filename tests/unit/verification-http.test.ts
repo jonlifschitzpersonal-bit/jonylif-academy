@@ -5,6 +5,9 @@ import { handleResend, type IntentDeps } from "@/server/intents/http";
 import type { ResendInput, ResendResult } from "@/server/intents/resend";
 import type { ConfirmInput, ConfirmResult } from "@/server/verification/confirm";
 import { handleConfirm, type ConfirmDeps } from "@/server/verification/http";
+import type { LinkPolicy } from "@/server/verification/issue";
+import { handlePreferences, type PreferencesDeps } from "@/server/marketing/http";
+import type { UnsubscribeInput, UnsubscribeResult } from "@/server/marketing/unsubscribe";
 import type { SessionPolicy } from "@/server/delivery/access";
 
 const ORIGIN = "http://localhost:3000";
@@ -102,7 +105,9 @@ describe("POST /api/intents/resend (DEV-10)", () => {
 
 describe("POST /api/confirm (DEV-10)", () => {
   function deps(over: Partial<ConfirmDeps> & { envVars?: Record<string, string> } = {}) {
-    const confirm = vi.fn<(db: Db, s: string, l: number, i: ConfirmInput, delivery: SessionPolicy | null) => Promise<ConfirmResult>>(
+    const confirm = vi.fn<
+      (db: Db, s: string, l: number, i: ConfirmInput, delivery: SessionPolicy | null, marketing: LinkPolicy | null) => Promise<ConfirmResult>
+    >(
       async (_db, _s, _l, i) => ({ kind: "confirmed", purpose: i.purpose, session: null }),
     );
     const log = vi.fn();
@@ -138,7 +143,7 @@ describe("POST /api/confirm (DEV-10)", () => {
     expect(confirm).not.toHaveBeenCalled();
   });
 
-  it("CSRF y entrada estricta: otro origen 403, sin origen 403, formulario 415, campos de más 400, propósito marketing 400", async () => {
+  it("CSRF y entrada estricta: otro origen 403, sin origen 403, formulario 415, campos de más 400, propósito desconocido 400", async () => {
     const { d, confirm } = deps();
     expect((await call(handleConfirm(req(undefined, { origin: "https://atacante.example" }), d))).status).toBe(403);
     const noOrigin = new Request(`${ORIGIN}/api/confirm`, {
@@ -149,9 +154,26 @@ describe("POST /api/confirm (DEV-10)", () => {
     expect((await call(handleConfirm(noOrigin, d))).status).toBe(403);
     expect((await call(handleConfirm(req(`token=${TOKEN}`, { "content-type": "application/x-www-form-urlencoded" }), d))).status).toBe(415);
     expect((await call(handleConfirm(req({ token: TOKEN, purpose: "waitlist_course", email: "a@example.test" }), d))).status).toBe(400);
-    expect((await call(handleConfirm(req({ token: TOKEN, purpose: "marketing" }), d))).status).toBe(400);
+    expect((await call(handleConfirm(req({ token: TOKEN, purpose: "newsletter" }), d))).status).toBe(400);
+    expect((await call(handleConfirm(req({ token: TOKEN, purpose: "waitlist_course", action: "unsubscribe" }), d))).status).toBe(400);
     expect((await call(handleConfirm(req("x".repeat(600)), d))).status).toBe(413);
     expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("novedades (DEV-12): con MARKETING_ENABLED apagado 503 sin tocar la base; encendido confirma con su política", async () => {
+    const off = deps();
+    expect((await call(handleConfirm(req({ token: TOKEN, purpose: "marketing" }), off.d))).status).toBe(503);
+    expect(off.confirm).not.toHaveBeenCalled();
+    // Curso con novedades apagadas: no se pasa política de novedades (no se emite su correo).
+    await call(handleConfirm(req(), off.d));
+    expect(off.confirm.mock.calls[0]![5]).toBeNull();
+
+    const on = deps({ envVars: { MARKETING_ENABLED: "true" } });
+    expect(await call(handleConfirm(req({ token: TOKEN, purpose: "marketing" }), on.d))).toMatchObject({
+      status: 200,
+      body: { status: "confirmed", purpose: "marketing" },
+    });
+    expect(on.confirm.mock.calls[0]![5]).toMatchObject({ ttlMinutes: 30, unsubscribeDays: 365 });
   });
 
   it("propósito cerrado o captación apagada: 503", async () => {
@@ -173,6 +195,75 @@ describe("POST /api/confirm (DEV-10)", () => {
     });
     expect((await call(handleConfirm(req(), down.d))).status).toBe(503);
     expect(down.log).toHaveBeenCalledWith("confirm.db_error", { code: "57P01" });
+    expect(JSON.stringify(down.log.mock.calls)).not.toContain(TOKEN);
+  });
+});
+
+describe("POST /api/preferences — baja de novedades (DEV-12)", () => {
+  function deps(over: Partial<PreferencesDeps> & { envVars?: Record<string, string | undefined> } = {}) {
+    const unsubscribe = vi.fn<(db: Db, s: string, l: number, i: UnsubscribeInput) => Promise<UnsubscribeResult>>(async () => ({
+      kind: "unsubscribed",
+    }));
+    const log = vi.fn();
+    const d: PreferencesDeps = {
+      env: () => parseServerEnv({ ...ENV, ...over.envVars }),
+      db: () => ({}) as Db,
+      unsubscribe,
+      log,
+      ...over,
+    };
+    return { d, unsubscribe, log };
+  }
+  const req = (body: unknown = { token: TOKEN, action: "unsubscribe" }, h: Record<string, string> = {}) => post("/api/preferences", body, h);
+
+  it("200 «unsubscribed» solo tras la transacción, con la versión del aviso del servidor; no-store y sin la credencial", async () => {
+    const { d, unsubscribe } = deps();
+    const r = await call(handlePreferences(req(), d));
+    expect(r).toEqual({ status: 200, headers: expect.anything(), body: { status: "unsubscribed" } });
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(JSON.stringify(r.body)).not.toContain(TOKEN);
+    expect(unsubscribe.mock.calls[0]![2]).toBe(30);
+    expect(unsubscribe.mock.calls[0]![3]).toMatchObject({ token: TOKEN, clientIp: null });
+    expect(unsubscribe.mock.calls[0]![3].noticeVersion).toMatch(/\S/);
+  });
+
+  it("funciona con la captación y las novedades apagadas; sin base, 503", async () => {
+    const closed = deps({ envVars: { CAPTURE_ENABLED: "false", MARKETING_ENABLED: "false", OUTBOX_ENCRYPTION_KEY: undefined } });
+    expect((await call(handlePreferences(req(), closed.d))).status).toBe(200);
+    const noDb = deps({ env: () => parseServerEnv({}) });
+    expect((await call(handlePreferences(req(), noDb.d))).status).toBe(503);
+    expect(noDb.unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("credencial inválida o con forma inválida → 410; entrada estricta, CSRF y GET no permitido por la ruta", async () => {
+    expect(await call(handlePreferences(req(), deps({ unsubscribe: async () => ({ kind: "invalid" }) }).d))).toMatchObject({
+      status: 410,
+      body: { error: "link_invalid" },
+    });
+    const { d, unsubscribe } = deps();
+    for (const token of ["", "corto", `${TOKEN}x`]) {
+      expect((await call(handlePreferences(req({ token, action: "unsubscribe" }), d))).status).toBe(410);
+    }
+    expect((await call(handlePreferences(req(undefined, { origin: "https://atacante.example" }), d))).status).toBe(403);
+    expect((await call(handlePreferences(req(`token=${TOKEN}`, { "content-type": "application/x-www-form-urlencoded" }), d))).status).toBe(415);
+    expect((await call(handlePreferences(req({ token: TOKEN, action: "subscribe" }), d))).status).toBe(400);
+    expect((await call(handlePreferences(req({ token: TOKEN }), d))).status).toBe(400);
+    expect((await call(handlePreferences(req({ token: TOKEN, action: "unsubscribe", email: "a@example.test" }), d))).status).toBe(400);
+    expect((await call(handlePreferences(req("x".repeat(600)), d))).status).toBe(413);
+    expect(unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("429 con Retry-After; base caída 503 sin la credencial en el registro", async () => {
+    const limited = await call(handlePreferences(req(), deps({ unsubscribe: async () => ({ kind: "rate_limited", retryAfter: 45 }) }).d));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("45");
+    const down = deps({
+      unsubscribe: async () => {
+        throw Object.assign(new Error(`fallo ${TOKEN}`), { code: "57P01" });
+      },
+    });
+    expect((await call(handlePreferences(req(), down.d))).status).toBe(503);
+    expect(down.log).toHaveBeenCalledWith("preferences.db_error", { code: "57P01" });
     expect(JSON.stringify(down.log.mock.calls)).not.toContain(TOKEN);
   });
 });

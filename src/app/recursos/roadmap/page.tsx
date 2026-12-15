@@ -7,7 +7,7 @@ import { RoadmapView } from "@/components/resources/RoadmapView";
 import { publicCatalog } from "@/content/public-catalog";
 import { ROADMAP_ID } from "@/domain/catalog/library";
 import { CAPTURE_NOTICE_VERSION } from "@/content/capture";
-import { captureOpen } from "@/server/capture";
+import { captureOpen, marketingOpen } from "@/server/capture";
 import { privacyHref } from "@/server/privacy";
 import { coverSrc } from "@/server/resources";
 import { canonical } from "@/server/site";
@@ -31,7 +31,13 @@ export default async function RoadmapPage({ searchParams }: { searchParams: Prom
   const requestForm = !open ? undefined : recuperar !== undefined ? (
     <RecoveryForm purpose="roadmap_delivery" headingLevel="h3" />
   ) : (
-    <IntentForm purpose="roadmap_delivery" noticeVersion={CAPTURE_NOTICE_VERSION} privacyHref={privacyHref()} headingLevel="h3" />
+    <IntentForm
+      purpose="roadmap_delivery"
+      noticeVersion={CAPTURE_NOTICE_VERSION}
+      privacyHref={privacyHref()}
+      headingLevel="h3"
+      marketingOptIn={marketingOpen()}
+    />
   );
   return <RoadmapView resource={roadmap} cover={coverSrc(roadmap.cover)} basePath="/recursos" requestForm={requestForm} />;
 }

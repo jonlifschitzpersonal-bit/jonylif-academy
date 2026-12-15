@@ -48,6 +48,7 @@ export function IntentForm({
   recoveryHref,
   onPhaseChange,
   headingLevel = "h2",
+  marketingOptIn = false,
 }: {
   purpose: RequestablePurpose;
   noticeVersion: string;
@@ -60,6 +61,8 @@ export function IntentForm({
   recoveryHref?: `/${string}`;
   onPhaseChange?: (phase: FormPhase) => void;
   headingLevel?: "h2" | "h3";
+  /** Casilla de novedades: solo con MARKETING_ENABLED (DEV-12). Apagada, no se muestra ni se envía marcada. */
+  marketingOptIn?: boolean;
 }) {
   const copy = FLOW_COPY[purpose];
   const id = useId();
@@ -104,13 +107,14 @@ export function IntentForm({
       return;
     }
     setEmailError(null);
-    const signature = JSON.stringify([purpose, checked.key, marketing, noticeVersion]);
+    const wantsMarketing = marketingOptIn && marketing;
+    const signature = JSON.stringify([purpose, checked.key, wantsMarketing, noticeVersion]);
     if (!attempt.current || attempt.current.signature !== signature) attempt.current = { key: newKey(), signature };
     setPhase("submitting");
-    const outcome = await transport({ purpose, email, marketing, notice_version: noticeVersion }, attempt.current.key);
+    const outcome = await transport({ purpose, email, marketing: wantsMarketing, notice_version: noticeVersion }, attempt.current.key);
     switch (outcome.kind) {
       case "accepted":
-        setSentMarketing(marketing);
+        setSentMarketing(wantsMarketing);
         setResend("idle");
         setPhase("accepted_pending", "pending");
         return;
@@ -223,13 +227,15 @@ export function IntentForm({
           </p>
         ) : null}
       </div>
-      <div className="check-field">
-        <label className="check">
-          <input type="checkbox" name="marketing" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
-          <span>{MARKETING_OPT_IN_LABEL}</span>
-        </label>
-        <p className="small muted">{MARKETING_OPT_IN_HELP}</p>
-      </div>
+      {marketingOptIn ? (
+        <div className="check-field">
+          <label className="check">
+            <input type="checkbox" name="marketing" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+            <span>{MARKETING_OPT_IN_LABEL}</span>
+          </label>
+          <p className="small muted">{MARKETING_OPT_IN_HELP}</p>
+        </div>
+      ) : null}
       <p className="small muted">
         {copy.notice}
         {privacyHref ? (

@@ -60,6 +60,17 @@ describe("POST /api/intents — validación en servidor (BE-03)", () => {
     });
   });
 
+  it("DEV-12: con novedades apagadas, una casilla marcada no se registra; encendidas, pasa el pedido", async () => {
+    const off = deps();
+    await call(req({ ...BODY, marketing: true }), off.d);
+    expect(off.create.mock.calls[0]![3].marketing).toBe(false);
+    const on = deps({ envVars: { MARKETING_ENABLED: "true" } });
+    await call(req({ ...BODY, marketing: true }), on.d);
+    expect(on.create.mock.calls[0]![3].marketing).toBe(true);
+    await call(req({ ...BODY, marketing: false }), on.d);
+    expect(on.create.mock.calls[1]![3].marketing).toBe(false);
+  });
+
   it("una repetición devuelve exactamente la misma respuesta que el alta", async () => {
     const { d } = deps({ create: async () => ({ kind: "accepted", replay: true }) });
     expect(await call(req(), d)).toMatchObject({ status: 202, body: { status: "accepted_pending" } });

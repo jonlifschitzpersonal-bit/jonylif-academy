@@ -1,6 +1,7 @@
 import type { Db } from "@/server/db/client";
 import { withTransaction } from "@/server/db/client";
 import type { RequestablePurpose } from "@/domain/intents/contract";
+import { requestMarketing } from "@/server/marketing/consent";
 import { issueVerification, requestNewLink, type IntentRef, type LinkPolicy } from "@/server/verification/issue";
 import { claimIdempotency, storeIdempotentResult, takeRateLimits, type RateBucket } from "./guards";
 import { fingerprint } from "./keys";
@@ -20,6 +21,7 @@ export type CreateIntentInput = {
   /** Email ya normalizado y su clave de deduplicación (src/domain/contacts/email.ts). */
   email: string;
   emailKey: string;
+  /** Pedido de novedades. El HTTP lo fuerza a false si MARKETING_ENABLED está apagado. */
   marketing: boolean;
   noticeVersion: string;
   idempotencyKey: string;
@@ -112,14 +114,16 @@ export async function createIntent(
         await requestNewLink(c, existing.rows[0]!, links);
       }
 
-      // 5. Novedades: solo evidencia de la solicitud. No cambia la preferencia ni suscribe (DEV-12 la confirma).
+      // 5. Novedades (DEV-12): evidencia del pedido y su propia confirmación pendiente. No suscribe: la persona
+      //    confirma aparte, con su enlace, y el correo sale cuando la dirección está probada. No reactiva una baja.
       //    Casilla sin marcar: no se registra nada ni se revoca un consentimiento previo.
       if (input.marketing) {
-        await c.query(
+        const ev = await c.query<{ id: string }>(
           `insert into academy.consent_events (contact_id, purpose, choice, notice_version, method)
-           values ($1, 'marketing', 'requested', $2, 'web_form')`,
+           values ($1, 'marketing', 'requested', $2, 'web_form') returning id`,
           [contactId, input.noticeVersion],
         );
+        await requestMarketing(c, contactId, input.noticeVersion, ev.rows[0]!.id, links);
       }
 
       // 6. Resultado reutilizable por los reintentos con la misma clave. Sin datos de la persona.

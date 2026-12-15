@@ -93,8 +93,18 @@ export default async function setup(project: TestProject) {
   });
 
   return async () => {
-    await server.stop();
+    // Con persistent: false, stop() también borra la carpeta y en Windows puede fallar con EBUSY si el proceso
+    // todavía no soltó los archivos. El proceso ya se detuvo: la limpieza sigue abajo con reintentos.
+    await server.stop().catch((e: unknown) => {
+      if ((e as { code?: string }).code !== "EBUSY") throw e;
+    });
     // En Windows el proceso de PostgreSQL puede tardar en soltar los archivos: reintentos ante EBUSY.
-    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    // Es solo limpieza de una carpeta temporal del sistema (las pruebas ya terminaron): si aun así no se puede
+    // borrar, se avisa y no se da por fallida la corrida.
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 30, retryDelay: 500 });
+    } catch (e) {
+      console.warn(`No se pudo borrar la carpeta temporal de PostgreSQL (${(e as { code?: string }).code ?? "error"}): ${dir}`);
+    }
   };
 }

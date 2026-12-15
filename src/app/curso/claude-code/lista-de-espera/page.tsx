@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CAPTURE_NOTICE_VERSION, RECOVERY_TEXT } from "@/content/capture";
 import { COURSE } from "@/content/academy";
-import { captureOpen } from "@/server/capture";
+import { captureOpen, marketingOpen } from "@/server/capture";
 import { privacyHref } from "@/server/privacy";
 
 export const metadata: Metadata = {
@@ -73,6 +73,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
           purpose="waitlist_course"
           noticeVersion={CAPTURE_NOTICE_VERSION}
           privacyHref={privacyHref()}
+          marketingOptIn={marketingOpen()}
           intro={
             <>
               <p className="eyebrow">Claude Code / lista de espera</p>

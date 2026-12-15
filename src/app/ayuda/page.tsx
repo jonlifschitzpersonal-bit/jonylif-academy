@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { COURSE } from "@/content/academy";
 import { HELP_CONTACT, helpItems } from "@/content/help";
 import { publicCatalog } from "@/content/public-catalog";
-import { captureOpen } from "@/server/capture";
+import { captureOpen, marketingOpen } from "@/server/capture";
 import { canonical } from "@/server/site";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
  */
 export default async function AyudaPage() {
   await connection();
-  const items = helpItems({ hasResources: publicCatalog.resources.length > 0, recovery: captureOpen("waitlist_course") });
+  const items = helpItems({ hasResources: publicCatalog.resources.length > 0, recovery: captureOpen("waitlist_course"), marketing: marketingOpen() });
   return (
     <>
       <div className="wrap">

@@ -22,4 +22,15 @@ test.describe("captación apagada (por defecto)", () => {
     expect(await r.json()).toEqual({ error: "unavailable" });
     expect((await page.request.get("/api/intents")).status()).toBe(405);
   });
+
+  test("DEV-12: sin base de datos no hay baja ni confirmación de novedades (404/503), y la API solo admite POST", async ({ page, baseURL }) => {
+    for (const path of ["/novedades/baja", "/confirmar?p=novedades"]) expect((await page.request.get(path)).status(), path).toBe(404);
+    const r = await page.request.post("/api/preferences", {
+      headers: { origin: baseURL!, "content-type": "application/json" },
+      data: { token: "A".repeat(43), action: "unsubscribe" },
+    });
+    expect(r.status()).toBe(503);
+    expect(await r.json()).toEqual({ error: "unavailable" });
+    expect((await page.request.get("/api/preferences")).status()).toBe(405);
+  });
 });

@@ -94,6 +94,7 @@ export function LabCaptureFlow({ purpose, noticeVersion, intro }: { purpose: Req
         transport={lab.transport}
         resendTransport={lab.resendTransport}
         recoveryHref="/laboratorio/flujos/confirmar"
+        marketingOptIn
       />
     </div>
   );
@@ -111,6 +112,7 @@ export function LabRoadmapForm({ noticeVersion }: { noticeVersion: string }) {
         resendTransport={lab.resendTransport}
         recoveryHref="/laboratorio/flujos/confirmar"
         headingLevel="h3"
+        marketingOptIn
       />
     </div>
   );
