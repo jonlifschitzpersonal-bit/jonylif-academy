@@ -10,6 +10,7 @@ Append-only: no se borra ni se reescribe una decisión. Si una cambia, se agrega
 | [ADR-0004](ADR-0004-remoto-publico.md) | Remoto GitHub público y push automático | Aprobada (excepción) | 2026-12-14 |
 | [ADR-0005](ADR-0005-proyeccion-catalogo.md) | Proyección pública del catálogo, fail closed | Aprobada (PR #2) | 2026-12-14 |
 | [ADR-0006](ADR-0006-design-system.md) | Design system, fuentes y laboratorio local | Aprobada (PR #3) | 2026-12-14 |
-| [ADR-0007](ADR-0007-inicio-curso.md) | Contenido y comportamiento de inicio y curso | Implementada, en revisión | 2026-12-14 |
+| [ADR-0007](ADR-0007-inicio-curso.md) | Contenido y comportamiento de inicio y curso | Aprobada (PR #4) | 2026-12-14 |
+| [ADR-0008](ADR-0008-biblioteca-fichas-roadmap.md) | Biblioteca, fichas y roadmap | Implementada, en revisión | 2026-12-15 |
 
 Heredadas y aún como **propuesta** (S05_P01 V3 §13): D-S05-02 (Supabase sin Auth), D-S05-03 (VPS Hostinger), D-S05-04 (Resend, fake primero), D-S05-05 (privado por defecto), D-S05-06 (token 30 min / sesión 15 min), D-S05-07 (analytics sin PII y desactivado), D-S05-08 (0 USD incrementales). Cada una se confirma en su ticket.

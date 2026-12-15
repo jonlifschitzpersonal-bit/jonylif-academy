@@ -41,6 +41,11 @@ Los tokens están en `src/styles/tokens.css` (fuente de verdad) y Tailwind los u
 - El contenido está en `src/content/academy.ts`; los nombres de los módulos salen del programa académico vigente (ADR-0007).
 - La navegación solo muestra destinos operativos (`src/content/site-nav.ts`).
 
+## Recursos (DEV-06)
+
+- `/recursos`, `/recursos/[slug]` y `/recursos/roadmap` leen solo la proyección pública; sin recursos aprobados responden 404 (ADR-0008).
+- Para revisarlos con datos ficticios: `npm run dev` y abrir `http://localhost:3000/laboratorio/recursos` (`?vacio=1` muestra el estado vacío; en una ficha, `?descargas=1` simula archivos disponibles).
+
 ## Catálogo de recursos (DEV-03)
 
 El sitio solo lee `src/content/catalog.public.json` a través de `@/content/public-catalog`, que lo verifica contra `src/content/approvals.json`. La proyección lee el catálogo **privado** desde `PRIVATE_CATALOG_PATH` (por defecto, el paquete hermano `../jonylif-academy/…/private/catalog.internal.json`) y publica un recurso solo si está aprobado, es publicable, tiene licencia, no tiene gates pendientes y tiene aprobación humana para esa versión. Hoy hay **0 recursos publicados**. Detalle en `docs/decisions/ADR-0005-proyeccion-catalogo.md`.

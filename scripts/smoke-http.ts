@@ -15,6 +15,8 @@ const checks: Check[] = [
   { path: "/", status: 200 },
   { path: "/curso/claude-code", status: 200 },
   { path: "/no-existe", status: 404 },
+  { path: "/recursos", status: 404 }, // sin recursos aprobados no hay biblioteca
+  { path: "/recursos/roadmap", status: 404 }, // R00 en borrador
   { path: "/recursos/borrador-inexistente", status: 404 },
   { path: "/laboratorio", status: 404 }, // el laboratorio solo existe en next dev
 ];

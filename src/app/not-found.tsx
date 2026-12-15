@@ -6,7 +6,7 @@ export default function NotFound() {
     <section className="section hero" aria-labelledby="nf-title">
       <div className="wrap stack">
         <p className="eyebrow">Error 404</p>
-        <h1 id="nf-title">No encontramos esta página</h1>
+        <h1 id="nf-title">No encontramos esa página.</h1>
         <p className="muted">Puede que el enlace esté incompleto o que la página ya no exista.</p>
         <div className="actions">
           <ButtonLink href="/">Volver al inicio</ButtonLink>

@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
@@ -35,4 +37,17 @@ export function watchPage(page: Page, origin: string) {
 
 export function shotPath(name: string) {
   return `test-results/screenshots/${name}.png`;
+}
+
+/**
+ * Slugs y títulos del catálogo privado, para comprobar que ningún borrador se sirve.
+ * Solo en local: en CI no hay catálogo privado y los tests que lo usan se omiten.
+ */
+export function privateDrafts(): { slug: string; title: string }[] | null {
+  const path =
+    process.env.PRIVATE_CATALOG_PATH ??
+    resolve(process.cwd(), "../jonylif-academy/04_diseno_ux_ui/S04_P05_handoff_v0.1.0/private/catalog.internal.json");
+  if (!existsSync(path)) return null;
+  const data = JSON.parse(readFileSync(path, "utf8")) as { resources?: { slug: string; title: string }[] };
+  return (data.resources ?? []).map((r) => ({ slug: r.slug, title: r.title }));
 }
