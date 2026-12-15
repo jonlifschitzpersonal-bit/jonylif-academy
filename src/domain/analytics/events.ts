@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod.ts";
 import { RESOURCE_ID_RE, VERSION_RE } from "@/domain/catalog/schema";
 import { CAMPAIGN_VALUE_RE } from "./campaigns";
 

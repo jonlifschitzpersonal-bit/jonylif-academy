@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod.ts";
 
 /**
  * Forma mínima del catálogo INTERNO S03 que necesita la proyección.

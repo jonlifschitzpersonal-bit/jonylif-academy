@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../domain/zod.ts";
 import { LINK_PURPOSES, type ConfirmResponse } from "@/domain/verification/link";
 import type { Delivery } from "@/domain/catalog/delivery";
 import { analyticsContext, type AnalyticsContext } from "@/server/analytics/record";

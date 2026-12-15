@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod.ts";
 import { SHA256_RE, VERSION_RE, approvalsFileSchema, publicCatalogSchema } from "./schema.ts";
 
 /**

@@ -1,5 +1,5 @@
 import { isAbsolute } from "node:path";
-import { z } from "zod";
+import { z } from "../domain/zod.ts";
 
 /**
  * Configuración de servidor validada. Falla cerrado: todas las integraciones

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod.ts";
 
 /**
  * Contratos PÚBLICOS del catálogo (DEV-03). Este módulo entra al bundle del sitio:
