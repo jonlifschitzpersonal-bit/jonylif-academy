@@ -11,7 +11,22 @@ describe("parseServerEnv", () => {
       CAPTURE_ENABLED: false,
       ROADMAP_DELIVERY_ENABLED: false,
       ANALYTICS_ENABLED: false,
+      INDEXING_ENABLED: false,
     });
+  });
+
+  it("la indexación exige producción y un dominio https real", () => {
+    expect(() => parseServerEnv({ INDEXING_ENABLED: "true" })).toThrow(/INDEXING_ENABLED/);
+    expect(() =>
+      parseServerEnv({ INDEXING_ENABLED: "true", APP_ENV: "production", APP_ORIGIN: "http://academia.example" }),
+    ).toThrow(/https/);
+    expect(() =>
+      parseServerEnv({ INDEXING_ENABLED: "true", APP_ENV: "production", APP_ORIGIN: "https://localhost" }),
+    ).toThrow(/INDEXING_ENABLED/);
+    expect(
+      parseServerEnv({ INDEXING_ENABLED: "true", APP_ENV: "production", APP_ORIGIN: "https://academia.example" })
+        .INDEXING_ENABLED,
+    ).toBe(true);
   });
 
   it("falla cerrado si se pide correo real sin configuración", () => {

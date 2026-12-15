@@ -9,8 +9,8 @@ Fuente: `specs/backlog.md` del handoff. Estados: PENDIENTE · EN CURSO · EN REV
 | DEV-03 | HECHO | Revisado por el propietario; PR #2 mergeado; ADR-0005. Los controles HTTP de fichas y del sitemap pasan a DEV-06/07 |
 | DEV-04 | HECHO | [Informe](S05_DEV04_resultados_design_system.md); ADR-0006; tracking aprobado por el propietario; PR #3 mergeado |
 | DEV-05 | HECHO | [Informe](S05_DEV05_resultados_inicio_curso.md); ADR-0007; textos e ilustraciones aprobados por el propietario; PR #4 mergeado |
-| DEV-06 | EN REVISIÓN | [Informe](S05_DEV06_resultados_recursos.md); ADR-0008. Falta decidir la taxonomía de temáticas (ADR-0008 §4) |
-| DEV-07 | PENDIENTE | Heredado de DEV-03: sitemap y robots generados desde la proyección, más escaneo |
+| DEV-06 | HECHO | [Informe](S05_DEV06_resultados_recursos.md); ADR-0008; temáticas del catálogo aprobadas por el propietario; PR #5 mergeado |
+| DEV-07 | EN REVISIÓN | [Informe](S05_DEV07_resultados_auxiliares_seo.md); ADR-0009. Legales en 404 hasta el gate Legal; indexación apagada hasta el gate Lanzamiento |
 | DEV-08 | PENDIENTE | Decisión pendiente: Postgres embebido o Docker (no hay Docker en la PC) |
 | DEV-09 a DEV-12 | PENDIENTE | |
 | DEV-13, DEV-14 | PENDIENTE | |

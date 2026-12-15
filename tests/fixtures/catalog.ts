@@ -1,3 +1,4 @@
+import { type PublicResource, publicResourceSchema } from "@/domain/catalog/schema";
 import { SYNTHETIC_PRIVATE_MARKER } from "../../scripts/lib/artifact-scan.ts";
 
 /** Recursos SINTÉTICOS para pruebas. Nunca usar ni modificar el catálogo real para pasar tests. */
@@ -62,4 +63,28 @@ export function approvals(list: { id: string; version: string; scopes?: string[]
       approved_at: "2026-12-14",
     })),
   };
+}
+
+/** Recurso ya proyectado (forma pública), sintético y validado con el esquema público. */
+export function publicResource(overrides: Partial<PublicResource> = {}): PublicResource {
+  return publicResourceSchema.parse({
+    id: "R91",
+    slug: "recurso-sintetico",
+    title: "Recurso sintético",
+    description: "Descripción sintética.",
+    outcome: "Resultado sintético.",
+    requirements: "Sin requisitos.",
+    topic: "Agentes",
+    level: "inicial",
+    modules: [],
+    version: "0.0.1",
+    license: "Sintética",
+    tested_at: null,
+    tested_versions: [],
+    tutorial_url: null,
+    cover: null,
+    related: [],
+    downloads: [],
+    ...overrides,
+  });
 }

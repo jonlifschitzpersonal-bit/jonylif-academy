@@ -5,6 +5,7 @@ import { DOWNLOADS_AVAILABLE } from "@/content/delivery";
 import { publicCatalog } from "@/content/public-catalog";
 import { detailResources, relatedOf } from "@/domain/catalog/library";
 import { coverSrc, toSummary } from "@/server/resources";
+import { canonical } from "@/server/site";
 
 const BASE = "/recursos";
 
@@ -21,7 +22,9 @@ function findResource(slug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resource = findResource((await params).slug);
-  return resource ? { title: resource.title, description: resource.description } : {};
+  return resource
+    ? { title: resource.title, description: resource.description, ...canonical(`/recursos/${resource.slug}`) }
+    : {};
 }
 
 export default async function FichaPage({ params }: { params: Promise<{ slug: string }> }) {

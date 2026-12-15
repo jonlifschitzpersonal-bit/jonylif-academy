@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { helpItems } from "@/content/help";
+import { LEGAL_TEXTS, approvedLegalSlugs } from "@/content/legal";
+import { indexableRoutes, robotsRules, sitemapUrls } from "@/domain/seo";
+import { publicResource } from "../fixtures/catalog";
+
+const OFF = { indexing: false, origin: "http://localhost:3000" };
+const ON = { indexing: true, origin: "https://academia.example" };
+
+describe("rutas indexables", () => {
+  it("sin recursos ni legales aprobados: inicio, curso y ayuda", () => {
+    expect(indexableRoutes([], [])).toEqual(["/", "/curso/claude-code", "/ayuda"]);
+  });
+
+  it("con recursos publicados agrega biblioteca, roadmap y fichas; legales solo si están aprobadas", () => {
+    const roadmap = publicResource({ id: "R00", slug: "roadmap" });
+    const kit = publicResource({ id: "R91", slug: "kit-sintetico" });
+    expect(indexableRoutes([roadmap, kit], ["privacidad"])).toEqual([
+      "/",
+      "/curso/claude-code",
+      "/ayuda",
+      "/recursos",
+      "/recursos/roadmap",
+      "/recursos/kit-sintetico",
+      "/privacidad",
+    ]);
+  });
+});
+
+describe("sitemap y robots", () => {
+  it("sin indexación aprobada: sitemap vacío y robots bloquea todo, sin sitemap", () => {
+    expect(sitemapUrls(OFF, ["/", "/ayuda"])).toEqual([]);
+    expect(robotsRules(OFF)).toEqual({ rules: [{ userAgent: "*", disallow: "/" }] });
+  });
+
+  it("con indexación: URLs absolutas del dominio aprobado", () => {
+    expect(sitemapUrls(ON, ["/", "/ayuda"])).toEqual(["https://academia.example/", "https://academia.example/ayuda"]);
+    expect(robotsRules(ON).sitemap).toBe("https://academia.example/sitemap.xml");
+  });
+});
+
+describe("legales y ayuda", () => {
+  it("ningún texto legal está aprobado todavía (gate Legal)", () => {
+    expect(LEGAL_TEXTS).toEqual({ privacidad: null, terminos: null });
+    expect(approvedLegalSlugs()).toEqual([]);
+  });
+
+  it("la ayuda no ofrece acciones que todavía no existen", () => {
+    const text = JSON.stringify(helpItems({ hasResources: false }));
+    expect(text).not.toMatch(/enlace|recuperar|contacto|@/i);
+    expect(helpItems({ hasResources: true }).map((q) => q.id)).toContain("ayuda-descarga");
+  });
+});

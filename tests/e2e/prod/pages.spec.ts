@@ -15,7 +15,7 @@ const FORBIDDEN_COPY = [
   /Borrador interno|R00|Registro simulado|pendiente de incorporar/i, // notas internas del prototipo
 ];
 
-for (const path of ["/", "/curso/claude-code"]) {
+for (const path of ["/", "/curso/claude-code", "/ayuda"]) {
   test(`${path}: sin compra, precio, fechas, urgencia ni notas internas`, async ({ page }) => {
     await page.goto(path);
     const text = await page.locator("body").innerText();

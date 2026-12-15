@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { INSTRUCTOR } from "@/content/academy";
+import { LEGAL_TEXTS } from "@/content/legal";
 import { FOOTER_NAV, PRIMARY_NAV, enabledItems } from "@/content/site-nav";
 
 /** Página del App Router que sirve una ruta, o null si no existe. */
@@ -11,9 +12,16 @@ function pageFor(path: string) {
 }
 
 describe("navegación: solo destinos operativos", () => {
-  it("habilitados hoy: Formación y Sobre mí en el header; Formación en el footer", () => {
+  it("habilitados hoy: Formación y Sobre mí en el header; Formación y Ayuda en el footer", () => {
     expect(enabledItems(PRIMARY_NAV).map((i) => i.label)).toEqual(["Formación", "Sobre mí"]);
-    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación"]);
+    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación", "Ayuda"]);
+  });
+
+  it("un enlace legal solo se habilita con su texto aprobado", () => {
+    for (const slug of ["privacidad", "terminos"] as const) {
+      const item = FOOTER_NAV.find((i) => i.href === `/${slug}`);
+      expect(item?.enabled).toBe(LEGAL_TEXTS[slug] !== null);
+    }
   });
 
   it("cada ítem habilitado apunta a una página que existe (y el ancla, a una sección real)", () => {
@@ -34,9 +42,9 @@ describe("navegación: solo destinos operativos", () => {
     expect(cta?.enabled).toBe(false);
   });
 
-  it("recursos, ayuda y legales siguen deshabilitados hasta su ticket o gate", () => {
+  it("recursos, legales y lista de espera siguen deshabilitados hasta su gate", () => {
     const labels = [...enabledItems(PRIMARY_NAV), ...enabledItems(FOOTER_NAV)].map((i) => i.label);
-    for (const l of ["Recursos gratuitos", "Recursos", "Ayuda", "Privacidad", "Términos", "Lista de espera"]) {
+    for (const l of ["Recursos gratuitos", "Recursos", "Privacidad", "Términos", "Lista de espera"]) {
       expect(labels).not.toContain(l);
     }
   });

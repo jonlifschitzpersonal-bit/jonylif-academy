@@ -28,7 +28,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 export const FOOTER_NAV: readonly NavItem[] = [
   { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: true },
   { href: "/recursos", label: "Recursos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
-  { href: "/ayuda", label: "Ayuda", enabledBy: "DEV-07", enabled: false },
+  { href: "/ayuda", label: "Ayuda", enabledBy: "DEV-07", enabled: true },
   { href: "/privacidad", label: "Privacidad", enabledBy: "DEV-07 + gate Legal", enabled: false },
   { href: "/terminos", label: "Términos", enabledBy: "DEV-07 + gate Legal", enabled: false },
 ];
