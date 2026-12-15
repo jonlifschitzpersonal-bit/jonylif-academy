@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { LibraryView } from "@/components/resources/LibraryView";
 import { publicCatalog } from "@/content/public-catalog";
 import { toSummary } from "@/server/resources";
+import { canonical } from "@/server/site";
 
 export const metadata: Metadata = {
   title: "Recursos gratuitos",
   description: "Plantillas, guías y herramientas para llevar tus conocimientos de IA a la práctica.",
+  ...canonical("/recursos"),
 };
 
 const BASE = "/recursos";

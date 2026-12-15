@@ -4,6 +4,7 @@ import { WIDTHS, expectNoAxeViolations, expectNoHorizontalOverflow, shotPath, wa
 const PAGES = [
   { path: "/", name: "inicio", status: 200 },
   { path: "/curso/claude-code", name: "curso", status: 200 },
+  { path: "/ayuda", name: "ayuda", status: 200 },
   { path: "/no-existe", name: "404", status: 404 },
 ] as const;
 

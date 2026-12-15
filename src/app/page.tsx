@@ -9,11 +9,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Stats } from "@/components/ui/Stats";
 import { COURSE, HOME_FAQ, HOME_RESULTS, INSTRUCTOR, PLANNED_STATS, faqFor } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
+import { canonical } from "@/server/site";
 
 export const metadata: Metadata = {
   title: { absolute: "jonylif academy — Aprende a construir con inteligencia artificial" },
   description:
     "Academia de inteligencia artificial en español. Primera formación en preparación: Claude Code: De Cero a Experto.",
+  ...canonical("/"),
 };
 
 /**

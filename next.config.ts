@@ -2,15 +2,17 @@ import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 /**
- * Cabeceras comunes. Mientras no haya contenido aprobado para publicar,
- * todo el sitio responde noindex (no es un control de acceso: ver ADR-0001).
+ * Cabeceras comunes. Mientras la indexación no esté aprobada (INDEXING_ENABLED, validado en
+ * src/server/env.ts), todo el sitio responde noindex. No es un control de acceso: ver ADR-0001.
  */
+const indexing = process.env.INDEXING_ENABLED === "true";
+
 const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+  ...(indexing ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
 ];
 
 export default function config(phase: string): NextConfig {

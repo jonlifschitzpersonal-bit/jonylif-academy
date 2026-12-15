@@ -19,10 +19,12 @@ import {
   faqFor,
 } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
+import { canonical } from "@/server/site";
 
 export const metadata: Metadata = {
   title: COURSE.name,
   description: `${COURSE.subtitle} Formación en preparación: programa previsto de 4 niveles y 11 módulos.`,
+  ...canonical("/curso/claude-code"),
 };
 
 /**

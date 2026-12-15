@@ -70,6 +70,11 @@ docs/progress/    estado del backlog e informes por ticket
 
 Las referencias privadas (handoff, catálogo interno, recursos) viven fuera del repo, en `../jonylif-academy/`, y **nunca** se copian acá.
 
+## Ayuda, legales e indexación (DEV-07)
+
+- `/ayuda` está publicada. `/privacidad` y `/terminos` responden 404 hasta que haya texto aprobado en `src/content/legal.ts`.
+- `INDEXING_ENABLED=false` por defecto: noindex, `robots.txt` con `Disallow: /` y sitemap vacío. Para activarlo hacen falta `APP_ENV=production`, un `APP_ORIGIN` https con el dominio aprobado y la aprobación del lanzamiento (ADR-0009).
+
 ## Diagnóstico rápido
 
 - `node --version` dentro del repo debe dar `v24.x`.
