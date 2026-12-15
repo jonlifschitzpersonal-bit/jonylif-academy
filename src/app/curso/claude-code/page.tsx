@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Illustration } from "@/components/art/Illustration";
 import { ProgramAccordion } from "@/components/course/ProgramAccordion";
 import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
@@ -7,6 +8,7 @@ import { FeatureCards } from "@/components/sections/FeatureCards";
 import { Hero } from "@/components/sections/Hero";
 import { InstructorSection } from "@/components/sections/InstructorSection";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { ButtonLink } from "@/components/ui/Button";
 import { Stats } from "@/components/ui/Stats";
 import {
   COURSE,
@@ -19,6 +21,7 @@ import {
   faqFor,
 } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
+import { captureOpen } from "@/server/capture";
 import { canonical } from "@/server/site";
 
 export const metadata: Metadata = {
@@ -29,9 +32,12 @@ export const metadata: Metadata = {
 
 /**
  * Curso (DEV-05). Formación en preparación: sin fechas, precio, compra ni plazas.
- * La lista de espera muestra un estado informativo hasta que el gate de Captación y DEV-09 la habiliten.
+ * La lista de espera muestra un estado informativo mientras la captación esté apagada; con CAPTURE_ENABLED
+ * (gate Captación) enlaza al formulario (DEV-09). Se evalúa en cada petición, no en el build.
  */
-export default function CoursePage() {
+export default async function CoursePage() {
+  await connection();
+  const waitlistOpen = captureOpen("waitlist_course");
   const eyebrow = sectionCounter(2);
   const hasResources = publicCatalog.resources.length > 0;
 
@@ -129,11 +135,22 @@ export default function CoursePage() {
       >
         <div className="two">
           <p>Recibe información cuando abra la inscripción. No supone una compra ni reserva una plaza.</p>
-          <div className="panel">
-            <p className="eyebrow">Paso siguiente</p>
-            <h3>{WAITLIST_PENDING.title}</h3>
-            <p>{WAITLIST_PENDING.status}</p>
-          </div>
+          {waitlistOpen ? (
+            <div className="panel">
+              <p className="eyebrow">Paso siguiente</p>
+              <h3>Lista de espera abierta</h3>
+              <p>Déjanos tu correo y te avisaremos cuando abra la inscripción.</p>
+              <ButtonLink href={`${COURSE.path}/lista-de-espera`} block>
+                Unirme a la lista de espera
+              </ButtonLink>
+            </div>
+          ) : (
+            <div className="panel">
+              <p className="eyebrow">Paso siguiente</p>
+              <h3>{WAITLIST_PENDING.title}</h3>
+              <p>{WAITLIST_PENDING.status}</p>
+            </div>
+          )}
         </div>
       </EditorialSection>
     </>

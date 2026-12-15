@@ -94,6 +94,7 @@ export default async function setup(project: TestProject) {
 
   return async () => {
     await server.stop();
-    rmSync(dir, { recursive: true, force: true });
+    // En Windows el proceso de PostgreSQL puede tardar en soltar los archivos: reintentos ante EBUSY.
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   };
 }

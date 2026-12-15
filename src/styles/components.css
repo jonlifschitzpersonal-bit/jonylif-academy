@@ -676,7 +676,176 @@
     color: var(--copper-ink);
   }
 
+  /* ---------- Flujos de solicitud (DEV-09) ---------- */
+  /* Formulario claro (también dentro de secciones oscuras): S04 P04 .form / .field / .check. */
+  .form {
+    --bg: var(--paper);
+    --text: var(--charcoal);
+    --text-secondary: var(--warm-grey);
+    --link: var(--copper-ink);
+    --cta-bg: var(--charcoal);
+    --cta-text: var(--ivory);
+    --cta-hover-bg: var(--copper-ink);
+    --cta-hover-text: var(--white);
+    --focus: var(--copper-ink);
+    --border-functional: var(--warm-grey);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    padding: 28px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--stone);
+  }
+
+  .form-title {
+    font-size: var(--type-h3);
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    line-height: 1.3;
+  }
+
+  .field {
+    display: grid;
+    gap: 7px;
+  }
+
+  .field label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .field input {
+    min-width: 0;
+    width: 100%;
+    min-height: var(--control-height);
+    padding: 12px 14px;
+    border: 1px solid var(--warm-grey);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    color: var(--charcoal);
+    font-size: 16px;
+  }
+
+  .field input[aria-invalid="true"] {
+    border: 2px solid var(--error);
+  }
+
+  .field-error {
+    color: var(--error);
+    font-size: 14px;
+  }
+
+  .check-field {
+    display: grid;
+    gap: 4px;
+  }
+
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .check input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin: 2px 0;
+    accent-color: var(--copper-ink);
+  }
+
+  .check-field .small {
+    padding-left: 30px;
+  }
+
+  .form-alert {
+    border-left: 3px solid var(--error);
+    padding: 10px 14px;
+    color: var(--error);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: var(--warm-grey);
+    font-size: 13px;
+  }
+
+  .flow-steps li[aria-current="step"] {
+    font-weight: 700;
+    color: var(--copper-ink);
+  }
+
+  .flow-steps li:not(:last-child)::after {
+    content: " /";
+    margin-left: 10px;
+    color: var(--warm-grey);
+  }
+
+  .flow-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.84fr);
+    gap: clamp(24px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .flow-layout h1 {
+    max-width: 17ch;
+    font-size: clamp(40px, 5vw, 70px);
+  }
+
+  .flow-status {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--copper-ink);
+  }
+
+  .flow-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+  }
+
+  .flow-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(30px, 3vw, 44px);
+    line-height: var(--leading-h2);
+  }
+
+  .flow-heading:focus {
+    outline: none;
+  }
+
+  .flow-heading em {
+    color: var(--link);
+  }
+
   /* ---------- Responsive ---------- */
+  @media (max-width: 800px) {
+    .flow-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @media (max-width: 1023px) {
     .two {
       gap: 28px;
@@ -749,7 +918,8 @@
     .portrait {
       min-height: 190px;
     }
-    .panel {
+    .panel,
+    .form {
       padding: 20px;
     }
     .section {
@@ -798,7 +968,8 @@
     .hero h1 {
       font-size: 43px;
     }
-    .panel {
+    .panel,
+    .form {
       padding: 16px;
     }
   }

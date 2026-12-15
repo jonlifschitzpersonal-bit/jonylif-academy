@@ -24,6 +24,7 @@ const checks: Check[] = [
   { path: "/recursos/roadmap", status: 404 }, // R00 en borrador
   { path: "/recursos/borrador-inexistente", status: 404 },
   { path: "/laboratorio", status: 404 }, // el laboratorio solo existe en next dev
+  { path: "/curso/claude-code/lista-de-espera", status: 404 }, // captación apagada por defecto (DEV-09)
 ];
 
 const server = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
@@ -63,6 +64,15 @@ try {
     if (!ok) failed++;
     console.log(`${ok ? "PASS" : "FAIL"} GET ${c.path} -> ${res.status} (esperado ${c.status}), x-robots-tag="${robots}"`);
   }
+  // Captación apagada: la API no acepta solicitudes aunque vengan bien formadas (DEV-09).
+  const api = await fetch(`${base}/api/intents`, {
+    method: "POST",
+    headers: { origin: base, "content-type": "application/json", "idempotency-key": "smoke-0000000000000000" },
+    body: JSON.stringify({ purpose: "waitlist_course", email: "smoke@example.test", marketing: false, notice_version: "x" }),
+  });
+  const apiOk = api.status === 503 && api.headers.get("cache-control") === "no-store";
+  if (!apiOk) failed++;
+  console.log(`${apiOk ? "PASS" : "FAIL"} POST /api/intents -> ${api.status} (esperado 503, no-store)`);
 } catch (err) {
   failed++;
   console.error(err instanceof Error ? err.message : err);

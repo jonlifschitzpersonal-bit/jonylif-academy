@@ -1,0 +1,100 @@
+/**
+ * Servidor E2E de captación (DEV-09): PostgreSQL 17 embebido y desechable + `next start` con la captación
+ * encendida SOLO para este proceso local (APP_ENV=ci). Lo lanza Playwright como webServer del proyecto
+ * «capture». Datos sintéticos; credenciales aleatorias por ejecución; todo vive en test-results/ y se borra
+ * al iniciar la siguiente corrida (Playwright termina el árbol de procesos sin dar tiempo a limpiar).
+ * Uso: node scripts/e2e-capture-server.ts <puerto>   (requiere `npm run build` previo)
+ */
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { createWriteStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
+import EmbeddedPostgres from "embedded-postgres";
+import pg from "pg";
+import { migrate } from "./lib/migrate.ts";
+
+const port = Number(process.argv[2] ?? 3120);
+const root = fileURLToPath(new URL("../test-results/e2e-capture/", import.meta.url));
+rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+mkdirSync(root, { recursive: true });
+
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const { port: p } = srv.address() as { port: number };
+      srv.close(() => resolve(p));
+    });
+  });
+}
+
+const secret = () => randomBytes(18).toString("hex");
+const pgPort = await freePort();
+const superPassword = secret();
+const appPassword = secret();
+const server = new EmbeddedPostgres({
+  databaseDir: `${root}pgdata`,
+  port: pgPort,
+  user: "postgres",
+  password: superPassword,
+  authMethod: "scram-sha-256",
+  persistent: false,
+  initdbFlags: ["--encoding=UTF8", "--no-locale"],
+  onLog: () => undefined,
+  onError: () => undefined,
+});
+await server.initialise();
+await server.start();
+
+const url = (user: string, password: string, db: string) => `postgres://${user}:${password}@127.0.0.1:${pgPort}/${db}`;
+const admin = new pg.Client({ connectionString: url("postgres", superPassword, "postgres") });
+await admin.connect();
+await admin.query(`create database academy`);
+await admin.end();
+await migrate(url("postgres", superPassword, "academy"), fileURLToPath(new URL("../db/migrations", import.meta.url)));
+const roles = new pg.Client({ connectionString: url("postgres", superPassword, "postgres") });
+await roles.connect();
+await roles.query(`create role academy_e2e login inherit password '${appPassword}' in role academy_app`);
+await roles.end();
+
+// Solo para que las pruebas inspeccionen la base local desechable.
+writeFileSync(`${root}db.json`, JSON.stringify({ superUrl: url("postgres", superPassword, "academy") }));
+
+const log = createWriteStream(`${root}server.log`);
+const origin = `http://127.0.0.1:${port}`;
+const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const next = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
+  stdio: ["ignore", "pipe", "pipe"],
+  env: {
+    ...process.env,
+    NEXT_TELEMETRY_DISABLED: "1",
+    APP_ENV: "ci",
+    APP_ORIGIN: origin,
+    CAPTURE_ENABLED: "true",
+    // R00 sigue sin publicar: la captación del roadmap debe seguir cerrada aunque este flag esté encendido.
+    ROADMAP_DELIVERY_ENABLED: "true",
+    DATABASE_URL: url("academy_e2e", appPassword, "academy"),
+    RATE_LIMIT_SECRET: randomBytes(32).toString("hex"),
+    INTENT_LIMIT_PER_EMAIL_HOUR: "5",
+    INTENT_LIMIT_GLOBAL_DAY: "100000",
+  },
+});
+next.stdout.on("data", (d) => {
+  log.write(d);
+  process.stdout.write(d);
+});
+next.stderr.on("data", (d) => log.write(d));
+
+async function shutdown() {
+  next.kill();
+  await server.stop().catch(() => undefined);
+  rmSync(`${root}pgdata`, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  process.exit(0);
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+next.on("exit", (code) => {
+  void server.stop().finally(() => process.exit(code ?? 1));
+});
