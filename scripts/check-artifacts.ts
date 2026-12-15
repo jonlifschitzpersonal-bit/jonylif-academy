@@ -7,7 +7,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { STATIC_FORBIDDEN, markersFromPrivateCatalog, scanArtifacts } from "./lib/artifact-scan.ts";
+import { STATIC_FORBIDDEN, listFiles, markersFromPrivateCatalog, scanArtifacts } from "./lib/artifact-scan.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const nextDir = fileURLToPath(new URL("../.next", import.meta.url));
@@ -45,3 +45,25 @@ if (findings.length > 0) {
   process.exit(1);
 }
 console.log("Sin material privado detectado en los artefactos.");
+
+// DEV-14 (QA-04/QA-14): lo que se envía al navegador no lleva mapas de fuente ni nombres de configuración del servidor.
+const staticDir = fileURLToPath(new URL("../.next/static", import.meta.url));
+const SERVER_ONLY = [
+  "DATABASE_URL",
+  "RATE_LIMIT_SECRET",
+  "OUTBOX_ENCRYPTION_KEY",
+  "RESEND_API_KEY",
+  "DELIVERY_FILES_DIR",
+  "FAKE_EMAIL_DIR",
+  "postgres://",
+  "sourceMappingURL",
+];
+const client = scanArtifacts([staticDir], SERVER_ONLY, root);
+const maps = listFiles(staticDir).filter((f) => f.endsWith(".map"));
+console.log(`Archivos del navegador revisados: ${client.files} en .next/static · Mapas de fuente: ${maps.length}`);
+if (client.findings.length > 0 || maps.length > 0) {
+  for (const f of client.findings) console.error(`CLIENTE ${f.kind}: ${f.file} -> ${f.detail}`);
+  for (const m of maps) console.error(`MAPA DE FUENTE en el navegador: ${m}`);
+  process.exit(1);
+}
+console.log("El código del navegador no lleva mapas de fuente ni configuración del servidor.");
