@@ -124,18 +124,56 @@ describe("PUB-04 · integridad, paths y descargas", () => {
     ]);
   });
 
-  it("R00 nunca tiene descarga directa (entrega protegida, DEV-11)", () => {
-    const r00 = approvedResource({
-      id: "R00",
-      slug: "roadmap",
-      cover: "covers/R00.svg",
-      assets: [{ path: "downloads/roadmap.pdf", bytes: 10, sha256: "b".repeat(64) }],
-    });
-    const { catalog } = projectCatalog(
-      privateCatalog([r00]),
+  const R00_ASSETS = [
+    { path: "downloads/roadmap.pdf", bytes: 10, sha256: "b".repeat(64) },
+    { path: "downloads/roadmap.html", bytes: 20, sha256: "c".repeat(64) },
+  ];
+  const r00 = (over: Record<string, unknown> = {}) =>
+    approvedResource({ id: "R00", slug: "roadmap", cover: "covers/R00.svg", assets: R00_ASSETS, ...over });
+
+  it("R00 nunca tiene descarga directa: con alcance de descarga va al manifiesto PRIVADO de entrega (DEV-11)", () => {
+    const { catalog, delivery } = projectCatalog(
+      privateCatalog([r00()]),
       approvals([{ id: "R00", version: "1.0.0", scopes: ["listing", "download"] }]),
     );
     expect(catalog.resources[0]?.downloads).toEqual([]);
+    expect(delivery).toEqual({
+      schema_version: 1,
+      deliveries: [
+        {
+          id: "R00",
+          version: "1.0.0",
+          pdf: { file: "roadmap.pdf", bytes: 10, sha256: "b".repeat(64) },
+          html: { file: "roadmap.html", bytes: 20, sha256: "c".repeat(64) },
+        },
+      ],
+    });
+    // El manifiesto lleva solo el nombre del archivo, nunca la ruta privada.
+    expect(JSON.stringify(delivery)).not.toContain("downloads/");
+  });
+
+  it("sin alcance de descarga, R00 en borrador u otros recursos: manifiesto de entrega vacío", () => {
+    const listingOnly = projectCatalog(privateCatalog([r00()]), approvals([{ id: "R00", version: "1.0.0", scopes: ["listing"] }]));
+    expect(listingOnly.delivery.deliveries).toEqual([]);
+    const draft = projectCatalog(
+      privateCatalog([r00({ status: "draft" })]),
+      approvals([{ id: "R00", version: "1.0.0", scopes: ["listing", "download"] }]),
+    );
+    expect(draft.delivery.deliveries).toEqual([]);
+    const kit = projectCatalog(privateCatalog([approvedResource()]), approvals([{ ...R90, scopes: ["listing", "download"] }]));
+    expect(kit.delivery.deliveries).toEqual([]);
+  });
+
+  it.each([
+    ["sin HTML", [R00_ASSETS[0]]],
+    ["dos PDF", [R00_ASSETS[0], { ...R00_ASSETS[0], path: "downloads/otro.pdf" }, R00_ASSETS[1]]],
+    ["un ZIP", [...R00_ASSETS, { path: "downloads/x.zip", bytes: 1, sha256: "d".repeat(64) }]],
+    ["sin checksum", [R00_ASSETS[0], { path: "downloads/roadmap.html", bytes: 20 }]],
+    ["traversal", [R00_ASSETS[0], { path: "downloads/../roadmap.html", bytes: 20, sha256: "c".repeat(64) }]],
+  ])("la entrega protegida aborta si R00 aprobado tiene archivos inválidos: %s", (_n, assets) => {
+    expect(() =>
+      projectCatalog(privateCatalog([r00({ assets })]), approvals([{ id: "R00", version: "1.0.0", scopes: ["listing", "download"] }])),
+    ).toThrow(ProjectionError);
   });
 
   it("avisa de aprobaciones huérfanas y rechaza aprobaciones duplicadas", () => {

@@ -24,7 +24,7 @@ const COPY: Record<LinkPurpose, Copy> = {
   roadmap_delivery: {
     subject: "Confirma tu correo para obtener la guía",
     intro: `Recibimos una solicitud para recibir la guía «${ROADMAP_NAME}» de jonylif academy.`,
-    after: "Al confirmar, te mostraremos cómo acceder a la guía.",
+    after: "Al confirmar, podrás abrir la guía digital y descargar el PDF. El acceso es temporal: si vence, puedes pedir otro enlace.",
     scope: "Esta solicitud no te anota en la lista de espera del curso ni te suscribe a novedades.",
     recoverPath: "/recursos/roadmap?recuperar=1",
   },

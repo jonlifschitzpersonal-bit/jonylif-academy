@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CONFIRM_COPY, CONFIRM_TEXT, FLOW_COPY, RECOVERY_PATH } from "@/content/capture";
+import { DELIVERY_PATHS } from "@/content/delivery";
 import type { LinkPurpose } from "@/domain/verification/link";
 import { FlowSteps } from "./FlowSteps";
 import { fetchConfirmTransport, type ConfirmTransport } from "./transport";
@@ -15,8 +16,10 @@ import { fetchConfirmTransport, type ConfirmTransport } from "./transport";
  * - Abrir la página no confirma nada: solo el botón «Confirmar mi correo» hace POST /api/confirm.
  * - El token vive solo en memoria de esta pantalla; nunca en localStorage, sessionStorage, cookies ni analytics.
  * - «Correo confirmado» solo aparece con un 200 real del servidor.
+ * - Roadmap con sesión de descarga abierta (DEV-11): reemplaza la página por /recursos/roadmap/gracias, que muestra
+ *   el acceso real leído de la base (la credencial viaja en una cookie HttpOnly, no la ve esta pantalla).
  */
-type Phase = "reading" | "ready" | "submitting" | "confirmed" | "invalid" | "service_error" | "offline" | "rate_limited" | "unavailable";
+type Phase = "reading" | "ready" | "submitting" | "confirmed" | "delivering" | "invalid" | "service_error" | "offline" | "rate_limited" | "unavailable";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
@@ -38,11 +41,14 @@ export function ConfirmView({
   purpose,
   transport = fetchConfirmTransport,
   initialToken,
+  navigate = (path) => window.location.replace(path),
 }: {
   purpose: LinkPurpose;
   transport?: ConfirmTransport;
   /** Solo laboratorio: token sintético en lugar del fragmento. */
   initialToken?: string | null;
+  /** Solo laboratorio: evita salir de la página de demostración. */
+  navigate?: (path: string) => void;
 }) {
   const copy = CONFIRM_COPY[purpose];
   const [phase, setPhase] = useState<Phase>("reading");
@@ -80,13 +86,18 @@ export function ConfirmView({
       const outcome = await transport({ token: token.current, purpose });
       moveFocus.current = true;
       if (outcome.kind === "confirmed" || outcome.kind === "invalid") token.current = null;
+      if (outcome.kind === "confirmed" && outcome.delivery === "authorized") {
+        setPhase("delivering");
+        navigate(DELIVERY_PATHS.result);
+        return;
+      }
       setPhase(outcome.kind);
     } finally {
       inFlight.current = false;
     }
   }
 
-  const step = phase === "confirmed" ? copy.doneStep : 1;
+  const step = phase === "confirmed" ? copy.doneStep : phase === "delivering" ? 2 : 1;
   const errorText = ERROR_TEXT[phase];
   const recovery = RECOVERY_PATH[purpose];
 
@@ -95,7 +106,21 @@ export function ConfirmView({
       <Breadcrumbs items={[{ label: "Inicio", href: "/" }, copy.crumb, { label: "Confirmación" }]} />
       <FlowSteps steps={FLOW_COPY[purpose].steps} current={step} />
       <div className="flow-panel">
-        {phase === "confirmed" ? (
+        {phase === "delivering" ? (
+          <>
+            <p className="flow-status" data-tone="success">
+              {CONFIRM_TEXT.doneStatus}
+            </p>
+            <h1 ref={headingRef} tabIndex={-1}>
+              {CONFIRM_TEXT.deliveringLead} <em>{CONFIRM_TEXT.deliveringAccent}</em>
+            </h1>
+            <div className="actions">
+              <a className="btn" href={DELIVERY_PATHS.result}>
+                {CONFIRM_TEXT.deliveringAction}
+              </a>
+            </div>
+          </>
+        ) : phase === "confirmed" ? (
           <>
             <p className="flow-status" data-tone="success">
               {CONFIRM_TEXT.doneStatus}

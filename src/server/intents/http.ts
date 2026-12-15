@@ -1,3 +1,4 @@
+import type { Delivery } from "@/domain/catalog/delivery";
 import { CAPTURE_NOTICE_VERSION } from "@/content/capture";
 import { normalizeEmail } from "@/domain/contacts/email";
 import {
@@ -29,7 +30,7 @@ export type IntentDeps = {
   create?: (db: Db, secret: string, limits: IntentLimits, input: CreateIntentInput, links: LinkPolicy) => Promise<CreateIntentResult>;
   resend?: (db: Db, secret: string, limits: ResendLimits, input: ResendInput, links: LinkPolicy) => Promise<ResendResult>;
   afterAccept?: (db: Db) => Promise<void>;
-  roadmapPublished: boolean;
+  roadmapDelivery: Delivery | null;
   log: (event: string, detail?: Record<string, string | number>) => void;
 };
 
@@ -93,7 +94,7 @@ export async function handleCreateIntent(req: Request, deps: IntentDeps): Promis
   if (!p.ok) return p.response;
   const { env, body } = p;
 
-  if (!captureOpenFor(env, body.purpose, deps.roadmapPublished)) return reply(503, { error: "unavailable" });
+  if (!captureOpenFor(env, body.purpose, deps.roadmapDelivery)) return reply(503, { error: "unavailable" });
   // La versión del aviso la decide el servidor; un valor distinto (página vieja o inventado) no se registra.
   if (body.notice_version !== CAPTURE_NOTICE_VERSION) return reply(422, { error: "notice_outdated" });
 
@@ -137,7 +138,7 @@ export async function handleResend(req: Request, deps: IntentDeps): Promise<Resp
   if (!p.ok) return p.response;
   const { env, body } = p;
 
-  if (!captureOpenFor(env, body.purpose, deps.roadmapPublished)) return reply(503, { error: "unavailable" });
+  if (!captureOpenFor(env, body.purpose, deps.roadmapDelivery)) return reply(503, { error: "unavailable" });
   const email = normalizeEmail(body.email);
   if (!email.ok) return reply(422, { error: "validation", fields: { email: email.reason } });
 

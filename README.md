@@ -92,6 +92,13 @@ Las referencias privadas (handoff, catálogo interno, recursos) viven fuera del 
 - Enlace: `/confirmar?p=curso#<token>`. Abrir la página no confirma nada; confirma el botón «Confirmar mi correo» (`POST /api/confirm`). Recuperación: `?recuperar=1` en la lista de espera (`POST /api/intents/resend`).
 - Para probar a mano en local: `.env.local` con `CAPTURE_ENABLED=true`, `DATABASE_URL` de un rol que herede de `academy_app`, `RATE_LIMIT_SECRET`, `OUTBOX_ENCRYPTION_KEY` (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`) y `FAKE_EMAIL_DIR=.local-mail`.
 
+## Entrega del roadmap (DEV-11)
+
+- Al confirmar el correo del roadmap, la misma transacción crea el derecho a la guía (por versión aprobada) y una sesión de descarga de 15 min en una cookie `HttpOnly` limitada a `/recursos/roadmap` (ADR-0013).
+- `/recursos/roadmap/gracias` muestra el estado real; `/guia` (HTML aislado con CSP `sandbox`) y `/descarga` (PDF) revalidan sesión, derecho, versión y **tamaño y SHA-256** en cada pedido.
+- Los archivos aprobados viven en una carpeta privada del servidor (`STORAGE_MODE=filesystem`, `DELIVERY_FILES_DIR` absoluta, fuera de la app), con la forma `<id>/<versión>/<archivo>`. Solo se sirven los del manifiesto `src/server/delivery/manifest.json`, que genera `npm run catalog:project` cuando R00 tiene aprobación de descarga. Hoy está vacío: todo da 404.
+- Las pruebas usan una guía y un PDF **sintéticos** (`tests/fixtures/delivery/`), nunca los archivos reales.
+
 ## Diagnóstico rápido
 
 - `node --version` dentro del repo debe dar `v24.x`.

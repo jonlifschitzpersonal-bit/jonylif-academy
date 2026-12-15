@@ -13,8 +13,9 @@ Fuente: `specs/backlog.md` del handoff. Estados: PENDIENTE · EN CURSO · EN REV
 | DEV-07 | HECHO | [Informe](S05_DEV07_resultados_auxiliares_seo.md); ADR-0009; PR #6 mergeado. Legales en 404 hasta el gate Legal; indexación apagada hasta el gate Lanzamiento |
 | DEV-08 | HECHO | [Informe](S05_DEV08_resultados_modelo_datos.md); ADR-0010; PR #7 mergeado. PostgreSQL 17 embebido para pruebas; sin Supabase real ni datos |
 | DEV-09 | HECHO | [Informe](S05_DEV09_resultados_solicitudes.md); ADR-0011; PR #8 mergeado |
-| DEV-10 | EN REVISIÓN | [Informe](S05_DEV10_resultados_verificacion.md); ADR-0012. Correo fake; Resend apagado; captación sigue apagada por defecto |
-| DEV-11, DEV-12 | PENDIENTE | |
+| DEV-10 | HECHO | [Informe](S05_DEV10_resultados_verificacion.md); ADR-0012; PR #9 mergeado. Correo fake; Resend apagado; captación sigue apagada por defecto |
+| DEV-11 | EN REVISIÓN | [Informe](S05_DEV11_resultados_entrega.md); ADR-0013. Entrega cerrada por defecto: R00 en borrador, manifiesto de entrega vacío |
+| DEV-12 | PENDIENTE | |
 | DEV-13, DEV-14 | PENDIENTE | |
 | DEV-15 a DEV-17 | PENDIENTE | Cada etapa requiere aprobación explícita |
 | DEV-18 | FUERA DE ALCANCE | |

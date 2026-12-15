@@ -27,6 +27,9 @@ const checks: Check[] = [
   { path: "/curso/claude-code/lista-de-espera", status: 404 }, // captación apagada por defecto (DEV-09)
   { path: "/curso/claude-code/lista-de-espera?recuperar=1", status: 404 }, // recuperación, idem (DEV-10)
   { path: "/confirmar?p=curso", status: 404 }, // confirmación, idem (DEV-10)
+  { path: "/recursos/roadmap/gracias", status: 404 }, // entrega de R00 cerrada: sin aprobación ni almacenamiento (DEV-11)
+  { path: "/recursos/roadmap/guia", status: 404 },
+  { path: "/recursos/roadmap/descarga", status: 404 },
 ];
 
 const server = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {

@@ -96,8 +96,9 @@ export const CONFIRM_COPY: Record<RequestablePurpose, ConfirmCopy> = {
     intro: "Pulsa el botón para confirmar tu dirección y solicitar la guía.",
     doneLead: "Confirmamos tu",
     doneAccent: "correo.",
-    doneBody: "La guía todavía no está disponible para descargar. No te anotamos en la lista de espera ni en novedades.",
-    // La entrega (paso 3) llega con DEV-11: sin acceso real no se marca como completada.
+    // Solo se ve si la confirmación NO abrió acceso (derecho revocado). Con acceso, la pantalla pasa a
+    // /recursos/roadmap/gracias (DEV-11). Sin acceso real, la entrega (paso 3) no se marca como completada.
+    doneBody: "La guía no está disponible en este momento. No te anotamos en la lista de espera ni en novedades.",
     doneStep: 1,
     back: { href: "/recursos/roadmap", label: "Volver al roadmap" },
     crumb: { href: "/recursos/roadmap", label: "Roadmap" },
@@ -122,4 +123,8 @@ export const CONFIRM_TEXT = {
   unavailable: "La confirmación no está disponible en este momento. Inténtalo más tarde.",
   offline: STATUS_TEXT.offline,
   retry: "Reintentar",
+  /** Roadmap con acceso abierto: mientras carga /recursos/roadmap/gracias. */
+  deliveringLead: "Preparando tu",
+  deliveringAccent: "guía…",
+  deliveringAction: "Ir a mi guía",
 } as const;

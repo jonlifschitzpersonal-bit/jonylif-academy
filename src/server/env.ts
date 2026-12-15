@@ -1,3 +1,4 @@
+import { isAbsolute } from "node:path";
 import { z } from "zod";
 
 /**
@@ -29,7 +30,18 @@ const schema = z
     EMAIL_MODE: z.enum(["fake", "resend"]).default("fake"),
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
-    STORAGE_MODE: z.enum(["disabled", "supabase"]).default("disabled"),
+    /**
+     * Archivos de entrega protegida (DEV-11, ADR-0013): `filesystem` lee de DELIVERY_FILES_DIR, una carpeta privada
+     * del servidor fuera de public/ y del build. `disabled`: no se entrega nada.
+     */
+    STORAGE_MODE: z.enum(["disabled", "filesystem"]).default("disabled"),
+    /** Carpeta absoluta con <id>/<versión>/<archivo> de los recursos aprobados. Nunca dentro de la app. */
+    DELIVERY_FILES_DIR: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
+    /** Sesión de descarga tras confirmar (D-S05-06: 15 min). */
+    ACCESS_SESSION_TTL_MINUTES: limit(15),
     /** Conexión del rol de aplicación (privilegios mínimos, DEV-08). La de migración es otra y no vive aquí. */
     DATABASE_URL: z
       .string()
@@ -93,6 +105,15 @@ const schema = z
     }
     if (env.APP_ENV === "production" && env.EMAIL_MODE === "fake" && (env.CAPTURE_ENABLED || env.ROADMAP_DELIVERY_ENABLED)) {
       ctx.addIssue({ code: "custom", message: "Producción no admite correo fake con captación o entrega activas" });
+    }
+    if (env.STORAGE_MODE === "filesystem" && !(env.DELIVERY_FILES_DIR && isAbsolute(env.DELIVERY_FILES_DIR))) {
+      ctx.addIssue({ code: "custom", path: ["DELIVERY_FILES_DIR"], message: "STORAGE_MODE=filesystem requiere una ruta absoluta" });
+    }
+    if (env.ROADMAP_DELIVERY_ENABLED && env.STORAGE_MODE !== "filesystem") {
+      ctx.addIssue({ code: "custom", message: "ROADMAP_DELIVERY_ENABLED requiere STORAGE_MODE=filesystem" });
+    }
+    if (env.ACCESS_SESSION_TTL_MINUTES > 60) {
+      ctx.addIssue({ code: "custom", path: ["ACCESS_SESSION_TTL_MINUTES"], message: "la sesión de descarga es breve: máximo 60 minutos" });
     }
     if ((env.CAPTURE_ENABLED || env.ROADMAP_DELIVERY_ENABLED) && !env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", message: "La captación y la entrega requieren DATABASE_URL" });

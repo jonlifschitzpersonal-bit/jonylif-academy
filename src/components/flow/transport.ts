@@ -83,7 +83,7 @@ export const fetchResendTransport: ResendTransport = async (body, idempotencyKey
 
 /** Confirmación explícita (DEV-10): POST /api/confirm. Solo un 200 real cuenta como confirmado. */
 export type ConfirmOutcome =
-  | { kind: "confirmed"; purpose: LinkPurpose }
+  | { kind: "confirmed"; purpose: LinkPurpose; delivery: "authorized" | "not_available" | null }
   | { kind: "invalid" }
   | { kind: "rate_limited" }
   | { kind: "unavailable" }
@@ -97,7 +97,8 @@ export const fetchConfirmTransport: ConfirmTransport = async (body) => {
   const data = posted.data as ConfirmResponse | null;
   if (!data || typeof data !== "object") return { kind: "service_error" };
   if (posted.status === 200 && "status" in data && data.status === "confirmed" && data.purpose === body.purpose) {
-    return { kind: "confirmed", purpose: data.purpose };
+    const delivery = data.delivery === "authorized" || data.delivery === "not_available" ? data.delivery : null;
+    return { kind: "confirmed", purpose: data.purpose, delivery };
   }
   if (!("error" in data)) return { kind: "service_error" };
   switch (data.error) {

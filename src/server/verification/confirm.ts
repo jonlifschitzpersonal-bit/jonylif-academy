@@ -1,5 +1,6 @@
 import type { LinkPurpose } from "@/domain/verification/link";
 import { withTransaction, type Db } from "@/server/db/client";
+import { openDeliverySession, type SessionPolicy } from "@/server/delivery/access";
 import { takeRateLimits, type RateBucket } from "@/server/intents/guards";
 import { fingerprint } from "@/server/intents/keys";
 import { hashToken } from "./tokens";
@@ -10,14 +11,16 @@ import { hashToken } from "./tokens";
  *   (reloj de la base). Cualquier otro caso es «invalid», sin distinguir cuál.
  * - Se consume una sola vez: dos confirmaciones simultáneas esperan una a la otra y la segunda ve el token usado.
  * - Curso/roadmap pendiente → confirmada, con evidencia «confirmed» por enlace de correo. No toca marketing.
- * - Roadmap ya confirmado (enlace de recuperación) → se consume sin cambiar el estado; DEV-11 renueva el acceso.
+ * - Roadmap ya confirmado (enlace de recuperación) → se consume sin cambiar el estado y renueva el acceso.
+ * - Roadmap con entrega abierta (DEV-11): en la MISMA transacción, derecho de acceso (uno por versión) y una
+ *   sesión de descarga nueva. Un derecho revocado no se reabre: «session» null.
  * El contador por origen se conserva aunque el token sea inválido (freno a la prueba de tokens).
  */
 export const CONFIRM_OPERATION = "verification.confirm";
 
 export type ConfirmInput = { token: string; purpose: LinkPurpose; clientIp: string | null };
 export type ConfirmResult =
-  | { kind: "confirmed"; purpose: LinkPurpose }
+  | { kind: "confirmed"; purpose: LinkPurpose; session: { token: string } | null }
   | { kind: "invalid" }
   | { kind: "rate_limited"; retryAfter: number };
 
@@ -26,6 +29,7 @@ export async function confirmToken(
   secret: string,
   limitPerOrigin10min: number,
   input: ConfirmInput,
+  delivery: SessionPolicy | null = null,
 ): Promise<ConfirmResult> {
   return withTransaction(db, async (c) => {
     if (input.clientIp) {
@@ -67,6 +71,8 @@ export async function confirmToken(
         [v.contact_id, v.purpose, v.notice_version],
       );
     }
-    return { kind: "confirmed", purpose: input.purpose };
+    const session =
+      input.purpose === "roadmap_delivery" && delivery ? await openDeliverySession(c, v.intent_id, delivery) : null;
+    return { kind: "confirmed", purpose: input.purpose, session };
   });
 }

@@ -129,6 +129,8 @@ export function LabRecovery({ purpose }: { purpose: RequestablePurpose }) {
 
 const CONFIRM_SCENARIOS = {
   confirmed: "Confirmado (200)",
+  delivery_authorized: "Roadmap: confirmado con acceso a la guía (200 + cookie)",
+  delivery_not_available: "Roadmap: confirmado sin acceso (revocado)",
   invalid: "Enlace no válido (410)",
   service_error: "Error del servicio (503)",
   offline: "Sin conexión",
@@ -147,7 +149,9 @@ export function LabConfirm({ purpose }: { purpose: LinkPurpose }) {
     () => async (body) => {
       await new Promise((r) => setTimeout(r, 400));
       const s = scenarioRef.current;
-      if (s === "confirmed" || s === "missing") return { kind: "confirmed", purpose: body.purpose };
+      if (s === "confirmed" || s === "missing") return { kind: "confirmed", purpose: body.purpose, delivery: null };
+      if (s === "delivery_authorized") return { kind: "confirmed", purpose: body.purpose, delivery: "authorized" };
+      if (s === "delivery_not_available") return { kind: "confirmed", purpose: body.purpose, delivery: "not_available" };
       return { kind: s } as ConfirmOutcome;
     },
     [],
@@ -179,6 +183,8 @@ export function LabConfirm({ purpose }: { purpose: LinkPurpose }) {
         purpose={purpose}
         transport={transport}
         initialToken={scenario === "missing" ? null : "LAB_TOKEN_SINTETICO_0000000000000000000000"}
+        // Laboratorio: no salir de la demo; el estado «Preparando tu guía…» queda visible para revisarlo.
+        navigate={() => undefined}
       />
     </div>
   );

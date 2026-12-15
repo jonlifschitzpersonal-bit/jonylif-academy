@@ -8,20 +8,18 @@ import { PROGRAM } from "@/content/academy";
 import type { PublicResource } from "@/domain/catalog/schema";
 import { ResourceCover } from "./ResourceCover";
 
-const ROADMAP_FAQ = [
+const FAQ_BASE = [
   { id: "faq-gratuita", question: "¿Es gratuita?", answer: "Sí, la guía es un recurso gratuito." },
   { id: "faq-curso", question: "¿Necesito apuntarme al curso?", answer: "No. La lista de espera y la guía son independientes." },
-  {
-    id: "faq-entrega",
-    question: "¿Cómo recibiré la guía?",
-    answer: "El flujo de entrega se habilitará una vez probado y aprobado.",
-  },
 ];
+const FAQ_DELIVERY_OPEN =
+  "Te enviaremos un enlace para confirmar tu correo. Al confirmarlo, podrás abrir la guía digital y descargar el PDF durante unos minutos; si el acceso vence, pides otro enlace sin volver a registrarte.";
+const FAQ_DELIVERY_CLOSED = "El flujo de entrega se habilitará una vez probado y aprobado.";
 
 /**
  * Roadmap (R00), página especial (DEV-06). Solo se renderiza si R00 está publicado. El mapa de niveles se
  * consulta libremente; la guía completa se solicita con `requestForm` (DEV-09), presente solo si la captación
- * del roadmap está abierta. Sin él, panel informativo. La entrega en sí es DEV-11.
+ * del roadmap y su entrega (DEV-11) están abiertas. Sin él, panel informativo.
  */
 export function RoadmapView({
   resource,
@@ -35,6 +33,11 @@ export function RoadmapView({
   requestForm?: ReactNode;
 }) {
   const eyebrow = sectionCounter(2);
+  // La respuesta describe la entrega real solo si el formulario está abierto (DEV-11): nunca promete lo que no hay.
+  const faq = [
+    ...FAQ_BASE,
+    { id: "faq-entrega", question: "¿Cómo recibiré la guía?", answer: requestForm ? FAQ_DELIVERY_OPEN : FAQ_DELIVERY_CLOSED },
+  ];
   const totalModules = PROGRAM.reduce((n, l) => n + l.modules.length, 0);
 
   return (
@@ -99,7 +102,7 @@ export function RoadmapView({
         </div>
       </EditorialSection>
 
-      <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Antes de descargar" items={ROADMAP_FAQ} />
+      <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Antes de descargar" items={faq} />
     </>
   );
 }

@@ -57,6 +57,7 @@ export function mailFor(address: string): FakeMail[] {
   const dir = harness().workerEnv.FAKE_EMAIL_DIR!;
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
     .sort()
     .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as FakeMail)
     .filter((m) => m.to.toLowerCase() === address.toLowerCase());

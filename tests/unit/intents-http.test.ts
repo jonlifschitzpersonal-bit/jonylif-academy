@@ -4,6 +4,7 @@ import type { Db } from "@/server/db/client";
 import { parseServerEnv } from "@/server/env";
 import type { CreateIntentInput, CreateIntentResult } from "@/server/intents/create";
 import { handleCreateIntent, type IntentDeps } from "@/server/intents/http";
+import { DELIVERY_ENV, FIXTURE_DELIVERY } from "../fixtures/delivery";
 
 const ORIGIN = "http://localhost:3000";
 const BASE_ENV = {
@@ -24,7 +25,7 @@ function deps(over: Partial<IntentDeps> & { envVars?: Record<string, string> } =
     env: () => parseServerEnv({ ...BASE_ENV, ...over.envVars }),
     db: () => ({}) as Db,
     create,
-    roadmapPublished: true,
+    roadmapDelivery: FIXTURE_DELIVERY,
     log,
     ...over,
   };
@@ -76,13 +77,14 @@ describe("POST /api/intents — validación en servidor (BE-03)", () => {
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/postgres|@/);
   });
 
-  it("roadmap: exige ROADMAP_DELIVERY_ENABLED y R00 publicado", async () => {
+  it("roadmap: exige la entrega abierta (flag, almacenamiento y entrega aprobada en el manifiesto)", async () => {
     const body = { ...BODY, purpose: "roadmap_delivery" };
     expect((await call(req(body), deps().d)).status).toBe(503);
-    expect((await call(req(body), deps({ envVars: { ROADMAP_DELIVERY_ENABLED: "true" }, roadmapPublished: false }).d)).status).toBe(
-      503,
-    );
-    expect((await call(req(body), deps({ envVars: { ROADMAP_DELIVERY_ENABLED: "true" } }).d)).status).toBe(202);
+    // Flag sin almacenamiento: la configuración es inválida y falla cerrado.
+    expect((await call(req(body), deps({ envVars: { ROADMAP_DELIVERY_ENABLED: "true" } }).d)).status).toBe(503);
+    // Sin entrega aprobada (R00 no publicado o sin aprobación de descarga).
+    expect((await call(req(body), deps({ envVars: DELIVERY_ENV, roadmapDelivery: null }).d)).status).toBe(503);
+    expect((await call(req(body), deps({ envVars: DELIVERY_ENV }).d)).status).toBe(202);
   });
 
   it("origen distinto o ausente: 403", async () => {
