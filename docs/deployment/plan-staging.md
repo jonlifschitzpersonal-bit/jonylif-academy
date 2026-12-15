@@ -12,7 +12,7 @@
 | `package-lock.json` (SHA-256) | `81fa7b5e…184ea1ae6` |
 | Node / npm | 24.24.0 (`.nvmrc`) / 11.21.3 |
 | Resultados previos | P01B (DEV-02/03), P02 (DEV-04 a 07), P03 (DEV-08 a 12) y P04 (DEV-13) en HECHO; DEV-14 en revisión |
-| `npm ci && npm run check` sobre la candidata | ver informe `S05_DEV15_resultados_plan.md` |
+| `npm ci && npm run check` sobre `bdd5005` (local, Windows) | lint, secretos, tipos, 266 unitarias, 110 de base, build, artefactos, smoke y 252 E2E: PASS. Cross: 879 PASS, 24 omitidas a propósito y **1 FAIL** por tiempo agotado: «estado hover» en WebKit sobre `/curso/claude-code`, 32,3 s contra 30 s (WebKit tarda de 22 a 32 s en esa prueba). No es contraste. Corregido con `test.slow()` sin cambiar lo que comprueba: 36/36 PASS en 3 motores × 3 repeticiones |
 | Defecto encontrado | La CI de `main` falló tras el merge de DEV-14: el historial de consentimientos podía quedar fuera de orden en una carrera confirmación/baja (DEV-12). Corregido en PR #14 (migración 0004, ADR-0017). **La candidata para staging es `main` con PR #14 mergeado**, no `bdd5005` |
 
 Flags de la candidata, todos apagados por defecto: captación, entrega de R00, novedades, analítica e indexación. Catálogo público vacío. Esa es la configuración con la que llegaría a staging hasta que se aprueben las pruebas con base y correo fake (§5).
@@ -111,6 +111,6 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 
 | ID | Estado | Nota |
 |---|---|---|
-| ST-01 | ver informe | Candidata identificada; resultado de `check` en el informe |
+| ST-01 | PASS con 2 correcciones | Candidata identificada. Pendiente: mergear PR #14 y esta rama, y repetir `check` sobre ese `main` |
 | ST-02 | BLOCKED | Espera aprobación A1 |
 | ST-03 a ST-12 | NOT RUN | Dependen de A1/A2/A3 |
