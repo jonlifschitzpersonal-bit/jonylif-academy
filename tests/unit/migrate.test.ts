@@ -12,9 +12,9 @@ describe("migrador", () => {
     expect(() => assertLocalDatabase("postgres://u:p@127.0.0.1:5432/db")).not.toThrow();
     expect(() => assertLocalDatabase("postgres://u:p@localhost/db")).not.toThrow();
     for (const url of [
-      "postgres://u:secreto@db.abcdefgh.supabase.co:5432/postgres",
-      "postgres://u:secreto@aws-0-sa-east-1.pooler.supabase.com:6543/postgres",
-      "postgres://u:secreto@10.0.0.5/db",
+      "postgres://u:secreto@db.abcdefgh.supabase.co:5432/postgres", // secret-scan: sintético
+      "postgres://u:secreto@aws-0-sa-east-1.pooler.supabase.com:6543/postgres", // secret-scan: sintético
+      "postgres://u:secreto@10.0.0.5/db", // secret-scan: sintético
     ]) {
       expect(() => assertLocalDatabase(url)).toThrow(/no es local/);
       try {

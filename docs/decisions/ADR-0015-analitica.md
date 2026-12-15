@@ -1,6 +1,6 @@
 # ADR-0015 — Analítica propia mínima, UTMs, reporte y observabilidad (DEV-13)
 
-- **Estado:** Implementada, en revisión (DEV-13)
+- **Estado:** Aprobada (PR #12)
 - **Fecha:** 2026-12-15
 - **Contexto:**
   - S05_P04 §4–§7 y matriz AN-01 a AN-10;

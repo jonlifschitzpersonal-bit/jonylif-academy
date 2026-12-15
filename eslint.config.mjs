@@ -12,6 +12,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
+          paths: [{ name: "zod", message: "Importar z desde src/domain/zod.ts (modo jitless por la política de contenido, ADR-0016)." }],
           patterns: [
             { group: ["**/jonylif-academy/**", "**/catalog.internal*", "**/private/**"], message: "Material privado: usar @/content/public-catalog." },
             { group: ["**/scripts/**", "**/tests/**"], message: "El código del sitio no importa scripts ni pruebas." },
@@ -27,6 +28,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
+          paths: [{ name: "zod", message: "Importar z desde src/domain/zod.ts (modo jitless por la política de contenido, ADR-0016)." }],
           patterns: [
             { group: ["**/jonylif-academy/**", "**/catalog.internal*", "**/private/**"], message: "Material privado: usar @/content/public-catalog." },
             { group: ["**/scripts/**", "**/tests/**"], message: "El código del sitio no importa scripts ni pruebas." },

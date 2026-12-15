@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../domain/zod.ts";
 import { CAPTURE_NOTICE_VERSION } from "@/content/capture";
 import type { PreferencesResponse } from "@/domain/verification/link";
 import { preferencesOpenFor } from "@/server/capture";

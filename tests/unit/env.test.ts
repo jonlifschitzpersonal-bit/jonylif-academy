@@ -62,7 +62,7 @@ describe("parseServerEnv", () => {
 
   it("los errores de configuración nunca incluyen el valor de la credencial", () => {
     try {
-      parseServerEnv({ DATABASE_URL: "postgres://postgres:Sup3rSecreto@127.0.0.1/db" });
+      parseServerEnv({ DATABASE_URL: "postgres://postgres:Sup3rSecreto@127.0.0.1/db" }); // secret-scan: sintético
       expect.unreachable();
     } catch (e) {
       expect((e as Error).message).not.toContain("Sup3rSecreto");

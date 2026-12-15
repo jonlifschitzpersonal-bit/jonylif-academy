@@ -17,6 +17,26 @@ const baseHeaders = [
 ];
 
 /**
+ * Política de contenido del sitio (DEV-14, ADR-0016). Solo el propio origen: sin scripts, estilos, fuentes ni
+ * conexiones de terceros; sin marcos, plugins, <base> ajeno ni formularios hacia otros sitios.
+ * Next.js inyecta scripts en línea para hidratar y no hay nonce (las páginas son estáticas): por eso script-src
+ * admite 'unsafe-inline'. Un nonce obligaría a renderizar cada página en el servidor; se reevalúa en P05.
+ * No se aplica en `next dev` (necesita eval) ni a la guía de R00, que lleva su propia política más estricta.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/**
  * Eventos del navegador (DEV-13, ADR-0015): se fijan al construir. Solo con ANALYTICS_ENABLED y, en producción,
  * con el aviso de privacidad aprobado. Apagado, el código de envío queda inerte y el minificador lo descarta.
  * El servidor vuelve a decidir en cada evento (src/server/analytics/record.ts): esto no habilita nada por sí solo.
@@ -40,6 +60,14 @@ export default function config(phase: string): NextConfig {
     async headers() {
       return [
         { source: "/:path*", headers: baseHeaders },
+        ...(isDevServer
+          ? []
+          : [
+              {
+                source: "/((?!recursos/roadmap/guia$).*)",
+                headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+              },
+            ]),
         // Confirmación (DEV-10): sin Referer hacia ningún destino, sin caché y nunca indexable.
         {
           source: "/confirmar",

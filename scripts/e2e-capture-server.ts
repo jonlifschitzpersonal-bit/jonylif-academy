@@ -15,7 +15,10 @@ import pg from "pg";
 import { migrate } from "./lib/migrate.ts";
 
 const port = Number(process.argv[2] ?? 3120);
-const root = fileURLToPath(new URL("../test-results/e2e-capture/", import.meta.url));
+// Carpeta propia por servidor (DEV-14): `perf:lab` usa otra para poder correr junto a las E2E.
+const root = process.env.E2E_CAPTURE_DIR
+  ? `${process.env.E2E_CAPTURE_DIR.replace(/[\\/]?$/, "/")}`
+  : fileURLToPath(new URL("../test-results/e2e-capture/", import.meta.url));
 rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 mkdirSync(root, { recursive: true });
 

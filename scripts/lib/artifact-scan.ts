@@ -56,6 +56,11 @@ export function markersFromPrivateCatalog(resources: MinimalResource[], publishe
   return [...new Set(markers)];
 }
 
+/** Todos los archivos bajo `dir` (vacío si no existe). */
+export function listFiles(dir: string): string[] {
+  return existsSync(dir) && statSync(dir).isDirectory() ? [...walk(dir, new Set())] : [];
+}
+
 export type Finding = { file: string; kind: "marker" | "extension"; detail: string };
 
 /** `skipTop` solo se aplica a los subdirectorios del primer nivel. */

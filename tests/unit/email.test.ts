@@ -33,7 +33,7 @@ describe("normalizeEmail", () => {
     ['"citado"@example.test', "unsupported"],
     ["alumno@[127.0.0.1]", "unsupported"],
     ["alumnö@example.test", "unsupported"],
-    ["alumno@ejemplo.españa", "unsupported"],
+    ["alumno@ejemplo.españa", "unsupported"], // secret-scan: sintético
     [`${"a".repeat(65)}@example.test`, "format"],
     [`a@${"b".repeat(250)}.test`, "too_long"],
   ])("rechaza %j (%s)", (input, reason) => {
