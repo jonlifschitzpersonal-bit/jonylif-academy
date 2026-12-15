@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { WIDTHS, expectNoAxeViolations, expectNoHorizontalOverflow, shotPath, watchPage } from "../helpers";
+import { LINKS_NOT_TABBABLE, WIDTHS, expectNoAxeViolations, expectNoHorizontalOverflow, shotPath, watchPage } from "../helpers";
 
 const PAGES = [
   { path: "/", name: "inicio", status: 200 },
@@ -46,7 +46,8 @@ for (const p of PAGES) {
   });
 }
 
-test("skip link: primer Tab, visible y lleva el foco al contenido", async ({ page }) => {
+test("skip link: primer Tab, visible y lleva el foco al contenido", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", LINKS_NOT_TABBABLE);
   await page.goto("/");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Saltar al contenido" });

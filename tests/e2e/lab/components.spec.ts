@@ -81,7 +81,7 @@ test.describe("laboratorio de componentes (next dev, solo local)", () => {
     await expect(page.getByTestId("click-count")).toHaveText("Acciones registradas: 1");
   });
 
-  test("foco visible: contorno de 3px en botones y enlaces", async ({ page }) => {
+  test("foco visible: contorno de 3px en botones y enlaces", async ({ page, browserName }) => {
     await page.goto(LAB);
     const btn = page.getByRole("button", { name: "Acción", exact: true }).first();
     await btn.focus();
@@ -91,7 +91,8 @@ test.describe("laboratorio de componentes (next dev, solo local)", () => {
       const s = getComputedStyle(el);
       return `${s.outlineStyle} ${s.outlineWidth}`;
     });
-    expect(outline).toBe("solid 3px");
+    // Firefox informa 2.5px para cualquier contorno de 3px (comprobado con HTML mínimo en DEV-14): es del motor.
+    expect(outline).toBe(browserName === "firefox" ? "solid 2.5px" : "solid 3px");
   });
 
   test("reduced motion: sin transiciones", async ({ page }) => {

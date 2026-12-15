@@ -69,7 +69,7 @@ async function upToNewsMail(page: Page, address: string): Promise<FakeMail> {
 }
 
 test.describe("novedades: confirmación propia y baja con backend real (DEV-12)", () => {
-  test("BE-16/17: recorrido completo — casilla → curso → correo de novedades → confirmar → baja", async ({ page, baseURL }) => {
+  test("BE-16/17: recorrido completo — casilla → curso → correo de novedades → confirmar → baja", async ({ page, baseURL, browserName }) => {
     const watch = watchPage(page, baseURL!);
     const address = newEmail();
 
@@ -141,7 +141,9 @@ test.describe("novedades: confirmación propia y baja con backend real (DEV-12)"
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no es válido.");
     await expect(page.getByText("vuelve a marcar la casilla de novedades")).toBeVisible();
     await expect(page.getByRole("link", { name: "Solicitar otro enlace" })).toHaveCount(0);
-    expect(watch.consoleErrors).toEqual(["Failed to load resource: the server responded with a status of 410 (Gone)"]);
+    // Chromium y WebKit anotan el recurso fallido; Firefox no registra en consola las respuestas de fetch con error.
+    if (browserName === "firefox") expect(watch.consoleErrors).toEqual([]);
+    else expect(watch.consoleErrors.map((e) => e.replace(/^Failed to load resource: /, ""))).toEqual([expect.stringMatching(/410/)]);
   });
 
   test("BE-16: la baja antes de confirmar prevalece: el enlace de novedades deja de valer", async ({ page }) => {
@@ -196,6 +198,8 @@ test.describe("novedades: confirmación propia y baja con backend real (DEV-12)"
   });
 
   test("accesibilidad y reflow: confirmar novedades y baja en todos los anchos", async ({ page }) => {
+    // Seis anchos con axe dos veces cada uno: ~15 s en Chromium, más en Firefox y WebKit (DEV-14).
+    test.slow();
     const address = newEmail();
     const news = await upToNewsMail(page, address);
     const unsub = UNSUB_RE.exec(news.text)![1]!;
