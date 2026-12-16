@@ -23,6 +23,12 @@ if (!env.CAPTURE_ENABLED || !env.DATABASE_URL || !env.RATE_LIMIT_SECRET || !env.
   process.exit(2);
 }
 
+if (env.MAINTENANCE_MODE) {
+  // Con el sitio cerrado no sale nada: los enlaces llevarían a una página en mantenimiento (DEV-16, ADR-0021).
+  console.error("Modo mantenimiento: no se envían correos.");
+  process.exit(2);
+}
+
 const db = createDb(env.DATABASE_URL, { max: 2 });
 const total = { claimed: 0, sent: 0, retried: 0, failed: 0, cancelled: 0, deferred: 0 };
 try {

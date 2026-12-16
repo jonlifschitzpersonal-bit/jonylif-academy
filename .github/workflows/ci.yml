@@ -45,4 +45,6 @@ jobs:
       - run: npm run smoke
       - name: Smoke de Cloudflare Access en el origen (staging, sin red)
         run: npm run smoke:access
+      - name: Smoke del modo mantenimiento (DEV-16)
+        run: npm run smoke:maintenance
       - run: npm run test:e2e
