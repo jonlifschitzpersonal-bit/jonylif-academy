@@ -129,3 +129,12 @@ Aprobado por el propietario («si» a corregirlo para que se decida al pedir, pr
 - **Límite conocido:** la ficha de cada recurso (`/recursos/[slug]`) sigue armada de antemano. Armarla al pedirla hacía que un slug inexistente devolviera el 404 desde adentro de la página, y WebKit se colgaba al navegar desde ahí (la prueba E2E lo detectó). Hoy no hay recursos publicados. Si se publica uno con la indexación prendida, su ficha queda `noindex` y sin `canonical`: falla para el lado seguro. Se resuelve con DEV-17.
 
 **Prueba:** `npm run smoke:indexing` (en `npm run check`, en la CI y sobre el artefacto de cada release) arranca la misma build con la indexación apagada y prendida. Contra el código anterior falló en 5 comprobaciones; con la corrección, 13 de 13.
+
+## Actualización 2026-12-16: `robots.txt` gestionado de Cloudflare
+
+**Decisión del propietario** («ok», 2026-12-16): queda **prendido** en toda la zona `jonathanlif.com.ar`, y se revisa el día de abrir la academia (A4).
+
+- Es una opción de la zona, no del hostname: apagarla cambiaría también el `robots.txt` del sitio principal, coco, fncred y alumensura.
+- Mientras producción esté cerrada no molesta, porque todas las páginas piden login.
+- Al abrir con la indexación prendida tampoco choca: Cloudflare antepone su bloque (`User-agent: *`, `Allow: /` y señales de contenido con `ai-train=no`) al `robots.txt` de la app, que también permite indexar.
+- **Al abrir:** comprobar desde afuera el `robots.txt` combinado de `academia` (que el sitemap siga anunciado y que no quede ningún `Disallow: /` general), como parte del paso 7 del [runbook](../deployment/runbook-release-rollback.md).
