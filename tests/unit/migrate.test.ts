@@ -3,7 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { assertLocalDatabase, assertStagingDatabase, loadMigrations } from "../../scripts/lib/migrate.ts";
+import {
+  assertLocalDatabase,
+  assertProductionDatabase,
+  assertStagingDatabase,
+  loadMigrations,
+  supabaseProjectRef,
+} from "../../scripts/lib/migrate.ts";
 
 const dir = fileURLToPath(new URL("../../db/migrations", import.meta.url));
 
@@ -43,6 +49,33 @@ describe("migrador", () => {
         assertStagingDatabase(url, file);
       } catch (e) {
         expect((e as Error).message).not.toContain("secreto");
+      }
+    }
+  });
+
+  it("producción exige además la referencia del proyecto escrita a mano, sin filtrar credenciales", () => {
+    const ca = join(tmpdir(), "supabase-ca.crt");
+    const ref = "abcdefghijklmnopqrst";
+    const pooler = `postgres://postgres.${ref}:secreto@aws-1-sa-east-1.pooler.supabase.com:5432/postgres`; // secret-scan: sintético
+    const direct = `postgres://postgres:secreto@db.${ref}.supabase.co:5432/postgres`; // secret-scan: sintético
+    expect(supabaseProjectRef(pooler)).toBe(ref);
+    expect(supabaseProjectRef(direct)).toBe(ref);
+    expect(() => assertProductionDatabase(pooler, ca, ref)).not.toThrow();
+    expect(() => assertProductionDatabase(direct, ca, ref)).not.toThrow();
+    for (const [url, file, confirm, re] of [
+      [pooler, ca, undefined, /MIGRATION_CONFIRM_REF/],
+      [pooler, ca, "", /MIGRATION_CONFIRM_REF/],
+      [pooler, ca, "zzzzzzzzzzzzzzzzzzzz", /MIGRATION_CONFIRM_REF/],
+      [pooler, undefined, ref, /certificado raíz/],
+      ["postgres://postgres:secreto@aws-1-sa-east-1.pooler.supabase.com:5432/postgres", ca, ref, /de qué proyecto/], // secret-scan: sintético
+      [`postgres://postgres.${ref}:secreto@10.0.0.5/db`, ca, ref, /no es de Supabase/], // secret-scan: sintético
+    ] as const) {
+      expect(() => assertProductionDatabase(url, file, confirm)).toThrow(re);
+      try {
+        assertProductionDatabase(url, file, confirm);
+      } catch (e) {
+        expect((e as Error).message).not.toContain("secreto");
+        expect((e as Error).message).toContain("producción");
       }
     }
   });
