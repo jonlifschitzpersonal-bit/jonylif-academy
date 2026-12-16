@@ -23,7 +23,7 @@ Flags de la candidata, todos apagados por defecto: captación, entrega de R00, n
 |---|---|---|---|
 | A0 local | Este plan, verificación de la candidata y empaquetado local | Nada más (ya pedido: «seguí con DEV-15») | EN CURSO |
 | A1 diagnóstico | SSH **de solo lectura**, comandos de §3, informe saneado | Aprobado el 2026-12-15 | HECHO: [diagnóstico](diagnostico-vps.md), [ADR-0018](../decisions/ADR-0018-runtime-hostinger.md) |
-| A2 staging | Operaciones de §8 | Aprobación de §8, ventana y decisiones de §6 | ESPERA APROBACIÓN |
+| A2 staging | Operaciones de §8 | Aprobado el 2026-12-16 | HECHO (§9); el propietario entró con su login |
 | A3 integraciones | Base aislada de staging (Supabase u otra), dominio/subdominio de staging, acceso autenticado | Autorización por servicio | No empieza sin A2 |
 
 Producción (A4) y recursos (A5) son DEV-16 y DEV-17.
@@ -116,13 +116,31 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 | ST-01 | PASS con 2 correcciones | Candidata identificada. Pendiente: mergear PR #14 y esta rama, y repetir `check` sobre ese `main` |
 | ST-02 | PASS | [Diagnóstico](diagnostico-vps.md) de solo lectura; host y permisos verificados; inventario crudo fuera del repo |
 | ST-03 | EN REVISIÓN | ADR-0018 propuesto: runtime, recursos, red, costo y rollback. Falta aprobación |
-| ST-04 a ST-12 | NOT RUN | Dependen de A2/A3 |
+| ST-04 | PASS con observación | La copia a R2 del día terminó con `rc=0` y la línea base quedó registrada antes del cambio. El snapshot de Hostinger no fue confirmado por el propietario |
+| ST-05 | PASS | Release del workflow, con SHA-256, hashes del manifiesto y escaneo con 53 marcadores en local. Los hashes se volvieron a verificar en el VPS |
+| ST-06 | PASS | Usuario de sistema sin shell; solo escucha en `127.0.0.1:3000` (sin IPv6); límites de systemd activos; exposición de `systemd-analyze security`: 3.0. Otro usuario local recibe 403 |
+| ST-07 | PASS | Hestia, nginx y Apache sin tocar. Los 24 sitios responden el mismo código antes y después. El panel sigue detrás de Access |
+| ST-08 | PASS | Access en el borde: las 4 rutas probadas, incluidas API y estáticos, redirigen al login. En el origen, 403 sin credencial o con una falsa, con `noindex` y `no-store`. El propietario entró con su login y vio el sitio (2026-12-16) |
+| ST-09 | PASS para A2 | Sin base (`STORAGE_MODE=disabled`), correo `fake`, captura, entregas, marketing y analítica apagados. Base, claves y cola separadas son A3 |
+| ST-10 | NOT RUN | A3 (base aislada de staging) |
+| ST-11 | PASS | SSL `strict`; un solo CNAME proxied al túnel; las rutas del Worker no lo atrapan; reversión documentada |
+| ST-12 | PARCIAL | Con login, el propietario ve el sitio bien. Los flujos de solicitud, correo fake, baja y entrega no corren sin base: quedan para A3 |
 
 ## 8. A2 — Operaciones exactas propuestas (cada una con su reversión)
 
 Tras A1, el §5 se concreta así: entrada por **Cloudflare Tunnel + Access** en vez de un vhost de Hestia (ADR-0018). Nada de esto se ejecuta sin aprobación.
 
-**Antes, en local (no necesita el VPS):** aprobado por el propietario el 2026-12-15. L1 y L2 hechos y probados en local. L3 escrito; L3 y L4 corren cuando el workflow esté en `main`.
+**Antes, en local (no necesita el VPS):** aprobado por el propietario el 2026-12-15. **L1 a L4 hechos** (PR #15 y #16):
+- **Primera corrida del workflow** (2026-12-16): falló en `check:artifacts`, porque el rastreo de Next copiaba `src/`, `scripts/` y `db/` al standalone. No se armó ni subió nada. Se corrigió el rastreo sin relajar el control (PR #16).
+- **Segunda corrida (run 49784562199, commit `15fc5462d23f`): PASS.**
+  - Release linux-x64: 1.527 archivos, 36,5 MiB. Los dos smokes pasan contra el artefacto arrancado.
+  - Paquete de 12,5 MB, SHA-256 `4554108fca58fcfd1398dc3246c99d3f9314b9e97533ab4b7493160886c68c58`, vence a las 24 h.
+- **Verificación local del artefacto descargado** (antes de cualquier transferencia, como en V4):
+  - SHA-256 del paquete OK;
+  - los 1.527 hashes del manifiesto OK;
+  - escaneo con los 53 marcadores, incluidos los del catálogo privado que no está en la CI: 0 hallazgos.
+  - Del peso, 18 MiB son `sharp-libvips` (librería de imágenes de Next para Linux).
+  - La copia queda en la carpeta privada de operación, fuera del repo. Para A2 se vuelve a construir desde el commit aprobado.
 - L1. Validación de Cloudflare Access en el origen (JWT, con pruebas), apagada fuera de staging.
 - L2. Empaquetado `standalone` con manifiesto y SHA-256, y control de artefacto.
 - L3. Workflow manual de build en Linux x64 (si se aprueba la opción (a) de la decisión 2).
@@ -166,11 +184,54 @@ Tras A1, el §5 se concreta así: entrada por **Cloudflare Tunnel + Access** en 
 - algún sitio cambia su respuesta;
 - algo se sale de esta lista.
 
+**Estado de los chequeos previos** (2026-12-16, solo lectura):
+- **D5 decidido por el propietario:** `academia.jonathanlif.com.ar`.
+  - No existe en la zona y no hay comodín.
+  - Las rutas del Worker de la zona solo atrapan el apex y `www`.
+  - La zona usa SSL `strict`.
+  - El equipo de Access ya existe (su dominio va en `staging.env`, no en el repo).
+  - La app nueva de Access copia la regla de la del panel: admite a un solo correo, el del propietario.
+- **P1:** la última copia a R2 fue el 2026-12-16 a las 10:02 UTC, `rc=0`, 23 de 23 archivos. El snapshot de Hostinger lo confirma el propietario.
+- **Artefacto para V4:** se reconstruye con el workflow manual desde el commit aprobado. Se verifica en local (SHA-256, manifiesto y los 53 marcadores) antes de transferirlo.
+
 **Decisiones nuevas para A2:**
-- **D5. Hostname de staging:** un subdominio de una zona propia que ya está en Cloudflare, o esperar al dominio de la academia.
+- **D5. Hostname de staging:** `academia.jonathanlif.com.ar` (decidido el 2026-12-16).
 - **D6. Túnel:** agregar la regla al túnel existente del panel (recomendado: cero servicios nuevos) o crear un segundo túnel con su propio conector.
 - **D7. Recursos:** `CPUQuota=50%`, `MemoryMax=768M`, `Nice=10` como punto de partida.
 
 **Fuera de A2:**
 - **A3:** base de staging, timers del outbox y del estado operativo, y correo real.
 - **DEV-16:** producción, dominio público y backups de la base.
+
+## 9. A2 ejecutada (2026-12-16, 11:53–11:59 UTC)
+
+Aprobada por el propietario con `academia.jonathanlif.com.ar`, el túnel del panel y los límites de D7. Ningún servicio existente se reinició. Los registros crudos, los identificadores y la copia de la configuración del túnel quedan en la carpeta privada de operación, fuera del repo.
+
+| Paso | Resultado |
+|---|---|
+| P2 línea base | 24 sitios y el panel registrados; carga de 0,5; 5,7 GB disponibles |
+| Node | `v24.24.0` oficial, linux-x64: SHA-256 de `SHASUMS256.txt` verificado y la lista firmada por una clave de release de Node (firma correcta) |
+| C2 Access | App «Academia staging», con la misma regla que el panel (un solo correo) y sesión de 24 h. Se creó **antes** de publicar el nombre |
+| V1–V6 | Usuario `jonylif-academy`; `/opt/jonylif-academy/{runtime,releases,current}` de root y solo lectura; caché en `/var/cache/jonylif-academy`; `staging.env` 0640, sin secretos; unidad `jonylif-academy-staging` activa. Los 1.527 hashes del manifiesto coinciden en el servidor |
+| V7 en el VPS | 403 en `/`, curso, API, `robots.txt` y 404, sin credencial y con un token falso; también como otro usuario. `X-Robots-Tag: noindex` y `no-store`. RSS de 112 MB, 0 reinicios |
+| C1/C3 túnel | Copia de la versión 1; la regla `academia → http://127.0.0.1:3000` va entre el panel y el 404 (versión 2). cloudflared tomó la configuración sin reiniciarse. CNAME proxied creado |
+| S1/S2 | Panel igual que antes; la academia redirige al login de Access; los 24 sitios con el mismo código; carga de 0,2 |
+
+**Reversión** (en orden):
+1. Borrar el CNAME.
+2. Restaurar la versión 1 del túnel.
+3. Borrar la app de Access.
+4. `systemctl disable --now jonylif-academy-staging` y borrar la unidad, `/opt/jonylif-academy`, `/etc/jonylif-academy`, `/var/cache/jonylif-academy` y el usuario.
+
+Nada de eso toca datos de otros sitios.
+
+**Actualizar la release:**
+- correr el workflow sobre el commit aprobado y verificarlo en local;
+- extraerlo en `releases/<commit>` y verificar los hashes;
+- cambiar `current`;
+- `systemctl restart jonylif-academy-staging`;
+- esperar el arranque: hasta 30 s, preguntando cada segundo, hasta que el servicio esté activo y `/` responda 403 sin credencial. Si no pasa, `current` vuelve sola a la release anterior. *(2026-12-16: con una espera fija de 4 s, un arranque en frío con `CPUQuota=50%` se tomó como falla y volvió atrás; el reintento arrancó en 1 s.)*;
+- si arrancó, borrar las releases viejas: en `releases/` quedan solo la actual y la anterior (aprobado por el propietario el 2026-12-16). Si se reinstala la misma release, no se borra nada. Los paquetes siguen en la carpeta de operaciones local, fuera del repo.
+
+Volver atrás es devolver `current` a la release anterior.
+
