@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { INSTRUCTOR } from "@/content/academy";
+import { ProfileText } from "@/components/ui/ProfileText";
 import { Stats } from "@/components/ui/Stats";
 import { EditorialSection } from "./EditorialSection";
 
 /**
  * Instructor (DEV-21): foto, rol, biografía y cifras del propietario. El `id` es el ancla de «Sobre mí».
  * `full` muestra la versión de la portada (biografía completa y cifras); el curso usa la corta.
- * Sin enlaces a Udemy ni YouTube: el sitio no enlaza a terceros (pages.spec).
+ * Cada mención de Udemy o YouTube enlaza al perfil del propietario en una pestaña nueva (ProfileText).
  */
 export function InstructorSection({
   id,
@@ -35,9 +36,14 @@ export function InstructorSection({
         </figure>
         <div className="stack">
           {bio.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p}>
+              <ProfileText text={p} />
+            </p>
           ))}
-          {full ? <Stats items={INSTRUCTOR.stats} label="Trayectoria como instructor" /> : null}
+          {full ? <Stats
+              items={INSTRUCTOR.stats.map((st) => ({ value: st.value, label: <ProfileText text={st.label} /> }))}
+              label="Trayectoria como instructor"
+            /> : null}
         </div>
       </div>
     </EditorialSection>

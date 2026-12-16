@@ -447,8 +447,27 @@
   }
 
   /* Instructor con foto (DEV-21) */
+  /* La primera columna mide lo que la foto: así el texto queda pegado a ella (en celular, una columna). */
   .instructor {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
     align-items: start;
+  }
+
+  .instructor > .stack {
+    max-width: 62ch;
+  }
+
+  /* Enlaces a los perfiles del propietario: la flecha avisa que abren en una pestaña nueva. */
+  .profile-link {
+    white-space: nowrap;
+  }
+
+  .profile-link span[aria-hidden] {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
   }
 
   .portrait-photo {
