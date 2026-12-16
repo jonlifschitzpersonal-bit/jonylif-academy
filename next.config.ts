@@ -3,24 +3,23 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { approvedLegalSlugs } from "./src/content/legal";
 
 /**
- * Cabeceras comunes. Mientras la indexación no esté aprobada (INDEXING_ENABLED, validado en
- * src/server/env.ts), todo el sitio responde noindex. No es un control de acceso: ver ADR-0001.
+ * Cabeceras comunes. El `X-Robots-Tag: noindex` de todo el sitio mientras no haya indexación aprobada lo pone el proxy
+ * (src/proxy.ts) al responder, no este archivo: acá se fijaría al armar la release (DEV-16, defecto D3). No es un
+ * control de acceso: ver ADR-0001.
  */
-const indexing = process.env.INDEXING_ENABLED === "true";
-
 const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  ...(indexing ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
 ];
 
 /**
  * Política de contenido del sitio (DEV-14, ADR-0016). Solo el propio origen: sin scripts, estilos, fuentes ni
  * conexiones de terceros; sin marcos, plugins, <base> ajeno ni formularios hacia otros sitios.
- * Next.js inyecta scripts en línea para hidratar y no hay nonce (las páginas son estáticas): por eso script-src
- * admite 'unsafe-inline'. Un nonce obligaría a renderizar cada página en el servidor; se reevalúa en P05.
+ * Next.js inyecta scripts en línea para hidratar y no hay nonce: por eso script-src admite 'unsafe-inline'. Desde
+ * DEV-16 (defecto D3) las páginas se arman en el servidor al pedirlas, así que un nonce ya es posible; queda como
+ * mejora aparte, sin cambio de comportamiento acá.
  * No se aplica en `next dev` (necesita eval) ni a la guía de R00, que lleva su propia política más estricta.
  */
 const contentSecurityPolicy = [

@@ -16,6 +16,9 @@ import { publicCatalog } from "@/content/public-catalog";
 import { canonical } from "@/server/site";
 import { TrackView } from "@/components/analytics/TrackView";
 
+/** Se arma al pedirla: `robots` y `canonical` salen de la configuración del servidor (DEV-16, defecto D3). */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { absolute: "jonylif academy — Aprende a construir con inteligencia artificial" },
   description:

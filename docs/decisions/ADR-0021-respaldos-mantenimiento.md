@@ -117,3 +117,15 @@ Aprobada por el propietario el 2026-12-16 («si»). Producción quedó en `acade
 **Defecto D3 (abierto, antes de A4):** `robots.txt`, el sitemap y la portada se generan al armar la release, con `INDEXING_ENABLED` apagado. Prender el flag en el servidor da un resultado mezclado: el curso pasa a `index` con su `canonical` correcto, pero `robots.txt` sigue con `Disallow: /`, el sitemap vacío y la portada en `noindex`. Hay dos salidas: tratar la indexación como opción de armado, como la analítica, con un control que rechace un servidor distinto de su release; o generar esas rutas al pedirlas. Se decide y se corrige antes de abrir.
 
 **Lugar en Supabase:** el plan Free da 2 proyectos activos por persona, sumando todas sus organizaciones. El proyecto viejo de `us-west-2` ya estaba pausado (no cuenta); el lugar lo liberó el propietario borrando otro proyecto suyo.
+
+## Actualización 2026-12-16: defecto D3 corregido
+
+Aprobado por el propietario («si» a corregirlo para que se decida al pedir, probado en staging y sin tocar producción).
+
+**Decisión:** la indexación se decide en el servidor, al pedir cada página, no al armar la release. Se descartó tratarla como opción de armado (como la analítica) porque obligaría a publicar en producción una release distinta de la probada en staging.
+- La cabecera `X-Robots-Tag: noindex, nofollow` de todo el sitio la pone el proxy al responder, leyendo la configuración al arrancar (con una configuración inválida, `noindex`). Antes estaba en `next.config.ts` y quedaba fija al armar. Las rutas que nunca se indexan (confirmación, baja y entrega) la siguen teniendo siempre.
+- `robots.txt`, el sitemap y las páginas públicas (inicio, curso, ayuda, legales, biblioteca y roadmap) se arman al pedirlas. Los metadatos del layout se calculan en cada armado.
+- El 404 sigue armado de antemano y siempre es `noindex`.
+- **Límite conocido:** la ficha de cada recurso (`/recursos/[slug]`) sigue armada de antemano. Armarla al pedirla hacía que un slug inexistente devolviera el 404 desde adentro de la página, y WebKit se colgaba al navegar desde ahí (la prueba E2E lo detectó). Hoy no hay recursos publicados. Si se publica uno con la indexación prendida, su ficha queda `noindex` y sin `canonical`: falla para el lado seguro. Se resuelve con DEV-17.
+
+**Prueba:** `npm run smoke:indexing` (en `npm run check`, en la CI y sobre el artefacto de cada release) arranca la misma build con la indexación apagada y prendida. Contra el código anterior falló en 5 comprobaciones; con la corrección, 13 de 13.
