@@ -229,7 +229,9 @@ Nada de eso toca datos de otros sitios.
 - correr el workflow sobre el commit aprobado y verificarlo en local;
 - extraerlo en `releases/<commit>` y verificar los hashes;
 - cambiar `current`;
-- `systemctl restart jonylif-academy-staging`.
+- `systemctl restart jonylif-academy-staging`;
+- esperar el arranque: hasta 30 s, preguntando cada segundo, hasta que el servicio esté activo y `/` responda 403 sin credencial. Si no pasa, `current` vuelve sola a la release anterior. *(2026-12-16: con una espera fija de 4 s, un arranque en frío con `CPUQuota=50%` se tomó como falla y volvió atrás; el reintento arrancó en 1 s.)*;
+- si arrancó, borrar las releases viejas: en `releases/` quedan solo la actual y la anterior (aprobado por el propietario el 2026-12-16). Si se reinstala la misma release, no se borra nada. Los paquetes siguen en la carpeta de operaciones local, fuera del repo.
 
 Volver atrás es devolver `current` a la release anterior.
 
