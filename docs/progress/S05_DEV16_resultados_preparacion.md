@@ -190,3 +190,15 @@ Aprobada por el propietario («si»). Producción quedó en `academia.jonathanli
 **Gates:** RL-02, RL-03 y RL-05 en PASS también en producción cerrada. RL-04 parcial en producción. RL-08 en FAIL para abrir (D3 y la decisión sobre `robots.txt`). RL-06: falta la renovación del VPS. RL-09: A4.
 
 **DEV-16 sigue EN CURSO.** Siguiente: corregir D3 y decidir el `robots.txt` de Cloudflare. La etapa 4 (pedido A4) espera a que cierren los gates de función.
+
+## Defecto D3 corregido (2026-12-16)
+
+Aprobado por el propietario («si»). La indexación se decide al arrancar el servidor: la misma release sirve a staging y a producción. Detalle y límite conocido en [ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-defecto-d3-corregido).
+
+**Archivos:** `src/proxy.ts`, `src/server/site.ts`, `next.config.ts`, `src/app/layout.tsx`, `robots.ts`, `sitemap.ts`, las páginas públicas, `scripts/smoke-indexing.ts`, `package.json` y los dos workflows.
+
+**Pruebas:**
+- PASS: `npm run check` completo: lint, secretos, tipos, 308 unitarias, 117 de base, build, artefactos, los cuatro smokes (indexación nueva: 13 de 13; contra el código anterior, 5 fallas) y E2E (262 en Chromium y 920 en Firefox, WebKit y móvil).
+- Una primera versión armaba también la ficha de recursos al pedirla: la E2E de WebKit falló de forma reproducible en el 404 de recursos (5 de 6) y la ficha volvió a armarse de antemano.
+
+**Staging:** se publica la release nueva solo en staging. Producción sigue en `82ab4b33d46c` hasta una aprobación propia.

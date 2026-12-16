@@ -15,6 +15,9 @@ import { TrackView } from "@/components/analytics/TrackView";
 
 const roadmap = publicCatalog.resources.find((r) => r.id === ROADMAP_ID) ?? null;
 
+/** Se arma al pedirla: `robots` y `canonical` salen de la configuración del servidor (DEV-16, defecto D3). */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = roadmap
   ? { title: roadmap.title, description: roadmap.description, ...canonical("/recursos/roadmap") }
   : {};

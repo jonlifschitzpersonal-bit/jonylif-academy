@@ -47,4 +47,6 @@ jobs:
         run: npm run smoke:access
       - name: Smoke del modo mantenimiento (DEV-16)
         run: npm run smoke:maintenance
+      - name: Smoke de indexación decidida al arrancar (DEV-16, D3)
+        run: npm run smoke:indexing
       - run: npm run test:e2e

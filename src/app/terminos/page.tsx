@@ -6,6 +6,9 @@ import { canonical } from "@/server/site";
 
 const text = LEGAL_TEXTS.terminos;
 
+/** Se arma al pedirla: `robots` y `canonical` salen de la configuración del servidor (DEV-16, defecto D3). */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = text ? { title: text.title, description: text.summary, ...canonical("/terminos") } : {};
 
 /** Sin texto aprobado (gate Legal) responde 404: no se presenta una maqueta como texto legal vigente. */

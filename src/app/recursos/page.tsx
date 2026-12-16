@@ -6,6 +6,9 @@ import { toSummary } from "@/server/resources";
 import { canonical } from "@/server/site";
 import { TrackView } from "@/components/analytics/TrackView";
 
+/** Se arma al pedirla: `robots` y `canonical` salen de la configuración del servidor (DEV-16, defecto D3). */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Recursos gratuitos",
   description: "Plantillas, guías y herramientas para llevar tus conocimientos de IA a la práctica.",

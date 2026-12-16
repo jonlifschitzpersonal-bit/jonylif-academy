@@ -55,6 +55,8 @@ jobs:
         run: SMOKE_SERVER_DIR=release/app npm run smoke:access
       - name: Smoke del modo mantenimiento sobre el artefacto exacto
         run: SMOKE_SERVER_DIR=release/app npm run smoke:maintenance
+      - name: Smoke de indexación sobre el artefacto exacto
+        run: SMOKE_SERVER_DIR=release/app npm run smoke:indexing
       - name: Procesos del servidor arrancan desde el artefacto (sin repo ni configuración)
         # Fuera del repo para que no resuelvan paquetes del node_modules de desarrollo. Sin configuración cada uno
         # debe salir con código 2 tras cargar todos sus módulos; un paquete faltante sale con 1 (DEV-15 A3).
