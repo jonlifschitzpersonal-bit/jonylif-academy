@@ -1,5 +1,5 @@
 /** Cifras previstas con etiqueta. En el DOM la etiqueta va antes que el valor (dt/dd); el CSS invierte el orden visual. */
-export function Stats({ items, label }: { items: { value: string; label: string }[]; label: string }) {
+export function Stats({ items, label }: { items: readonly { value: string; label: string }[]; label: string }) {
   return (
     <dl className="stats" aria-label={label}>
       {items.map((s) => (

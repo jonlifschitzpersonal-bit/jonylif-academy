@@ -128,14 +128,33 @@ export const COURSE_FAQ: FaqItem[] = [
   { id: "faq-soporte", question: "¿Qué soporte incluye?", answer: "Las condiciones de soporte están pendientes de definición." },
 ];
 
+/**
+ * Instructor (DEV-21). Textos y cifras del propietario, tomados de su sitio (jonathanlif.com.ar, «Sobre mí»), con el
+ * rol que pidió: especialista en automatización con IA. La foto la aportó él.
+ */
 export const INSTRUCTOR = {
   anchor: "sobre-mi",
-  initials: "JL",
+  name: "Jonathan Lifschitz",
+  photo: {
+    src: "/img/jonathan-lifschitz-520.webp",
+    alt: "Retrato de Jonathan Lifschitz",
+  },
   homeTitle: "Hola, soy Jonathan.",
   courseTitle: "Conoce a Jonathan",
-  homeBio:
-    "Product Designer, con experiencia en desarrollo front-end e instructor de tecnología. Enseño a construir proyectos y comprobar los resultados.",
-  courseBio: "Product Designer con experiencia front-end e instructor de tecnología.",
+  role: "Especialista en automatización con inteligencia artificial",
+  homeBio: [
+    "Soy Jonathan Lifschitz, especialista en automatización con inteligencia artificial. Me gusta involucrarme en los problemas antes de construir: entender qué necesitan las personas, analizar los datos, explorar alternativas y elegir la solución que tenga sentido para el usuario y para el negocio.",
+    "Trabajé en e-commerce, sistemas de diseño y productos digitales, desde la investigación hasta la implementación. Mi base en HTML, CSS, JavaScript y React me permite prototipar ideas y llevarlas hasta algo que funciona.",
+    "También enseño: soy instructor en Udemy, donde tengo 5 cursos, y tengo un canal de YouTube donde hablo sobre Claude. Enseñar me ayudó a explicar ideas complejas de manera simple.",
+  ],
+  courseBio: [
+    "Especialista en automatización con inteligencia artificial e instructor de tecnología: 5 cursos en Udemy y un canal de YouTube donde hablo sobre Claude.",
+  ],
+  stats: [
+    { value: "+65K", label: "Estudiantes en Udemy" },
+    { value: "+19K", label: "Suscriptores en YouTube" },
+    { value: "+10K", label: "Valoraciones en Udemy" },
+  ],
 } as const;
 
 /**
