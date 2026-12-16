@@ -121,10 +121,10 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 | ST-06 | PASS | Usuario de sistema sin shell; solo escucha en `127.0.0.1:3000` (sin IPv6); límites de systemd activos; exposición de `systemd-analyze security`: 3.0. Otro usuario local recibe 403 |
 | ST-07 | PASS | Hestia, nginx y Apache sin tocar. Los 24 sitios responden el mismo código antes y después. El panel sigue detrás de Access |
 | ST-08 | PASS | Access en el borde: las 4 rutas probadas, incluidas API y estáticos, redirigen al login. En el origen, 403 sin credencial o con una falsa, con `noindex` y `no-store`. El propietario entró con su login y vio el sitio (2026-12-16) |
-| ST-09 | PASS para A2 | Sin base (`STORAGE_MODE=disabled`), correo `fake`, captura, entregas, marketing y analítica apagados. Base, claves y cola separadas son A3 |
-| ST-10 | NOT RUN | A3 (base aislada de staging) |
+| ST-09 | PASS | A2: sin base, correo `fake`, todo apagado. A3 (2026-12-16): base propia de staging, claves de captación generadas en el VPS solo para staging, correo `fake`; entregas, novedades, analítica e indexación siguen apagadas (§10) |
+| ST-10 | PASS | Proyecto Supabase Free propio de staging (organización personal del propietario, `sa-east-1`), separado de producción y de cualquier cliente. TLS verificado contra la raíz de Supabase. Rol de la app con privilegios mínimos (§10) |
 | ST-11 | PASS | SSL `strict`; un solo CNAME proxied al túnel; las rutas del Worker no lo atrapan; reversión documentada |
-| ST-12 | PARCIAL | Con login, el propietario ve el sitio bien. Los flujos de solicitud, correo fake, baja y entrega no corren sin base: quedan para A3 |
+| ST-12 | PARCIAL | Alta en la lista de espera con login: guarda contacto, intención, verificación, consentimiento y correo en cola; el procesador lo da por enviado con `fake` (§10). Confirmar el enlace y la baja: **NOT RUN** (el correo `fake` del VPS no guarda el mensaje; se prueban con el correo real). Entrega de R00: NOT RUN (apagada) |
 
 ## 8. A2 — Operaciones exactas propuestas (cada una con su reversión)
 
@@ -234,4 +234,32 @@ Nada de eso toca datos de otros sitios.
 - si arrancó, borrar las releases viejas: en `releases/` quedan solo la actual y la anterior (aprobado por el propietario el 2026-12-16). Si se reinstala la misma release, no se borra nada. Los paquetes siguen en la carpeta de operaciones local, fuera del repo.
 
 Volver atrás es devolver `current` a la release anterior.
+
+## 10. A3 ejecutada (2026-12-16): base de staging y captación con correo fake
+
+Aprobado por el propietario el 2026-12-16 («si» al plan de 5 pasos y «si» a mergear, subir y probar).
+
+**Base.** Supabase Free en una organización personal del propietario, no en la de la empresa (esa es Pro y tiene sistemas de clientes; un proyecto ahí cuesta y mezcla accesos). Región `sa-east-1`: el primer proyecto quedó en `us-west-2` y se rehízo, porque Supabase no cambia la región de un proyecto existente.
+- Conexión por el *session pooler* (5432, IPv4). Supabase firma con su propia raíz (*Supabase Root 2021 CA*), que Node no trae: la verificación queda activa con `DATABASE_CA_FILE` y `MIGRATION_CA_FILE` (PR #25). Nunca `rejectUnauthorized: false`.
+- Migraciones 0001–0004 con `MIGRATION_TARGET=staging` (solo hosts de Supabase y con el certificado). La credencial de administración vive solo en la carpeta de operaciones local.
+- Rol de login de la app: hereda de `academy_app`, sin superusuario ni BYPASSRLS, límite de 10 conexiones y `statement_timeout` de 10 s. Probado: no crea tablas, no lee `auth.users`, no borra contactos ni cambia emails. `anon` y `authenticated` sin uso del esquema; las 14 tablas con RLS.
+
+**VPS.** Antes de tocar nada, copia de la configuración (`staging.env.antes-a3`). Se agregan la conexión de la app, el certificado (`/etc/jonylif-academy/supabase-ca.crt`), `RATE_LIMIT_SECRET` y `OUTBOX_ENCRYPTION_KEY` generados en el VPS, `TRUSTED_IP_HEADER=cf-connecting-ip` (el túnel va directo a `127.0.0.1:3000`; la cabecera la escribe Cloudflare) y `CAPTURE_ENABLED=true`. El archivo sigue `0640 root:jonylif-academy`. Si el servicio no arrancaba, el script volvía solo a la copia.
+
+**Releases.** `9d7f77f4e674` (cliente con certificado) y `7da68eb0231c` (la actual). La primera corrida de `9d7f77f4e674` falló por una carrera del smoke de Access entre rondas en el mismo puerto; se reintentó y se corrigió en el PR #26.
+
+**Prueba.**
+- El propietario se anotó en la lista de espera con su login: un contacto, una intención `accepted_pending`, una verificación vigente, un consentimiento y un correo `verification_email` en cola.
+- El procesador del outbox no arrancaba desde la release: faltaba `zod`, porque Next solo traza lo que usa la web. PR #26: el armado copia los paquetes de los procesos y la CI los ejecuta desde una copia fuera del repo.
+- Con `7da68eb0231c`: `claimed 1, sent 1, failed 0`, con correo `fake` (no sale nada).
+- Después se borró el alta en una transacción, con la protección *append-only* de `consent_events` desactivada solo dentro de ella. La base quedó vacía y la protección activa.
+
+**Pendiente de A3:**
+- Timer del procesador del outbox: hoy se corre a mano.
+- Advisors y Data API de Supabase: NOT RUN, porque la conexión de herramientas de esta sesión es la cuenta de la empresa.
+- Confirmación y baja con correo real (gate Resend).
+- Borrar el proyecto de `us-west-2` (lo hace el propietario).
+- La política de conservación de datos sigue pendiente (gate Legal): hasta entonces, solo altas de prueba.
+
+**Reversión.** Copiar `staging.env.antes-a3` sobre `staging.env` y reiniciar: la app vuelve a A2, sin base.
 
