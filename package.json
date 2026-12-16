@@ -37,7 +37,6 @@
     "perf:lab": "node scripts/perf-lab.ts"
   },
   "dependencies": {
-    "aws4fetch": "1.0.20",
     "next": "16.5.1",
     "pg": "8.23.1",
     "react": "19.3.1",
