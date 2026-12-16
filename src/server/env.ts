@@ -47,6 +47,11 @@ const schema = z
       .string()
       .optional()
       .transform((v) => (v === "" ? undefined : v)),
+    /** Certificado raíz del proveedor de la base (p. ej. Supabase). Ruta absoluta; lo lee el cliente (db/client.ts). */
+    DATABASE_CA_FILE: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
     CAPTURE_ENABLED: flag,
     /**
      * Clave para las huellas HMAC de límites de frecuencia e idempotencia (DEV-09). Solo servidor; ≥ 32 caracteres.
@@ -170,6 +175,9 @@ const schema = z
     }
     if (env.TRUSTED_IP_HEADER && !HEADER_NAME_RE.test(env.TRUSTED_IP_HEADER)) {
       ctx.addIssue({ code: "custom", path: ["TRUSTED_IP_HEADER"], message: "debe ser un nombre de cabecera" });
+    }
+    if (env.DATABASE_CA_FILE && !isAbsolute(env.DATABASE_CA_FILE)) {
+      ctx.addIssue({ code: "custom", path: ["DATABASE_CA_FILE"], message: "debe ser una ruta absoluta" });
     }
     if (env.DATABASE_URL) {
       const db = databaseUrlProblem(env.DATABASE_URL);

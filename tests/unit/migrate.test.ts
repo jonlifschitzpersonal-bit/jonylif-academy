@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { assertLocalDatabase, loadMigrations } from "../../scripts/lib/migrate.ts";
+import { assertLocalDatabase, assertStagingDatabase, loadMigrations } from "../../scripts/lib/migrate.ts";
 
 const dir = fileURLToPath(new URL("../../db/migrations", import.meta.url));
 
@@ -24,6 +24,27 @@ describe("migrador", () => {
       }
     }
     expect(() => assertLocalDatabase("no es una url")).toThrow("URL de base de datos inválida");
+  });
+
+  it("staging solo con un host de Supabase y el certificado raíz en ruta absoluta; sin filtrar credenciales", () => {
+    const ca = join(tmpdir(), "supabase-ca.crt");
+    const pooler = "postgres://u:secreto@aws-0-us-west-2.pooler.supabase.com:5432/postgres"; // secret-scan: sintético
+    expect(() => assertStagingDatabase(pooler, ca)).not.toThrow();
+    expect(() => assertStagingDatabase("postgres://u:secreto@db.abcdefgh.supabase.co:5432/postgres", ca)).not.toThrow(); // secret-scan: sintético
+    for (const [url, file, re] of [
+      ["postgres://u:secreto@127.0.0.1/db", ca, /no es de Supabase/], // secret-scan: sintético
+      ["postgres://u:secreto@10.0.0.5/db", ca, /no es de Supabase/], // secret-scan: sintético
+      ["postgres://u:secreto@supabase.com.evil.example/db", ca, /no es de Supabase/], // secret-scan: sintético
+      [pooler, undefined, /certificado raíz/],
+      [pooler, "supabase-ca.crt", /certificado raíz/],
+    ] as const) {
+      expect(() => assertStagingDatabase(url, file)).toThrow(re);
+      try {
+        assertStagingDatabase(url, file);
+      } catch (e) {
+        expect((e as Error).message).not.toContain("secreto");
+      }
+    }
   });
 
   it("las migraciones del repo tienen nombre válido, versión única y orden estable", () => {
