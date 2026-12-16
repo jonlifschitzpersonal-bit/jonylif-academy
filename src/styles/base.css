@@ -65,6 +65,22 @@
     text-wrap: balance;
   }
 
+  /* Cortes de línea (DEV-21): sin palabras sueltas al final. Los textos cortos (subtítulos, etiquetas, tarjetas) se
+     reparten parejo; los párrafos solo evitan la última línea de una palabra. Sin soporte, el corte normal. */
+  h3,
+  summary,
+  figcaption,
+  dt,
+  label {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
   h1 {
     font-size: var(--type-h1);
     max-width: 16ch;

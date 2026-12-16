@@ -33,7 +33,8 @@ const METHOD_STEPS = [
 
 /** Títulos que se escriben letra por letra (DEV-20). */
 const HERO_TITLE: RevealSegment[] = [{ text: "Aprende a construir con " }, { text: "inteligencia artificial.", accent: true }];
-const COURSE_TITLE: RevealSegment[] = [{ text: `${COURSE.nameLead} ` }, { text: COURSE.nameAccent, accent: true }];
+// «Claude Code:» y «De Cero a Experto» en líneas separadas: si no, el título se corta en «Claude Code: De / Cero…».
+const COURSE_TITLE: RevealSegment[] = [{ text: COURSE.nameLead }, { text: COURSE.nameAccent, accent: true, breakBefore: true }];
 const RESULTS_TITLE: RevealSegment[] = [{ text: "De las ideas a " }, { text: "proyectos reales.", accent: true }];
 const METHOD_TITLE: RevealSegment[] = [{ text: "Aprende. Practica. Comprueba. Construye." }];
 const NEXT_TITLE: RevealSegment[] = [{ text: "Todo empieza con " }, { text: "una idea.", accent: true }];
@@ -74,7 +75,7 @@ export default function HomePage() {
       <div className="statement">
         <div className="statement-pin">
           <p className="statement-text">
-            <RevealText segments={STATEMENT} mode="scroll" srOnly />
+            <RevealText segments={STATEMENT} mode="scroll" srOnly keepShortWords />
           </p>
         </div>
       </div>
@@ -84,7 +85,7 @@ export default function HomePage() {
         tone="dark"
         eyebrow={eyebrow("Primera formación")}
         titleLabel={revealLabel(COURSE_TITLE)}
-        title={<RevealText segments={COURSE_TITLE} mode="scroll" />}
+        title={<RevealText segments={COURSE_TITLE} mode="scroll" keepShortWords />}
       >
         <div className="two">
           <div className="stack" data-fade="">
@@ -102,7 +103,7 @@ export default function HomePage() {
         id="resultados"
         eyebrow={eyebrow("Resultados")}
         titleLabel={revealLabel(RESULTS_TITLE)}
-        title={<RevealText segments={RESULTS_TITLE} mode="scroll" />}
+        title={<RevealText segments={RESULTS_TITLE} mode="scroll" keepShortWords />}
       >
         <FeatureCards items={HOME_RESULTS} fade />
       </EditorialSection>
@@ -111,7 +112,7 @@ export default function HomePage() {
         id="metodologia"
         eyebrow={eyebrow("Metodología")}
         titleLabel={revealLabel(METHOD_TITLE)}
-        title={<RevealText segments={METHOD_TITLE} mode="scroll" />}
+        title={<RevealText segments={METHOD_TITLE} mode="scroll" keepShortWords />}
       >
         <div className="two">
           <DrawIllustration name="reservas" framed />
@@ -134,7 +135,7 @@ export default function HomePage() {
         tone="dark"
         eyebrow={eyebrow("Próximo paso")}
         titleLabel={revealLabel(NEXT_TITLE)}
-        title={<RevealText segments={NEXT_TITLE} mode="scroll" />}
+        title={<RevealText segments={NEXT_TITLE} mode="scroll" keepShortWords />}
       >
         <div className="actions">
           <ButtonLink href={COURSE.path} arrow>

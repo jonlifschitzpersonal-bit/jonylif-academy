@@ -1,5 +1,6 @@
 import { Accordion } from "@/components/ui/Accordion";
 import { PROGRAM, levelStart } from "@/content/academy";
+import { keepShortWords } from "@/content/typography";
 import { ProgramToggle } from "./ProgramToggle";
 
 /**
@@ -13,7 +14,7 @@ export function ProgramAccordion() {
       id: level.id,
       title: (
         <>
-          Nivel {level.number} — {level.title}{" "}
+          Nivel {level.number} — {keepShortWords(level.title)}{" "}
           <span className="curriculum-count">({level.modules.length} módulos)</span>
         </>
       ),

@@ -1,4 +1,5 @@
 import { Illustration } from "@/components/art/Illustration";
+import { keepShortWords } from "@/content/typography";
 import { AgentRobots } from "@/components/motion/AgentRobots";
 import type { Feature } from "@/content/academy";
 
@@ -12,7 +13,7 @@ export function FeatureCards({ items, fade = false }: { items: Feature[]; fade?:
       {items.map((f, i) => (
         <li key={f.title} className="card" data-fade={fade ? "" : undefined} style={fade ? { transitionDelay: `${i * 90}ms` } : undefined}>
           {f.art === "agentes" ? <AgentRobots /> : f.art ? <Illustration name={f.art} framed /> : null}
-          <h3>{f.title}</h3>
+          <h3>{keepShortWords(f.title)}</h3>
           <p className="muted">{f.text}</p>
         </li>
       ))}
