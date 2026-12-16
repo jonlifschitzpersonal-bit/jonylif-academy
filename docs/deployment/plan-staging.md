@@ -109,13 +109,13 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 3. **Base de staging**: proyecto Supabase Free de staging (si la cuenta tiene cupo de proyectos gratuitos) o PostgreSQL de prueba aislado. Se decide en A3; lo adelanto porque sin base no hay prueba de captación en staging.
 4. **DEV-14**: sigue «en revisión». Si lo das por aprobado, lo paso a HECHO con QA-07 (físicos), QA-11 y QA-15 como gates abiertos.
 
-## 7. Matriz ST al cierre de A0
+## 7. Matriz ST (actualizada al cierre, 2026-12-16)
 
 | ID | Estado | Nota |
 |---|---|---|
-| ST-01 | PASS con 2 correcciones | Candidata identificada. Pendiente: mergear PR #14 y esta rama, y repetir `check` sobre ese `main` |
+| ST-01 | PASS con 2 correcciones | Candidata identificada. PR #14 y las ramas de DEV-15 mergeadas; la CI de `main` pasa en cada merge (último: `814c021`): lint, tipos, unitarias, base, build, artefactos, smoke, smoke de Access y E2E. La pasada cross de 3 motores se corrió en local sobre la candidata (§1) |
 | ST-02 | PASS | [Diagnóstico](diagnostico-vps.md) de solo lectura; host y permisos verificados; inventario crudo fuera del repo |
-| ST-03 | EN REVISIÓN | ADR-0018 propuesto: runtime, recursos, red, costo y rollback. Falta aprobación |
+| ST-03 | PASS | ADR-0018 aprobado por el propietario junto con A2 (2026-12-16), antes de cualquier cambio: runtime, recursos, red, costo (USD 0) y rollback |
 | ST-04 | PASS con observación | La copia a R2 del día terminó con `rc=0` y la línea base quedó registrada antes del cambio. El snapshot de Hostinger no fue confirmado por el propietario |
 | ST-05 | PASS | Release del workflow, con SHA-256, hashes del manifiesto y escaneo con 53 marcadores en local. Los hashes se volvieron a verificar en el VPS |
 | ST-06 | PASS | Usuario de sistema sin shell; solo escucha en `127.0.0.1:3000` (sin IPv6); límites de systemd activos; exposición de `systemd-analyze security`: 3.0. Otro usuario local recibe 403 |
@@ -123,8 +123,8 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 | ST-08 | PASS | Access en el borde: las 4 rutas probadas, incluidas API y estáticos, redirigen al login. En el origen, 403 sin credencial o con una falsa, con `noindex` y `no-store`. El propietario entró con su login y vio el sitio (2026-12-16) |
 | ST-09 | PASS | A2: sin base, correo `fake`, todo apagado. A3 (2026-12-16): base propia de staging, claves de captación generadas en el VPS solo para staging, correo `fake`; entregas, novedades, analítica e indexación siguen apagadas (§10) |
 | ST-10 | PASS | Proyecto Supabase Free propio de staging (organización personal del propietario, `sa-east-1`), separado de producción y de cualquier cliente. TLS verificado contra la raíz de Supabase. Rol de la app con privilegios mínimos (§10) |
-| ST-11 | PASS | SSL `strict`; un solo CNAME proxied al túnel; las rutas del Worker no lo atrapan; reversión documentada |
-| ST-12 | PARCIAL | Alta en la lista de espera con login: guarda contacto, intención, verificación, consentimiento y correo en cola; el procesador lo da por enviado con `fake` (§10). Con Resend (§11): correo real entregado en la bandeja principal, SPF/DKIM/DMARC PASS y confirmación por el botón: **PASS**. Baja con correo real: NOT RUN (solo va en el correo de novedades, apagado). Entrega de R00: NOT RUN (apagada) |
+| ST-11 | PASS | SSL `strict`; un solo CNAME proxied al túnel; las rutas del Worker no lo atrapan; reversión documentada. Comprobado desde fuera (§12): HTTP→HTTPS con 301, HSTS de 180 días con subdominios, TLS 1.3, TLS 1.0 y 1.1 rechazados, y toda ruta de la app (páginas, API, estáticos, sitemap) va al login de Access con `no-store` |
+| ST-12 | PASS | Alta en la lista de espera con login: guarda contacto, intención, verificación, consentimiento y correo en cola; el procesador lo da por enviado con `fake` (§10). Con Resend (§11): correo real entregado en la bandeja principal, SPF/DKIM/DMARC PASS y confirmación por el botón: **PASS**. Baja con correo real y entrega de R00: NA en staging, porque sus funciones están apagadas (novedades y R00 en borrador); se prueban al prenderlas |
 
 ## 8. A2 — Operaciones exactas propuestas (cada una con su reversión)
 
@@ -306,3 +306,28 @@ Aprobado por el propietario el 2026-12-16 («si podes entrar por ssh al servidor
 
 **Reversión.** Copiar `staging.env.antes-resend` sobre `staging.env` y reiniciar la web: vuelve al correo `fake`. Además, revocar la clave en el panel de Resend.
 
+
+## 12. Cierre de DEV-15 (2026-12-16)
+
+Pedido del propietario: «cerremos DEV 15».
+
+**Comprobación externa del borde** (sin login, desde fuera):
+- `http://` responde 301 a `https://`.
+- HSTS: `max-age=15552000; includeSubDomains`.
+- TLS 1.3. TLS 1.0 y 1.1, rechazados.
+- `/`, curso, API, `sitemap.xml`, estáticos y favicon: 302 al login de Access, con `no-store`.
+- **Observación para DEV-16:** `/robots.txt` responde 200 sin login, pero no viene de la app: es el *robots.txt gestionado* de Cloudflare para toda la zona (`Content-Signal` y bloqueo de bots de IA). No expone nada de staging. En producción pisaría el `robots.txt` de la app, que decide la indexación por entorno (RL-08): hay que apagarlo para ese hostname o alinearlo antes de abrir.
+
+**Matriz ST:** ST-01 a ST-12 en PASS (§7). ST-04 sigue con la observación del snapshot de Hostinger, que confirma el propietario.
+
+**Pasa a DEV-16 (producción), no bloquea staging:**
+- Copias y restauración de la base (RL-02); hoy Supabase Free no trae backups descargables.
+- `robots.txt` gestionado de Cloudflare (arriba).
+- Nonce de CSP: descartado por ahora en ADR-0016. Se revisa si producción lo exige.
+- Core Web Vitals de campo: NA hasta publicar (ADR-0016).
+- Correo de producción: Resend Free admite un solo dominio. Si producción usa otro dominio, hay que mover el de staging o cambiar de plan (decisión del propietario).
+- Baja con correo real: al prender las novedades.
+
+**Tareas del propietario fuera de la matriz:** borrar el proyecto Supabase de `us-west-2`, que no usa nada.
+
+**Estado que queda corriendo:** web `jonylif-academy-staging` y timer del procesador cada 2 min, con base de staging vacía, correo real por Resend, captación prendida y detrás de Access. Novedades, entrega de R00, analítica e indexación, apagadas.
