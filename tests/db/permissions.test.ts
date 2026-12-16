@@ -66,6 +66,15 @@ describe("BE-02 · roles y permisos", () => {
     expect(fn.rows).toEqual([]);
   });
 
+  it("toda función del esquema fija su search_path (también las que se agreguen después)", async () => {
+    const { rows } = await su.query(
+      `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'academy'
+         and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')`,
+    );
+    expect(rows).toEqual([]);
+  });
+
   it("toda tabla del esquema tiene RLS activa (también las que se agreguen después)", async () => {
     const { rows } = await su.query(
       `select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
