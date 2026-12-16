@@ -1,6 +1,6 @@
 # ADR-0020 — Portada animada con el scroll, brillo de cobre y robotitos de agentes
 
-- **Fecha:** 2026-12-16 · **Estado:** aprobada por el propietario, implementada en la rama `feat/DEV-20-scroll` · **Ticket:** DEV-20, pedido del propietario fuera del backlog del handoff
+- **Fecha:** 2026-12-16 · **Estado:** aprobada por el propietario, implementada (PR #19, `326a8aa`) y en staging desde 2026-12-16 · **Ticket:** DEV-20, pedido del propietario fuera del backlog del handoff
 - **Reemplaza en parte a:** [ADR-0019](ADR-0019-movimiento.md), en las reglas «Sin animaciones por scroll» y «Dentro de la marca». El resto de ADR-0019 sigue vigente.
 
 ## Contexto
