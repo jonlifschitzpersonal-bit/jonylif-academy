@@ -9,7 +9,7 @@ import {
   loadPublicKey,
   readBackupHeader,
 } from "@/server/backup/crypto";
-import { objectKeys, r2ConfigFromEnv, uploadBackup } from "@/server/backup/storage";
+import { intakeConfigFromEnv, objectKeys, uploadBackup } from "@/server/backup/storage";
 import { maintenanceEnabled, maintenanceResponse } from "@/server/maintenance";
 
 /** DEV-16, ADR-0021: copias cifradas, destino R2 y modo mantenimiento. Claves y datos sintéticos, sin red. */
@@ -75,20 +75,18 @@ describe("sobre cifrado de copias", () => {
   });
 });
 
-describe("destino R2", () => {
+describe("destino: Worker de recepción en R2", () => {
   const ENV = {
-    BACKUP_R2_ENDPOINT: `https://${"a".repeat(32)}.r2.cloudflarestorage.com`,
-    BACKUP_R2_BUCKET: "jonylif-academy-backups",
-    BACKUP_R2_ACCESS_KEY_ID: "AKIDPRUEBA",
-    BACKUP_R2_SECRET_ACCESS_KEY: "secreto-de-prueba",
+    BACKUP_INTAKE_URL: "https://jonylif-academy-backup-intake.cuenta.workers.dev",
+    BACKUP_INTAKE_TOKEN: "t".repeat(43),
   };
 
   it("sin variables no hay destino; a medias o con valores raros es un error", () => {
-    expect(r2ConfigFromEnv({})).toBeNull();
-    expect(() => r2ConfigFromEnv({ BACKUP_R2_BUCKET: "x" })).toThrow(/incompleto/);
-    expect(() => r2ConfigFromEnv({ ...ENV, BACKUP_R2_ENDPOINT: "http://otro.example" })).toThrow(/ENDPOINT/);
-    expect(() => r2ConfigFromEnv({ ...ENV, BACKUP_R2_BUCKET: "Mayus" })).toThrow(/bucket/);
-    expect(r2ConfigFromEnv(ENV)).toMatchObject({ bucket: "jonylif-academy-backups" });
+    expect(intakeConfigFromEnv({})).toBeNull();
+    expect(() => intakeConfigFromEnv({ BACKUP_INTAKE_URL: ENV.BACKUP_INTAKE_URL })).toThrow(/incompleto/);
+    expect(() => intakeConfigFromEnv({ ...ENV, BACKUP_INTAKE_URL: "http://otro.example" })).toThrow(/workers\.dev/);
+    expect(() => intakeConfigFromEnv({ ...ENV, BACKUP_INTAKE_TOKEN: "corto" })).toThrow(/43/);
+    expect(intakeConfigFromEnv(ENV)).toEqual({ url: ENV.BACKUP_INTAKE_URL, token: ENV.BACKUP_INTAKE_TOKEN });
   });
 
   it("diaria siempre; semanal solo los domingos UTC", () => {
@@ -100,24 +98,23 @@ describe("destino R2", () => {
     expect(() => objectKeys("../fuera", new Date())).toThrow();
   });
 
-  it("sube firmado (SigV4), sin pisar y sin filtrar la clave en errores", async () => {
-    const cfg = r2ConfigFromEnv(ENV)!;
-    const seen: Request[] = [];
-    const ok = (async (r: Request) => (seen.push(r), new Response(null, { status: 200 }))) as typeof fetch;
+  it("sube con el token y exige 201; los errores no llevan el token ni el cuerpo", async () => {
+    const cfg = intakeConfigFromEnv(ENV)!;
+    const seen: { url: string; init: RequestInit }[] = [];
+    const ok = (async (url: string, init: RequestInit) => (seen.push({ url, init }), new Response(null, { status: 201 }))) as unknown as typeof fetch;
     await uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1, 2, 3]), ok);
-    const req = seen[0]!;
-    expect(req.method).toBe("PUT");
-    expect(req.url).toBe(`${ENV.BACKUP_R2_ENDPOINT}/jonylif-academy-backups/daily/academy-staging-x.jlab`);
-    expect(req.headers.get("if-none-match")).toBe("*");
-    expect(req.headers.get("authorization")).toMatch(/^AWS4-HMAC-SHA256 Credential=AKIDPRUEBA\/\d{8}\/auto\/s3\/aws4_request/);
-    expect(req.headers.get("authorization")).not.toContain("secreto-de-prueba");
+    expect(seen[0]!.url).toBe(`${ENV.BACKUP_INTAKE_URL}/daily/academy-staging-x.jlab`);
+    expect(seen[0]!.init.method).toBe("PUT");
+    expect((seen[0]!.init.headers as Record<string, string>).authorization).toBe(`Bearer ${ENV.BACKUP_INTAKE_TOKEN}`);
 
-    const denied = (async () => new Response("<Error>secreto</Error>", { status: 412 })) as typeof fetch;
-    await expect(uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1]), denied)).rejects.toThrow(/^R2 rechazó la copia \(412\)$/);
+    const exists = (async () => new Response("secreto", { status: 412 })) as unknown as typeof fetch;
+    const err = await uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1]), exists).catch((e: Error) => e);
+    expect((err as Error).message).toBe("R2 rechazó la copia (412)");
+    const okButNotCreated = (async () => new Response(null, { status: 200 })) as unknown as typeof fetch;
+    await expect(uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1]), okButNotCreated)).rejects.toThrow(/200/);
     await expect(uploadBackup(cfg, "otro/x.jlab", new Uint8Array([1]), ok)).rejects.toThrow(/inválido/);
   });
 });
-
 describe("modo mantenimiento", () => {
   it("solo con MAINTENANCE_MODE=true", () => {
     expect(maintenanceEnabled({})).toBe(false);

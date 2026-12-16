@@ -15,7 +15,9 @@ if (!url) {
 }
 let env;
 try {
-  env = parseServerEnv({ ...process.env, DATABASE_URL: undefined });
+  // Solo para leer los límites. DATABASE_URL queda (la validación la exige con la captación prendida, DEV-16) pero
+  // no se usa: la conexión es la del rol de reporte.
+  env = parseServerEnv(process.env);
 } catch (e) {
   console.error((e as Error).message);
   process.exit(2);
