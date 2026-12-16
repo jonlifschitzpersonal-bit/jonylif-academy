@@ -124,6 +124,7 @@ export default function HomePage() {
         eyebrow={eyebrow("Instructor")}
         title={INSTRUCTOR.homeTitle}
         bio={INSTRUCTOR.homeBio}
+        full
       />
 
       <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Preguntas frecuentes" items={faqFor(HOME_FAQ, hasResources)} />

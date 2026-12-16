@@ -69,9 +69,23 @@ test.describe("inicio", () => {
 
   test("las cifras se presentan como programa previsto", async ({ page }) => {
     await page.goto("/");
-    const stats = page.getByRole("definition");
+    // Las del programa; la sección del instructor tiene las suyas (DEV-21).
+    const stats = page.locator("#formacion").getByRole("definition");
     await expect(stats).toHaveText(["04", "11", "55"]);
     await expect(page.getByText("Clases previstas")).toBeVisible();
+  });
+
+  test("sobre mí: foto, rol de especialista en automatización con IA y cifras del instructor (DEV-21)", async ({ page }) => {
+    await page.goto("/");
+    const about = page.locator("#sobre-mi");
+    await expect(about.getByRole("img", { name: "Retrato de Jonathan Lifschitz" })).toBeVisible();
+    await expect(about).toContainText("Especialista en automatización con inteligencia artificial");
+    await expect(about).not.toContainText(/Product Designer/i);
+    await expect(about.getByRole("definition")).toHaveText(["+65K", "+19K", "+10K"]);
+    // Carga diferida: al llegar a la sección, la foto se descarga y se muestra.
+    const img = about.locator("img");
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   });
 
   test("sin recursos aprobados: sin bloque de recursos ni pregunta sobre recursos", async ({ page }) => {
