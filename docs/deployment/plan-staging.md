@@ -122,7 +122,17 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 
 Tras A1, el §5 se concreta así: entrada por **Cloudflare Tunnel + Access** en vez de un vhost de Hestia (ADR-0018). Nada de esto se ejecuta sin aprobación.
 
-**Antes, en local (no necesita el VPS):** aprobado por el propietario el 2026-12-15. L1 y L2 hechos y probados en local. L3 escrito; L3 y L4 corren cuando el workflow esté en `main`.
+**Antes, en local (no necesita el VPS):** aprobado por el propietario el 2026-12-15. **L1 a L4 hechos** (PR #15 y #16):
+- **Primera corrida del workflow** (2026-12-16): falló en `check:artifacts`, porque el rastreo de Next copiaba `src/`, `scripts/` y `db/` al standalone. No se armó ni subió nada. Se corrigió el rastreo sin relajar el control (PR #16).
+- **Segunda corrida (run 49784562199, commit `15fc5462d23f`): PASS.**
+  - Release linux-x64: 1.527 archivos, 36,5 MiB. Los dos smokes pasan contra el artefacto arrancado.
+  - Paquete de 12,5 MB, SHA-256 `4554108fca58fcfd1398dc3246c99d3f9314b9e97533ab4b7493160886c68c58`, vence a las 24 h.
+- **Verificación local del artefacto descargado** (antes de cualquier transferencia, como en V4):
+  - SHA-256 del paquete OK;
+  - los 1.527 hashes del manifiesto OK;
+  - escaneo con los 53 marcadores, incluidos los del catálogo privado que no está en la CI: 0 hallazgos.
+  - Del peso, 18 MiB son `sharp-libvips` (librería de imágenes de Next para Linux).
+  - La copia queda en la carpeta privada de operación, fuera del repo. Para A2 se vuelve a construir desde el commit aprobado.
 - L1. Validación de Cloudflare Access en el origen (JWT, con pruebas), apagada fuera de staging.
 - L2. Empaquetado `standalone` con manifiesto y SHA-256, y control de artefacto.
 - L3. Workflow manual de build en Linux x64 (si se aprueba la opción (a) de la decisión 2).
