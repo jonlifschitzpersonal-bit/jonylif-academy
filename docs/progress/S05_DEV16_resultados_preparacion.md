@@ -1,4 +1,4 @@
-# Resultado DEV-16, etapas 1 y 2: copias, restauración, vuelta atrás, operación y gates
+# Resultado DEV-16, etapas 1, 2 y 3: copias, restauración, vuelta atrás, operación, gates y producción cerrada
 
 **Fecha:** 2026-12-16. **Rama:** `feat/DEV-16-respaldos`. **Sesión:** única, sin equipos ni subagentes.
 
@@ -157,4 +157,36 @@ Nada se abre al público: producción queda detrás de Access y en mantenimiento
 - RL-09: A4;
 - el resto, sin cambios: ver el [informe de gates](../deployment/release-gates-report.md).
 
-**DEV-16 sigue EN CURSO** hasta la etapa 3 y la decisión A4. **Siguiente:** aprobación de la etapa 3.
+**DEV-16 sigue EN CURSO** hasta la etapa 3 y la decisión A4. **Siguiente:** aprobación de la etapa 3 (aprobada ese mismo día: ver abajo).
+
+## Etapa 3: producción preparada y cerrada (2026-12-16)
+
+Aprobada por el propietario («si»). Producción quedó en `academia.jonathanlif.com.ar`: Access solo para el propietario, mantenimiento prendido y captación, entrega, novedades, analítica e indexación apagadas. Decisiones en [ADR-0021, actualización de la etapa 3](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-3-producción-preparada-y-cerrada).
+
+| # | Resultado |
+|---|---|
+| F0 | El lugar en Supabase Free se liberó: el proyecto viejo de `us-west-2` ya estaba pausado (no cuenta); el propietario borró otro proyecto suyo que ocupaba el segundo lugar |
+| F1 | El propietario creó el proyecto `jonylif-academy-produccion` (`sa-east-1`). Migraciones 0001 a 0006 con la referencia confirmada a mano (PR #36) y tres usuarios con permisos mínimos, comprobados ([backup-restore §6](../deployment/backup-restore.md)) |
+| F2 | El propietario creó la clave `academia-produccion` (solo envío). Está en `production.env` y en la carpeta de operaciones; nunca pasó por el chat ni por el repo |
+| F3 | Staging en `staging-academia.jonathanlif.com.ar` (Access, túnel y DNS, en ese orden, para no exponerlo nunca). `academia` apunta a `127.0.0.1:3001` con su propia app de Access. Todas las rutas piden login, salvo `robots.txt` (F5) |
+| F4 | Servicio `jonylif-academy-production` en `127.0.0.1:3001`, con exposición 3.0 en `systemd-analyze security`, más procesador de correos, copia diaria (06:45 UTC), estado operativo y vigía propios. El token de entrada de producción está en el Worker; cada token escribe solo lo de su entorno. El primer intento de instalación se deshizo solo por un control mal escrito del script; el segundo, PASS |
+| F5 | **No se apagó** el `robots.txt` gestionado de Cloudflare: es de toda la zona y cambiaría los otros sitios. `canonical`: correcto en las páginas dinámicas. Apareció el defecto D3 (indexación fijada al armar la release) |
+| F6 | Restauración de la copia de producción: 6 de 6 controles en 9,8 s. N → N-1 → N: 2,3 s y 1,9 s. Los 24 sitios con los mismos códigos antes y después; carga entre 0,3 y 0,6 ([runbook §8](../deployment/runbook-release-rollback.md)) |
+
+**Defectos:**
+- D3, abierto: `robots.txt`, sitemap y portada se generan al armar la release. Recomendación: generarlas al pedirlas, para que la misma release probada en staging sirva para producción. Va antes de A4.
+- El script de instalación tomó el `=` final de una clave base64 como variable vacía y se deshizo solo. Corregido en el script; no quedó nada a medias.
+- Riesgo corregido antes de que pasara: el script de actualización de staging podía borrar la release que usa producción. Ahora la respeta.
+
+**Archivos:**
+- PR #36: `scripts/lib/migrate.ts`, `scripts/db-migrate.ts` y `tests/unit/migrate.test.ts`.
+- Esta rama: ADR-0021 (actualización), `backup-restore.md`, `operations.md`, el runbook, el informe de gates, este informe y el backlog.
+- Fuera del repo (carpeta de operaciones, `dev16-etapa3/` y `produccion/`): conexiones, claves, unidades, el vigía de producción, los scripts, los registros y la línea base.
+
+**Pruebas:**
+- PASS: unitarias del migrador (6), lint, typecheck y la CI del PR #36; `npm run build`; todos los pasos de la tabla.
+- NOT RUN: un envío real desde producción (la captación está apagada hasta A4); el mantenimiento y la base caída en producción (mismo código que en staging, ya ensayado).
+
+**Gates:** RL-02, RL-03 y RL-05 en PASS también en producción cerrada. RL-04 parcial en producción. RL-08 en FAIL para abrir (D3 y la decisión sobre `robots.txt`). RL-06: falta la renovación del VPS. RL-09: A4.
+
+**DEV-16 sigue EN CURSO.** Siguiente: corregir D3 y decidir el `robots.txt` de Cloudflare. La etapa 4 (pedido A4) espera a que cierren los gates de función.

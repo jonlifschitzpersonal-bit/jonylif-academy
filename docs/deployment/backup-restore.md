@@ -2,7 +2,7 @@
 
 **Decisión:** [ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md). **Fecha:** 2026-12-16.
 
-**Estado:** etapa 1 (local) y etapa 2 (staging) hechas. Desde el 2026-12-16 staging se copia todos los días a R2, y una copia hecha por el VPS se restauró con 6 de 6 controles en PASS (§5). Producción es la etapa 3.
+**Estado:** etapa 1 (local) y etapa 2 (staging) hechas. Desde el 2026-12-16 staging se copia todos los días a R2, y una copia hecha por el VPS se restauró con 6 de 6 controles en PASS (§5). Producción, cerrada, se copia desde la etapa 3 (§6).
 
 ## 1. Qué se copia y qué no
 
@@ -75,3 +75,15 @@ La copia del ensayo, con datos sintéticos, sigue en `daily/` hasta que la borre
 **Primer intento fallido:** la primera copia en el VPS falló con «Nombre de copia inválido». La instalación se deshizo sola y el VPS quedó como antes. Se corrigió en el PR #34, se publicó la release `82ab4b33d46c` y se repitió todo.
 
 **RTO medido:** con una base chica, restaurar lleva unos 10 segundos, casi todo el arranque de PostgreSQL. Bajar la copia y preparar la máquina llevan minutos. No prueba el objetivo de 4 horas con volumen real: se vuelve a medir en cada ensayo mensual.
+
+## 6. Etapa 3 en producción cerrada (2026-12-16)
+
+| Paso | Resultado |
+|---|---|
+| Migraciones 0001 a 0006 en la base de producción, con `MIGRATION_TARGET=production` y la referencia del proyecto confirmada a mano (`MIGRATION_CONFIRM_REF`, PR #36) | PASS: 6 aplicadas; 14 tablas, todas con RLS |
+| Usuarios `academy_production` (app, 10 conexiones, 10 s), `academy_backup_production` y `academy_reporting_production` (2 conexiones) | PASS: ninguno es superusuario ni salta RLS. La app no crea tablas, no lee `auth.users`, no borra contactos ni cambia emails; el de copias no escribe |
+| Token de entrada propio de producción en el Worker | PASS: cada token escribe solo los nombres de su entorno (probado en los cuatro cruces, con un contenido que no es copia: 415 o 401, nada guardado) |
+| Copia desde el VPS (`jonylif-academy-production-backup`, diaria a las 06:45 UTC) | PASS: 0 filas, 1.531 bytes, `r2:daily`, 1,7 s |
+| Bajada de R2 y `db:restore-drill` | **PASS: 6 de 6 controles.** Descifrado 12 ms, PostgreSQL 9,2 s, migraciones 0,2 s, restauración 0,2 s; total 9,8 s. La bajada se borró al terminar |
+
+Producción usa el mismo par de claves que staging (`cf5e8de1c3f30c07`): una sola clave privada que guardar, fuera del VPS. La rotación está en el calendario de [operations §4](operations.md).

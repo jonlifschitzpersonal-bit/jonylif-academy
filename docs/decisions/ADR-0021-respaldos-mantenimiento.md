@@ -1,6 +1,6 @@
 # ADR-0021 — Copias de la base, restauración, modo mantenimiento y entrada de producción (DEV-16)
 
-- **Estado:** etapa 1 (local) y etapa 2 (staging) implementadas y ensayadas; ver la [actualización del 2026-12-16](#actualización-2026-12-16-etapa-2-en-staging). La etapa 3 necesita aprobación propia.
+- **Estado:** etapas 1 (local), 2 (staging) y 3 (producción cerrada) implementadas y ensayadas; ver las actualizaciones de la [etapa 2](#actualización-2026-12-16-etapa-2-en-staging) y de la [etapa 3](#actualización-2026-12-16-etapa-3-producción-preparada-y-cerrada). Abrir producción es A4.
 - **Fecha:** 2026-12-16.
 - **Contexto:**
   - S05_P05 §8 a §10: copias cifradas fuera del VPS, restauración en un destino descartable, vuelta atrás de código y configuración, y recuperación sin perder altas ni bajas.
@@ -101,3 +101,19 @@ La clave se generó sin frase de paso, porque el propietario pidió que todo lo 
 - Vive solo en la carpeta de operaciones del propietario (`backup-keys/`), fuera del repo y del VPS.
 - **Pendiente del propietario:** guardarla en su gestor de contraseñas.
 - Si quiere frase de paso, se genera un par nuevo con `BACKUP_KEY_PASSPHRASE` en su terminal y se cambia la clave pública del VPS. La clave vieja se guarda mientras haya copias cifradas con ella (28 días).
+
+## Actualización 2026-12-16: etapa 3, producción preparada y cerrada
+
+Aprobada por el propietario el 2026-12-16 («si»). Producción quedó en `academia.jonathanlif.com.ar`, detrás de Access, en mantenimiento y con todas las funciones apagadas. Resultados en [backup-restore §6](../deployment/backup-restore.md) y [runbook §8](../deployment/runbook-release-rollback.md).
+
+**Decisiones de esta etapa:**
+1. **Una app de Access por entorno.** Staging sigue con «Academia staging», ahora solo en `staging-academia`. Producción tiene «Academia producción», con su propia audiencia (`ACCESS_AUD`) y su propia política «Solo el propietario». Así, una credencial de una no sirve en el origen de la otra. La política vieja era de la app y no se podía compartir.
+2. **Migrar producción pide la referencia del proyecto escrita a mano** (`MIGRATION_CONFIRM_REF`, PR #36), además del host de Supabase y el certificado. Una URL equivocada no migra la base que no es.
+3. **Mismo árbol de releases, enlaces separados** (`current` y `current-production`). Actualizar staging nunca pisa ni borra la release de producción: el script de actualización lo controla.
+4. **Caché de Next separada:** la release enlaza `.next/cache` a `/var/cache/jonylif-academy`, y el servicio de producción ve ahí su propia carpeta (`BindPaths`). No comparte nada con staging.
+5. **El mismo par de claves de copias para los dos entornos.** Hay una sola clave privada que guardar. Los tokens de entrada sí son distintos: cada uno escribe solo los nombres de su entorno.
+6. **El `robots.txt` gestionado de Cloudflare no se tocó.** Es una opción de toda la zona `jonathanlif.com.ar`, no por hostname, y apagarla cambia el `robots.txt` de los otros sitios de la zona. Hoy se sirve antes de Access con `Allow: /`, pero todas las páginas piden login. Queda como decisión del propietario antes de A4 (RL-08).
+
+**Defecto D3 (abierto, antes de A4):** `robots.txt`, el sitemap y la portada se generan al armar la release, con `INDEXING_ENABLED` apagado. Prender el flag en el servidor da un resultado mezclado: el curso pasa a `index` con su `canonical` correcto, pero `robots.txt` sigue con `Disallow: /`, el sitemap vacío y la portada en `noindex`. Hay dos salidas: tratar la indexación como opción de armado, como la analítica, con un control que rechace un servidor distinto de su release; o generar esas rutas al pedirlas. Se decide y se corrige antes de abrir.
+
+**Lugar en Supabase:** el plan Free da 2 proyectos activos por persona, sumando todas sus organizaciones. El proyecto viejo de `us-west-2` ya estaba pausado (no cuenta); el lugar lo liberó el propietario borrando otro proyecto suyo.

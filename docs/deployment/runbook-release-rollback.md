@@ -2,7 +2,7 @@
 
 **Fuente:** S05_P05 §9 y §10; ADR-0018 y ADR-0021. **Fecha:** 2026-12-16.
 
-**Estado:** staging funciona así desde DEV-15. Producción todavía no existe: los nombres de producción de abajo son la propuesta de la etapa 3, y nada de esto autoriza abrirla (A4).
+**Estado:** staging funciona así desde DEV-15. Producción existe desde la etapa 3 (2026-12-16), **cerrada**: Access solo para el propietario, mantenimiento prendido y todas las funciones apagadas. Nada de esto autoriza abrirla (A4).
 
 ## 1. Reglas
 
@@ -14,15 +14,19 @@
 
 ## 2. Entornos
 
-| | Staging | Producción (propuesta de la etapa 3) |
+| | Staging | Producción (etapa 3, cerrada) |
 |---|---|---|
-| Hostname | `academia.jonathanlif.com.ar` → se muda a `staging-academia.jonathanlif.com.ar` | `academia.jonathanlif.com.ar` |
-| Entrada | Túnel + Access (solo el propietario) | Túnel, sin Access cuando se apruebe A4; antes, con Access |
+| Hostname | `staging-academia.jonathanlif.com.ar` (hasta el 2026-12-16 fue `academia`) | `academia.jonathanlif.com.ar` |
+| Entrada | Túnel + app de Access «Academia staging» (solo el propietario) | Túnel + app de Access «Academia producción», con su propia audiencia (solo el propietario). Sin Access recién con A4 |
 | Servicio | `jonylif-academy-staging`, `127.0.0.1:3000` | `jonylif-academy-production`, `127.0.0.1:3001` |
 | Configuración | `/etc/jonylif-academy/staging.env` | `/etc/jonylif-academy/production.env` |
-| Base | Supabase Free de staging (`sa-east-1`) | Supabase Free propio (`sa-east-1`), otra clave, otro rol |
-| Correo | Resend, clave `academia-staging` | Resend, clave propia de producción, mismo dominio verificado |
+| Base | Supabase Free de staging (`sa-east-1`) | Supabase Free propio (`sa-east-1`), con usuarios `academy_production`, `academy_backup_production` y `academy_reporting_production` |
+| Correo | Resend, clave `academia-staging` | Resend, clave `academia-produccion` (solo envío), mismo dominio verificado |
 | Releases | `/opt/jonylif-academy/releases/<commit>`, enlace `current` | Mismo árbol, con su propio enlace `current-production` |
+| Caché de Next | `/var/cache/jonylif-academy` | `/var/cache/jonylif-academy-production`, montada en la misma ruta solo para el servicio de producción |
+| Procesos | `jonylif-academy-{outbox,backup,ops-status,vigia}` | `jonylif-academy-production-{outbox,backup,ops-status,vigia}`; copia diaria a las 06:45 UTC |
+
+Como comparten el árbol de releases, actualizar staging **nunca** pisa ni borra la release a la que apunta `current-production` (lo controla el script de actualización desde la etapa 3).
 
 ## 3. Publicar una versión
 
@@ -93,3 +97,18 @@ Aprobados por el propietario («aprobado y hacelo todo vos»). Cada ensayo copi�
 Al terminar se borraron los datos sintéticos y los contadores de cuota que sumó el ensayo 5: staging quedó vacía.
 
 El cambio de configuración (§4) se ensayó con los ensayos 2, 3 y 5: copia `*.antes-e7`, cambio, reinicio y vuelta. La instalación de la copia programada también se deshizo sola de verdad, cuando falló la primera copia.
+
+## 8. Ensayos en producción cerrada (etapa 3, 2026-12-16)
+
+Aprobados por el propietario («si» a la etapa 3). Con la base vacía y producción cerrada.
+
+| # | Ensayo | Resultado | Tiempo |
+|---|---|---|---|
+| 1 | Instalación con vuelta automática | El primer intento se deshizo solo por un control mal escrito del propio script (tomó el `=` final de una clave base64 como variable vacía): no quedó nada instalado. Corregido, el segundo intento: PASS | Arranque en 1 s |
+| 2 | Primera corrida de cada proceso | Procesador de correos: sale sin enviar (mantenimiento). Estado operativo: base `up`, sin alertas. Copia: `backup.run`, 0 filas, 1.531 bytes, `r2:daily`. Vigía: sitio, estado y copias en ok | 1,7 s la copia |
+| 3 | Versión N (`82ab4b33d46c`) → N-1 (`3bfa9a1847bb`) → N, cambiando `current-production` | PASS: 403 sin credencial en cada paso; staging no se tocó | 2,3 s y 1,9 s |
+| 4 | Copia de producción bajada de R2 y restaurada | PASS: [backup-restore §6](backup-restore.md) | 9,8 s |
+| 5 | Desde afuera, sin login | PASS: página, curso, API, sitemap y JWT falso piden login. Excepción: `robots.txt` lo sirve Cloudflare antes de Access (RL-08) | — |
+| 6 | Línea base de los 24 sitios antes y después | PASS: mismos códigos (21 × 200, 2 × 301, 1 × 403). Tiempo medio 0,78 s antes; 0,96 s y 0,83 s en dos mediciones después (ruido de red). Carga entre 0,3 y 0,6. Sin unidades fallidas. Producción usa unos 45 MB | — |
+
+El modo mantenimiento y la base caída no se repitieron: es el mismo código que en staging (§7) y producción ya está en mantenimiento.
