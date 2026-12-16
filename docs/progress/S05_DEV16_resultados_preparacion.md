@@ -1,4 +1,4 @@
-# Resultado DEV-16, etapa 1: copias, restauración, vuelta atrás, operación y gates
+# Resultado DEV-16, etapas 1 y 2: copias, restauración, vuelta atrás, operación y gates
 
 **Fecha:** 2026-12-16. **Rama:** `feat/DEV-16-respaldos`. **Sesión:** única, sin equipos ni subagentes.
 
@@ -83,3 +83,78 @@ Cada paso con su vuelta atrás. Nada de esto toca otros sitios.
 **DEV-16 no está terminado:** sigue EN CURSO hasta las etapas 2 y 3 y la decisión A4.
 
 **Siguiente:** aprobación de la etapa 2.
+
+---
+
+## Etapa 2 (staging), 2026-12-16
+
+**Aprobación:** «aprobado y hacelo todo vos» (E1 a E7). **PRs:** #33 (Worker de entrada y `ops:status` con la captación prendida), #34 (nombre de las copias) y el de esta documentación. **Release en staging:** `82ab4b33d46c`.
+
+### Qué se hizo
+
+| # | Operación | Resultado |
+|---|---|---|
+| E1 | Par de claves RSA-4096 en la carpeta de operaciones, huella `cf5e8de1c3f30c07`, **sin frase de paso** | Hecho. Pendiente tuyo: guardar la clave privada en tu gestor |
+| E2 | Bucket `jonylif-academy-backups` con ciclo de vida, y un **Worker que solo escribe** en vez del token S3: la sesión de Cloudflare no podía crear tokens. Con el Worker, el VPS ni siquiera puede leer las copias ([ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-2-en-staging)) | Hecho y sondeado desde afuera |
+| E3 | Migración 0006 en staging; roles `academy_backup_staging` y `academy_reporting_staging` (2 conexiones cada uno, sin `BYPASSRLS`) | Hecho |
+| E4 | Releases `3bfa9a1847bb` y `82ab4b33d46c`, con el procedimiento de siempre: SHA-256, manifiesto con 0 diferencias y escaneo de marcadores con 0 hallazgos | Hecho |
+| E5 | `backup.env` y `ops.env` (0640), clave pública, unidad de copias (CPU 20 %, 384 MB) y timer diario a las 06:30 UTC | Hecho. Copia real: 180 filas, 8 KB, 2,0 s |
+| E6 | Vigía cada 5 min (sitio, estado operativo y copias) con aviso a Telegram | Hecho y ensayado |
+| E7 | Ensayos con tiempos y línea base de los 24 sitios | 7 de 7 en PASS ([runbook §7](../deployment/runbook-release-rollback.md)) |
+
+**Cambio respecto de lo aprobado:** la unidad de copias tiene 384 MB de tope en vez de 256. La copia se arma y se cifra en memoria, y 256 dejaba poco margen para cuando haya datos. El tope de CPU (20 %) quedó igual.
+
+### Defectos encontrados por los ensayos
+
+1. **La primera copia en el VPS falló** porque el control de nombres no aceptaba la hora en mayúsculas. Las pruebas usaban un nombre inventado. La instalación se deshizo sola; se corrigió en el PR #34 con una prueba que lleva el nombre real por todo el camino.
+2. **El vigía no veía las alertas del estado operativo:** systemd informa 0 cuando la salida está declarada como aceptable, y borra el identificador de la corrida al terminar. Con la base caída decía «ok». Ahora lee la salida de esa corrida.
+   - Durante la corrección te llegó **un aviso falso** («ops:status no pudo correr»), cerrado con su recuperación.
+   - **Avisos de Telegram de hoy:** el de prueba de la instalación; el falso y su recuperación; el de la base inaccesible y su recuperación; y el del correo rechazado y su recuperación. Todos son de los ensayos.
+
+### Pruebas
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`npm test`) | PASS: 307 |
+| CI `verify` de los PRs #33 y #34 | PASS |
+| Workflow de release `82ab4b33d46c` (smokes, mantenimiento y procesos del servidor desde el artefacto) | PASS |
+| Copia real y restauración de esa copia (RL-02) | PASS: 6 de 6 controles, 10,2 s ([backup-restore §5](../deployment/backup-restore.md)) |
+| N → N-1 → N, mantenimiento, base inaccesible, correo rechazado y avisos (RL-03 y RL-05) | PASS |
+| 24 sitios antes y después | PASS: mismos códigos; tiempo medio 1,12 s antes y 1,07 s después |
+| `npm run check` completo en esta rama (solo documentación) | NOT RUN: los cambios de código se verificaron en los PRs #33 y #34 |
+| Base inaccesible desde la web de staging | NOT RUN: Access no deja llegar a los formularios sin login. El comportamiento está cubierto por las pruebas E2E de DEV-10 |
+
+Staging quedó vacía, con la configuración igual a la de antes. Las dos unidades fallidas que quedaban de la prueba A3 de DEV-15 se limpiaron (`reset-failed`).
+
+## Etapa 3: lo que pido aprobar (producción preparada y cerrada)
+
+Nada se abre al público: producción queda detrás de Access y en mantenimiento, con todos los flags apagados, hasta A4.
+
+| # | Operación | Quién | Vuelta atrás |
+|---|---|---|---|
+| F0 | Borrar el proyecto Supabase de `us-west-2`, para liberar el lugar | **Vos** | — |
+| F1 | Proyecto Supabase Free de producción en São Paulo, en tu cuenta personal; migraciones 0001 a 0006; roles de app, copias y reporte | Yo, con la conexión local | Borrar el proyecto |
+| F2 | Clave de Resend propia de producción, solo de envío, en el mismo dominio | Vos desde el panel, o yo si me das acceso | Revocar la clave |
+| F3 | Cloudflare: staging pasa a `staging-academia.jonathanlif.com.ar` (DNS, túnel y Access), y `academia.jonathanlif.com.ar` apunta a producción, también detrás de Access, solo para vos | Yo | Volver la configuración del túnel y de Access a la copia |
+| F4 | VPS: servicio de producción en su propio puerto, con `MAINTENANCE_MODE=true` y la captación apagada; procesador de correos, copias y vigía propios; token de entrada de producción en el Worker | Yo | `systemctl disable --now` y borrar archivos |
+| F5 | Apagar el `robots.txt` gestionado de Cloudflare para el hostname de producción; comprobar `canonical` y sitemap (RL-08) | Yo | Volver a prenderlo |
+| F6 | Ensayos en producción cerrada: copia y restauración, mantenimiento y vuelta atrás. Línea base de los 24 sitios antes y después | Yo | Como en la etapa 2 |
+
+**Me detengo si** el panel o algún sitio cambia su respuesta, si la carga sube de forma sostenida o si algo se sale de esta lista.
+
+## Cierre de la etapa 2
+
+**Archivos:**
+- PR #33: `workers/backup-intake/worker.js`, `src/server/backup/storage.ts`, `scripts/db-backup.ts` y `scripts/ops-status.ts`, con sus pruebas;
+- PR #34: `src/server/backup/storage.ts`, `scripts/db-backup.ts` y las dos pruebas;
+- esta rama: ADR-0021 (actualización), `backup-restore.md`, `operations.md`, el runbook, el informe de gates, este informe y el backlog.
+- Fuera del repo (carpeta de operaciones): claves, `*.env`, unidades, el vigía, los scripts de instalación y de ensayo, y los registros.
+
+**Gates:**
+- RL-02, RL-03 y RL-05: PASS en staging;
+- RL-06: tuyo (renovación del VPS y proyecto de `us-west-2`);
+- RL-04 y RL-08 de producción: etapa 3;
+- RL-09: A4;
+- el resto, sin cambios: ver el [informe de gates](../deployment/release-gates-report.md).
+
+**DEV-16 sigue EN CURSO** hasta la etapa 3 y la decisión A4. **Siguiente:** aprobación de la etapa 3.

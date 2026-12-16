@@ -76,13 +76,20 @@ Si se filtró algo (un enlace, una clave, un archivo): revocar enlaces, rotar la
 | Otro sitio afectado | Monitor de sitios del VPS, o la línea base | Revertir solo lo de la academia (§4) y comparar con la línea base |
 | VPS sin memoria | Alarma de presión del VPS | La academia tiene sus topes (`MemoryMax`); si es la causa, bajar sus límites o pasar a mantenimiento |
 
-## 7. Ensayos pendientes (etapa 2, con aprobación)
+## 7. Ensayos en staging (etapa 2, 2026-12-16)
 
-En staging, con tiempos medidos:
-1. Volver de la versión N a la N-1, y de nuevo a la N.
-2. Mantenimiento prendido y apagado.
-3. Base inaccesible (credencial inválida por unos minutos, con vuelta automática) y correo rechazado (clave inválida).
-4. Copia programada y restauración real en una base descartable.
-5. Comparar contra la línea base de los sitios del VPS.
+Aprobados por el propietario («aprobado y hacelo todo vos»). Cada ensayo copió la configuración antes y la restauró al final, con una comparación byte a byte.
 
-El resultado va a [backup-restore.md](backup-restore.md) y al informe de DEV-16.
+| # | Ensayo | Resultado | Tiempo |
+|---|---|---|---|
+| 1 | Versión N (`82ab4b33d46c`) → N-1 (`3bfa9a1847bb`) → N, cambiando `current` y reiniciando | PASS: 403 sin credencial en cada paso | 2,3 s y 2,0 s hasta responder |
+| 2 | Mantenimiento prendido y apagado | PASS. Sin login sigue el 403 (Access va primero). La misma release sin Access da 503 en página y API, con el texto de mantenimiento. El procesador de correos no envía («Modo mantenimiento: no se envían correos») | 1,9 s prender y 1,9 s apagar |
+| 3 | Base inaccesible para el procesador (credencial inválida) | PASS: sale con error `28P01`, sin datos; con la credencial buena vuelve a funcionar | Inmediato |
+| 4 | Base inaccesible para el estado operativo → aviso | PASS después de corregir el vigía (ADR-0021, actualización): «La base no responde.» llegó a Telegram en la 2.ª corrida y la recuperación avisó sola | Con el timer: entre 5 y 10 min |
+| 5 | Correo rechazado: clave de Resend inválida, con un alta sintética `@example.test` y el procesador programado frenado | PASS: Resend rechazó (`validation_error`); el correo quedó `failed`, sin contenido cifrado y sin reintento; «1 correo(s) fallaron en las últimas 24 h.» llegó a Telegram. No salió ningún correo | 2,8 s el procesador |
+| 6 | Copia programada y restauración real | PASS: [backup-restore §5](backup-restore.md) | 2,0 s la copia; 10,2 s el ensayo |
+| 7 | Línea base de los 24 sitios del VPS antes y después | PASS: mismos códigos en los 24 (21 × 200, 2 × 301, 1 × 403). Tiempo medio 1,12 s antes y 1,07 s después. Carga entre 0,3 y 1,1. Sin unidades fallidas | — |
+
+Al terminar se borraron los datos sintéticos y los contadores de cuota que sumó el ensayo 5: staging quedó vacía.
+
+El cambio de configuración (§4) se ensayó con los ensayos 2, 3 y 5: copia `*.antes-e7`, cambio, reinicio y vuelta. La instalación de la copia programada también se deshizo sola de verdad, cuando falló la primera copia.
