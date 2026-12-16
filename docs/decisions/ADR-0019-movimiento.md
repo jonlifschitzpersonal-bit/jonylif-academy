@@ -1,6 +1,7 @@
 # ADR-0019 — Movimiento en el sitio: principios y prototipo
 
 - **Fecha:** 2026-12-16 · **Estado:** aprobada por el propietario («pasalo todo al sitio real», 2026-12-16), implementada · **Ticket:** DEV-19, pedido del propietario fuera del backlog del handoff
+- **Reemplazada en parte por:** [ADR-0020](ADR-0020-scroll-portada.md) (2026-12-16), en las reglas «Sin animaciones por scroll» y «Dentro de la marca», y en el ciclo automático de la metodología.
 
 ## Contexto
 El propietario ve el sitio «muy simple, muy estático» y pidió más dinamismo: efectos y animaciones. El handoff no define movimiento; solo exige respetar «reducir movimiento». Hoy el sitio tiene una sola transición, la de color de los botones.

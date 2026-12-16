@@ -9,12 +9,15 @@ export function EditorialSection({
   eyebrow,
   title,
   tone = "light",
+  titleLabel,
   children,
 }: {
   id: string;
   eyebrow: string;
   title: ReactNode;
   tone?: "light" | "dark";
+  /** Texto del título cuando `title` va partido en letras (RevealText, que queda oculto para lectores). */
+  titleLabel?: string;
   children?: ReactNode;
 }) {
   const titleId = `${id}-titulo`;
@@ -23,7 +26,9 @@ export function EditorialSection({
       <div className="wrap stack">
         <div className="stack">
           <p className="eyebrow">{eyebrow}</p>
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId} aria-label={titleLabel}>
+            {title}
+          </h2>
         </div>
         {children}
       </div>
