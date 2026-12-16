@@ -499,6 +499,7 @@
   }
 
   .portrait-role {
+    text-wrap: balance;
     font-size: 14px;
     color: var(--copper-ink);
   }
@@ -1164,6 +1165,13 @@
     margin: 4px 0 0;
   }
 
+  /* Textos cortos: repartidos parejo, sin palabra sola en la última línea. */
+  :is(.card, .method-step, .hero) p,
+  .curriculum li,
+  .stats dt {
+    text-wrap: balance;
+  }
+
   /* ---------- Escena de scroll de la portada (DEV-20, ADR-0020) ---------- */
 
   /* Brillo de cobre: canvas de 96×60 estirado a la ventana, detrás de todo (HomeScroll). */
@@ -1187,6 +1195,17 @@
     min-height: calc(100svh - 88px);
     display: grid;
     align-content: center;
+  }
+
+  /* Título de la portada siempre en dos líneas («Aprende a construir con / inteligencia artificial.»): el tamaño se
+     ajusta al ancho de la columna (12cqi) para que «inteligencia artificial.» entre entera, con el tope del token. */
+  .home-stage .hero .stack {
+    container-type: inline-size;
+  }
+
+  .home-stage .hero h1 {
+    max-width: none;
+    font-size: min(var(--type-h1), 12cqi);
   }
 
   /* Sobre el centro del brillo el gris cálido da 3,2:1; el texto chico del hero pasa al color de texto (8,5:1). */

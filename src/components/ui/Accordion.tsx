@@ -1,3 +1,4 @@
+import { keepShortWords } from "@/content/typography";
 import type { ReactNode } from "react";
 
 export type AccordionItem = { id: string; title: ReactNode; content: ReactNode; initiallyOpen?: boolean };
@@ -14,7 +15,7 @@ export function Accordion({ items, headingLevel = 3 }: { items: AccordionItem[];
         <details key={item.id} id={item.id} open={item.initiallyOpen}>
           <summary>
             <Heading className="accordion-title">
-              {item.title}
+              {typeof item.title === "string" ? keepShortWords(item.title) : item.title}
             </Heading>
           </summary>
           <div className="accordion-body">{item.content}</div>

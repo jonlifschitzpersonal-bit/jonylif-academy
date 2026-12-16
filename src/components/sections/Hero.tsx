@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Illustration } from "@/components/art/Illustration";
 import type { IllustrationName } from "@/components/art/illustrations";
+import { keepShortWords } from "@/content/typography";
 import { RevealText, revealLabel, type RevealSegment } from "@/components/motion/RevealText";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -63,7 +64,7 @@ export function Hero({
             </h1>
           ) : (
             <h1 id="hero-title" tabIndex={-1} className="enter" style={enterDelay(90)}>
-              {title}
+              {typeof title === "string" ? keepShortWords(title) : title}
             </h1>
           )}
           <p className="hero-lead enter" style={enterDelay(360)}>

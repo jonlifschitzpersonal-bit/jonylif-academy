@@ -67,7 +67,8 @@ test.describe("inicio", () => {
   test("orden del prototipo y CTA principal hacia la formación", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Aprende a construir con inteligencia artificial.");
-    const h2 = await page.locator("main h2").allInnerTexts();
+    // Orden y contenido de los títulos; los saltos de línea (p. ej. «Claude Code:» / «De Cero a Experto», DEV-21) no cuentan.
+    const h2 = (await page.locator("main h2").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
     expect(h2).toEqual([
       "Claude Code: De Cero a Experto",
       "De las ideas a proyectos reales.",
@@ -98,13 +99,15 @@ test.describe("inicio", () => {
     await expect(about).toContainText("Especialista en automatización con inteligencia artificial");
     await expect(about).not.toContainText(/Product Designer/i);
     await expect(about.getByRole("definition")).toHaveText(["+65K", "+19K", "+10K"]);
-    // Cada mención de Udemy y YouTube es un enlace a su perfil, en pestaña nueva y avisado.
-    const text = await about.innerText();
+    // En la biografía, cada mención de Udemy y YouTube es un enlace a su perfil, en pestaña nueva y avisado. Las
+    // etiquetas de las cifras van sin enlace (pedido del propietario).
+    await expect(about.locator("dl a")).toHaveCount(0);
+    const text = (await about.locator(".stack > p").allInnerTexts()).join(" ");
     const mentions = (text.match(/Udemy|YouTube/g) ?? []).length;
     const udemy = about.getByRole("link", { name: "Udemy (se abre en una pestaña nueva)" });
     const youtube = about.getByRole("link", { name: "YouTube (se abre en una pestaña nueva)" });
     expect((await udemy.count()) + (await youtube.count())).toBe(mentions);
-    expect(mentions).toBeGreaterThanOrEqual(5);
+    expect(mentions).toBeGreaterThanOrEqual(2);
     for (const l of await udemy.all()) await expect(l).toHaveAttribute("href", OWNER_PROFILES[0]!);
     for (const l of await youtube.all()) await expect(l).toHaveAttribute("href", OWNER_PROFILES[1]!);
     // Carga diferida: al llegar a la sección, la foto se descarga y se muestra.
