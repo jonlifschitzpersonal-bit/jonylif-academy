@@ -88,7 +88,7 @@ test.describe("inicio", () => {
     await page.goto("/");
     // Las del programa; la sección del instructor tiene las suyas (DEV-21).
     const stats = page.locator("#formacion").getByRole("definition");
-    await expect(stats).toHaveText(["04", "11", "55"]);
+    await expect(stats).toHaveText(["4", "11", "55"]);
     await expect(page.getByText("Clases previstas")).toBeVisible();
   });
 

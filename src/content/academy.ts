@@ -17,7 +17,7 @@ export const COURSE = {
 } as const;
 
 export const PLANNED_STATS = [
-  { value: "04", label: "Niveles" },
+  { value: "4", label: "Niveles" },
   { value: "11", label: "Módulos" },
   { value: "55", label: "Clases previstas" },
 ];
