@@ -3,7 +3,9 @@
  * con lock de sesión y checksum: una migración ya aplicada no puede cambiar. No hay "down" ni reset aquí.
  * Guarda: por defecto solo se migra una base local desechable (ADR-0010). Staging (DEV-15, A3, aprobado por el
  * propietario el 2026-12-16) se pide explícitamente con `target: "staging"`: solo un host de Supabase y con TLS
- * verificado contra su certificado raíz (`caFile`). Producción no está habilitada.
+ * verificado contra su certificado raíz (`caFile`). Producción (DEV-16 etapa 3, aprobada por el propietario el
+ * 2026-12-16) pide además `confirmRef`: la referencia del proyecto escrita a mano, que tiene que coincidir con la de
+ * la URL. Así una URL equivocada (por ejemplo la de staging) no migra la base que no es.
  */
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
@@ -29,14 +31,14 @@ export function loadMigrations(dir: string): Migration[] {
   });
 }
 
-export type MigrateTarget = "local" | "staging";
-export type MigrateOptions = { target?: MigrateTarget; caFile?: string | undefined };
+export type MigrateTarget = "local" | "staging" | "production";
+export type MigrateOptions = { target?: MigrateTarget; caFile?: string | undefined; confirmRef?: string | undefined };
 
 /**
  * Staging: host de Supabase (`*.supabase.com`, `*.supabase.co`) y certificado raíz en una ruta absoluta.
  * Lanza sin incluir credenciales en el mensaje.
  */
-export function assertStagingDatabase(url: string, caFile: string | undefined): void {
+export function assertStagingDatabase(url: string, caFile: string | undefined, label = "staging"): void {
   let host: string;
   try {
     host = new URL(url).hostname;
@@ -44,10 +46,36 @@ export function assertStagingDatabase(url: string, caFile: string | undefined): 
     throw new Error("URL de base de datos inválida");
   }
   if (!/\.supabase\.(com|co)$/.test(host)) {
-    throw new Error(`Migración de staging rechazada: el host "${host}" no es de Supabase`);
+    throw new Error(`Migración de ${label} rechazada: el host "${host}" no es de Supabase`);
   }
   if (!caFile || !isAbsolute(caFile)) {
-    throw new Error("Migración de staging rechazada: falta el certificado raíz (ruta absoluta en MIGRATION_CA_FILE)");
+    throw new Error(`Migración de ${label} rechazada: falta el certificado raíz (ruta absoluta en MIGRATION_CA_FILE)`);
+  }
+}
+
+/** Referencia del proyecto Supabase: usuario `postgres.<ref>` del pooler o host `db.<ref>.supabase.co`. */
+export function supabaseProjectRef(url: string): string | undefined {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return undefined;
+  }
+  const fromUser = /^[a-z_]+\.([a-z0-9]{20})$/.exec(decodeURIComponent(u.username));
+  if (fromUser) return fromUser[1];
+  return /^db\.([a-z0-9]{20})\.supabase\.co$/.exec(u.hostname)?.[1];
+}
+
+/**
+ * Producción: lo mismo que staging y, además, `confirmRef` igual a la referencia del proyecto de la URL.
+ * Lanza sin incluir credenciales en el mensaje.
+ */
+export function assertProductionDatabase(url: string, caFile: string | undefined, confirmRef: string | undefined): void {
+  assertStagingDatabase(url, caFile, "producción");
+  const ref = supabaseProjectRef(url);
+  if (!ref) throw new Error("Migración de producción rechazada: la URL no dice de qué proyecto es");
+  if (!confirmRef || confirmRef !== ref) {
+    throw new Error("Migración de producción rechazada: MIGRATION_CONFIRM_REF no coincide con el proyecto de la URL");
   }
 }
 
@@ -71,11 +99,12 @@ export async function migrate(
 ): Promise<{ applied: string[]; skipped: string[] }> {
   const target = opts.target ?? "local";
   if (target === "staging") assertStagingDatabase(url, opts.caFile);
+  else if (target === "production") assertProductionDatabase(url, opts.caFile, opts.confirmRef);
   else assertLocalDatabase(url);
   const migrations = loadMigrations(dir);
   const client = new pg.Client({
     connectionString: url,
-    ...(target === "staging" ? { ssl: { rejectUnauthorized: true, ca: readFileSync(opts.caFile!, "utf8") } } : {}),
+    ...(target !== "local" ? { ssl: { rejectUnauthorized: true, ca: readFileSync(opts.caFile!, "utf8") } } : {}),
   });
   await client.connect();
   const applied: string[] = [];
