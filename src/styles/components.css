@@ -1187,9 +1187,9 @@
     will-change: transform;
   }
 
-  /* Texto que se revela letra por letra (RevealText). En reposo, todo visible. */
+  /* Texto que se revela letra por letra (RevealText). En reposo, todo visible. Las palabras quedan en línea (no
+     inline-block): con inline-block, WebKit pierde el espacio en el salto de línea («DeCero») al copiar o leer. */
   .reveal-word {
-    display: inline-block;
     white-space: nowrap;
   }
 

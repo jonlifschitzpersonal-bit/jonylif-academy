@@ -37,7 +37,7 @@ test.describe("movimiento de la portada", () => {
     // La frase no queda fija ni ocupa tres pantallas: es un bloque normal.
     expect(await page.locator(".statement-pin").evaluate((el) => getComputedStyle(el).position)).toBe("static");
     // Al bajar, nada se mueve ni cambia de color.
-    await page.mouse.wheel(0, 2500);
+    await page.evaluate(() => window.scrollTo(0, 2500));
     await page.waitForTimeout(500);
     const after = await page.evaluate(() => ({
       running: document.getAnimations().filter((a) => a.playState === "running").length,

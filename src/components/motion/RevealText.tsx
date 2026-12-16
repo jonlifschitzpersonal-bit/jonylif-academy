@@ -20,7 +20,7 @@ export function revealLabel(segments: RevealSegment[]) {
  * Accesibilidad: la versión partida en letras va oculta, porque algunos lectores leen letra por letra los spans
  * sueltos. El texto entero lo da quien la usa: `aria-label` en un título, o `srOnly` para un párrafo.
  * Sin JS o con «reducir movimiento», las letras se ven completas: el estado en reposo es el final.
- * Las palabras van en spans `nowrap`, así la línea nunca se corta a mitad de palabra. `\n` es un salto de línea que
+ * Las palabras van en spans `nowrap` (en línea, no inline-block), así la línea nunca se corta a mitad de palabra. `\n` es un salto de línea que
  * en pantallas angostas se oculta (clase `reveal-br`), y le sigue un espacio para que las palabras no se peguen.
  */
 export function RevealText({
