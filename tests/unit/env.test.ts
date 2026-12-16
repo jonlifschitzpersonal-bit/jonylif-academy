@@ -174,4 +174,12 @@ describe("parseServerEnv", () => {
     expect(parseServerEnv({ TRUSTED_IP_HEADER: "X-Real-IP" }).TRUSTED_IP_HEADER).toBe("x-real-ip");
     expect(() => parseServerEnv({ TRUSTED_IP_HEADER: "x real ip" })).toThrow(/TRUSTED_IP_HEADER/);
   });
+
+  it("DEV-15 A3: el certificado raíz de la base va en una ruta absoluta", () => {
+    expect(parseServerEnv({}).DATABASE_CA_FILE).toBeUndefined();
+    expect(parseServerEnv({ DATABASE_CA_FILE: "/etc/jonylif-academy/supabase-ca.crt" }).DATABASE_CA_FILE).toBe(
+      "/etc/jonylif-academy/supabase-ca.crt",
+    );
+    expect(() => parseServerEnv({ DATABASE_CA_FILE: "supabase-ca.crt" })).toThrow(/DATABASE_CA_FILE/);
+  });
 });

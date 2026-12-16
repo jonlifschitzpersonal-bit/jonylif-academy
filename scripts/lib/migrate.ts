@@ -1,12 +1,13 @@
 /**
  * Migrador SQL mínimo (DEV-08). Aplica db/migrations/*.sql en orden, cada archivo en su propia transacción,
  * con lock de sesión y checksum: una migración ya aplicada no puede cambiar. No hay "down" ni reset aquí.
- * Guarda: en esta etapa solo se migra una base local desechable (ADR-0010). Staging/producción llegan en DEV-15
- * con credencial de migración propia y aprobación.
+ * Guarda: por defecto solo se migra una base local desechable (ADR-0010). Staging (DEV-15, A3, aprobado por el
+ * propietario el 2026-12-16) se pide explícitamente con `target: "staging"`: solo un host de Supabase y con TLS
+ * verificado contra su certificado raíz (`caFile`). Producción no está habilitada.
  */
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import pg from "pg";
 
 export const MIGRATION_FILE_RE = /^(\d{4})_[a-z0-9_]+\.sql$/;
@@ -28,6 +29,28 @@ export function loadMigrations(dir: string): Migration[] {
   });
 }
 
+export type MigrateTarget = "local" | "staging";
+export type MigrateOptions = { target?: MigrateTarget; caFile?: string | undefined };
+
+/**
+ * Staging: host de Supabase (`*.supabase.com`, `*.supabase.co`) y certificado raíz en una ruta absoluta.
+ * Lanza sin incluir credenciales en el mensaje.
+ */
+export function assertStagingDatabase(url: string, caFile: string | undefined): void {
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    throw new Error("URL de base de datos inválida");
+  }
+  if (!/\.supabase\.(com|co)$/.test(host)) {
+    throw new Error(`Migración de staging rechazada: el host "${host}" no es de Supabase`);
+  }
+  if (!caFile || !isAbsolute(caFile)) {
+    throw new Error("Migración de staging rechazada: falta el certificado raíz (ruta absoluta en MIGRATION_CA_FILE)");
+  }
+}
+
 /** Solo bases locales: localhost, 127.0.0.1 o ::1. Lanza sin incluir credenciales en el mensaje. */
 export function assertLocalDatabase(url: string): void {
   let host: string;
@@ -41,10 +64,19 @@ export function assertLocalDatabase(url: string): void {
   }
 }
 
-export async function migrate(url: string, dir: string): Promise<{ applied: string[]; skipped: string[] }> {
-  assertLocalDatabase(url);
+export async function migrate(
+  url: string,
+  dir: string,
+  opts: MigrateOptions = {},
+): Promise<{ applied: string[]; skipped: string[] }> {
+  const target = opts.target ?? "local";
+  if (target === "staging") assertStagingDatabase(url, opts.caFile);
+  else assertLocalDatabase(url);
   const migrations = loadMigrations(dir);
-  const client = new pg.Client({ connectionString: url });
+  const client = new pg.Client({
+    connectionString: url,
+    ...(target === "staging" ? { ssl: { rejectUnauthorized: true, ca: readFileSync(opts.caFile!, "utf8") } } : {}),
+  });
   await client.connect();
   const applied: string[] = [];
   const skipped: string[] = [];
