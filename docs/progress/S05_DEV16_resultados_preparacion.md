@@ -201,4 +201,10 @@ Aprobado por el propietario («si»). La indexación se decide al arrancar el se
 - PASS: `npm run check` completo: lint, secretos, tipos, 308 unitarias, 117 de base, build, artefactos, los cuatro smokes (indexación nueva: 13 de 13; contra el código anterior, 5 fallas) y E2E (262 en Chromium y 920 en Firefox, WebKit y móvil).
 - Una primera versión armaba también la ficha de recursos al pedirla: la E2E de WebKit falló de forma reproducible en el 404 de recursos (5 de 6) y la ficha volvió a armarse de antemano.
 
-**Staging:** se publica la release nueva solo en staging. Producción sigue en `82ab4b33d46c` hasta una aprobación propia.
+**Staging (2026-12-16):** release `0253e5898df3` (workflow manual, run 49927030042), con los cuatro smokes sobre el artefacto exacto, incluido el de indexación. Verificada en local: SHA-256, 2.349 archivos sin diferencias con el manifiesto, 53 marcadores del catálogo privado sin hallazgos y procesos idénticos a git.
+- Publicada **solo en staging**: arrancó en 1 s con 403 sin credencial. Página, curso y `robots.txt` responden con `X-Robots-Tag: noindex, nofollow`, que ahora pone el proxy.
+- Producción sigue en `82ab4b33d46c`, sin reiniciar. El script respetó su release. Se borró `3bfa9a1847bb`, la anterior de staging; su paquete sigue en la carpeta de operaciones.
+- Los 24 sitios, con los mismos códigos antes y después; carga 0,7.
+- Observación: cada reinicio deja en el registro «Failed with result 'exit-code'», porque Node sale con 143 al recibir la señal de parada. Ya pasaba antes; se puede silenciar con `SuccessExitStatus=143`.
+
+Producción pasa a esta release solo con una aprobación propia.
