@@ -263,7 +263,9 @@ Aprobado por el propietario el 2026-12-16 («si» al plan de 5 pasos y «si» a 
 - Reversión: `systemctl disable --now jonylif-academy-outbox.timer` y borrar las dos unidades.
 
 **Pendiente de A3:**
-- Advisors de Supabase (seguridad y rendimiento): los corre el propietario desde el panel, porque la conexión de herramientas de esta sesión es la cuenta de la empresa.
+- ~~Advisors de Supabase~~ Corridos por el propietario desde el panel el 2026-12-16:
+  - **Seguridad:** 0 errores y 2 avisos `function_search_path_mutable`. Se corrigieron con la migración 0005 (PR #29), aplicada en staging, más una prueba que lo exige para toda función del esquema.
+  - **Rendimiento:** 0 errores, 0 avisos y 7 sugerencias informativas (claves foráneas sin índice propio e índices aún sin uso). Con tablas casi vacías no cambian nada. Se revisan antes de producción con tráfico real.
 - Confirmación y baja con correo real (gate Resend).
 - Borrar el proyecto de `us-west-2` (lo hace el propietario).
 - La política de conservación de datos sigue pendiente (gate Legal): hasta entonces, solo altas de prueba.
