@@ -90,8 +90,12 @@ async function round(label: string, env: Record<string, string>, expected: numbe
     });
     report(api.status === expected, `[${label}] POST /api/intents -> ${api.status}, esperado ${expected}`);
   } finally {
+    // Esperar a que el proceso termine de verdad: la ronda siguiente usa el mismo puerto, y si el servidor anterior
+    // sigue vivo responde él y se corta a mitad de la prueba («fetch failed», release 9d7f77f4e674).
+    const exited = proc.exitCode !== null ? Promise.resolve() : new Promise((r) => proc.once("exit", r));
     stop(proc);
-    await new Promise((r) => setTimeout(r, 500));
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 10_000))]);
+    await new Promise((r) => setTimeout(r, 200));
   }
 }
 
