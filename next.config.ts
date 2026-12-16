@@ -54,7 +54,25 @@ export default function config(phase: string): NextConfig {
     // La ruta de la guía lee archivos con una ruta dinámica y Turbopack rastrea todo el proyecto. Defensa adicional:
     // nada de esto entra al standalone. El control real es la lista de permitidos de scripts/package-release.ts.
     outputFileTracingExcludes: {
-      "/*": ["docs/**", "tests/**", "test-results/**", "reports/**", "release/**", ".local-mail/**", ".github/**", "*.md"],
+      // El servidor no lee código fuente al correr (solo public/ y la carpeta privada de entregas): src/, scripts/ y
+      // db/ ya están compilados en .next/server o no se usan. Sin esto, check:artifacts encuentra en el standalone el
+      // laboratorio, los scripts y el esquema del catálogo privado (DEV-15).
+      "/*": [
+        "src/**",
+        "scripts/**",
+        "db/**",
+        "docs/**",
+        "tests/**",
+        "test-results/**",
+        "reports/**",
+        "release/**",
+        ".local-mail/**",
+        ".github/**",
+        "*.md",
+        "*.config.{ts,mjs}",
+        "vitest.*.ts",
+        "tsconfig*.json",
+      ],
     },
     env: { NEXT_PUBLIC_ANALYTICS: analyticsClient ? "1" : "0" },
     poweredByHeader: false,
