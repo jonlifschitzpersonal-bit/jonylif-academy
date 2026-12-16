@@ -11,7 +11,17 @@ export type IntakeConfig = { url: string; token: string };
 
 const URL_RE = /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43,128}$/;
-const OBJECT_RE = /^(daily|weekly)\/[a-z0-9._-]{8,128}$/;
+/** Mismo formato que acepta el Worker (`workers/backup-intake`): una prueba compara los dos. */
+export const BACKUP_NAME_RE = /^academy-(local|ci|staging|production)-\d{8}T\d{6}Z-s\d{4}\.jlab$/;
+const OBJECT_RE = new RegExp(`^(daily|weekly)\\/${BACKUP_NAME_RE.source.slice(1)}`);
+
+/** Nombre de una copia: entorno, fecha UTC al segundo (`20261216T063000Z`) y versión del esquema. */
+export function backupFileName(env: string, createdAt: string, schema: string): string {
+  const stamp = createdAt.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const name = `academy-${env}-${stamp}-s${schema}.jlab`;
+  if (!BACKUP_NAME_RE.test(name)) throw new Error("Nombre de copia inválido");
+  return name;
+}
 
 export function intakeConfigFromEnv(env: Record<string, string | undefined>): IntakeConfig | null {
   const url = env.BACKUP_INTAKE_URL || undefined;
