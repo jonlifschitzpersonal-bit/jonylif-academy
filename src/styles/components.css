@@ -458,6 +458,18 @@
     max-width: 62ch;
   }
 
+  /* Enlaces a los perfiles del propietario: la flecha avisa que abren en una pestaña nueva. */
+  .profile-link {
+    white-space: nowrap;
+  }
+
+  .profile-link span[aria-hidden] {
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.8em;
+    text-decoration: none;
+  }
+
   .portrait-photo {
     margin: 0;
     max-width: 360px;
