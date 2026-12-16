@@ -254,9 +254,16 @@ Aprobado por el propietario el 2026-12-16 («si» al plan de 5 pasos y «si» a 
 - Con `7da68eb0231c`: `claimed 1, sent 1, failed 0`, con correo `fake` (no sale nada).
 - Después se borró el alta en una transacción, con la protección *append-only* de `consent_events` desactivada solo dentro de ella. La base quedó vacía y la protección activa.
 
+**Procesador de correos programado** (pedido del propietario 2026-12-16, «programa lo de los correos»):
+- `jonylif-academy-outbox.timer` cada 2 min (±10 s) corre `jonylif-academy-outbox.service`: `oneshot`, con el usuario de la app, la misma configuración y el mismo endurecimiento que la web.
+- Límites más chicos que los de la web: `CPUQuota=20%`, `MemoryMax=256M`. Exposición de `systemd-analyze security`: 3.0.
+- El código 2 (captación apagada) cuenta como éxito.
+- Primera corrida a mano antes de habilitarlo y dos corridas programadas verificadas, sin errores. Solo registra contadores.
+- Como consulta la base cada 2 minutos, el proyecto Free no se pausa por inactividad.
+- Reversión: `systemctl disable --now jonylif-academy-outbox.timer` y borrar las dos unidades.
+
 **Pendiente de A3:**
-- Timer del procesador del outbox: hoy se corre a mano.
-- Advisors y Data API de Supabase: NOT RUN, porque la conexión de herramientas de esta sesión es la cuenta de la empresa.
+- Advisors de Supabase (seguridad y rendimiento): los corre el propietario desde el panel, porque la conexión de herramientas de esta sesión es la cuenta de la empresa.
 - Confirmación y baja con correo real (gate Resend).
 - Borrar el proyecto de `us-west-2` (lo hace el propietario).
 - La política de conservación de datos sigue pendiente (gate Legal): hasta entonces, solo altas de prueba.
