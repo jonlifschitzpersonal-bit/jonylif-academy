@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Illustration } from "@/components/art/Illustration";
 import type { IllustrationName } from "@/components/art/illustrations";
+import { RevealText, revealLabel, type RevealSegment } from "@/components/motion/RevealText";
 import { ButtonLink } from "@/components/ui/Button";
 
 const enterDelay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -27,6 +28,7 @@ export function Hero({
   illustration,
   badge,
   media,
+  titleReveal,
   children,
 }: {
   eyebrow: string;
@@ -39,6 +41,8 @@ export function Hero({
   illustration?: IllustrationName;
   badge?: string;
   media?: ReactNode;
+  /** Título que se escribe letra por letra al cargar (DEV-20). Reemplaza a `title` en pantalla y en el nombre. */
+  titleReveal?: RevealSegment[];
   children?: ReactNode;
 }) {
   return (
@@ -53,9 +57,15 @@ export function Hero({
               {badge}
             </p>
           ) : null}
-          <h1 id="hero-title" tabIndex={-1} className="enter" style={enterDelay(90)}>
-            {title}
-          </h1>
+          {titleReveal ? (
+            <h1 id="hero-title" tabIndex={-1} aria-label={revealLabel(titleReveal)}>
+              <RevealText segments={titleReveal} mode="load" />
+            </h1>
+          ) : (
+            <h1 id="hero-title" tabIndex={-1} className="enter" style={enterDelay(90)}>
+              {title}
+            </h1>
+          )}
           <p className="hero-lead enter" style={enterDelay(360)}>
             {description}
           </p>

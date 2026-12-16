@@ -8,12 +8,17 @@ import { LINKS_NOT_TABBABLE, expectNoAxeViolations, expectNoHorizontalOverflow }
  */
 const PAGES = ["/", "/curso/claude-code", "/ayuda", "/no-existe"] as const;
 
-/** Elementos con texto recortado por overflow oculto (pérdida de contenido). Excluye el skip link fuera de pantalla. */
+/**
+ * Elementos con texto recortado por overflow oculto (pérdida de contenido). Excluye el skip link fuera de pantalla y
+ * `.sr-only`: texto para lectores de pantalla recortado a propósito, que no se pierde (lo leen) ni debe verse. Lo usa
+ * la frase de la portada que se revela letra por letra (DEV-20): la versión visible, partida en letras, va oculta
+ * para lectores y la entera va en `.sr-only`.
+ */
 async function clippedText(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>("body *")) {
-      if (el.closest(".skip")) continue;
+      if (el.closest(".skip, .sr-only")) continue;
       const s = getComputedStyle(el);
       const hidesX = s.overflowX === "hidden" || s.overflowX === "clip";
       const hidesY = s.overflowY === "hidden" || s.overflowY === "clip";
@@ -35,7 +40,7 @@ async function textBeyondViewport(page: Page): Promise<string[]> {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const parent = n.parentElement;
-      if (!parent || parent.closest(".skip") || !n.textContent?.trim()) continue;
+      if (!parent || parent.closest(".skip, .sr-only") || !n.textContent?.trim()) continue;
       const range = document.createRange();
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) {

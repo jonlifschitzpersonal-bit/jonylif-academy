@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DrawIllustration } from "@/components/art/DrawIllustration";
+import { HomeScroll } from "@/components/motion/HomeScroll";
 import { MethodSteps } from "@/components/motion/MethodSteps";
+import { RevealText, revealLabel, type RevealSegment } from "@/components/motion/RevealText";
 import { TerminalSession } from "@/components/motion/TerminalSession";
 import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
 import { FaqSection } from "@/components/sections/FaqSection";
@@ -29,17 +31,32 @@ const METHOD_STEPS = [
   { title: "Construye", text: "Proyecto integrador previsto: AI Product Studio." },
 ];
 
+/** Títulos que se escriben letra por letra (DEV-20). */
+const HERO_TITLE: RevealSegment[] = [{ text: "Aprende a construir con " }, { text: "inteligencia artificial.", accent: true }];
+const COURSE_TITLE: RevealSegment[] = [{ text: `${COURSE.nameLead} ` }, { text: COURSE.nameAccent, accent: true }];
+const RESULTS_TITLE: RevealSegment[] = [{ text: "De las ideas a " }, { text: "proyectos reales.", accent: true }];
+const METHOD_TITLE: RevealSegment[] = [{ text: "Aprende. Practica. Comprueba. Construye." }];
+const NEXT_TITLE: RevealSegment[] = [{ text: "Todo empieza con " }, { text: "una idea.", accent: true }];
+/** La frase fija de la escena de scroll: el texto aprobado de la metodología (antes, el párrafo de esa sección). */
+const STATEMENT: RevealSegment[] = [
+  { text: "Aprende mediante ejemplos progresivos.\nComprueba qué funciona y corrige\nlos problemas antes de continuar." },
+];
+
 /**
  * Inicio (DEV-05). Orden del prototipo: hero, primera formación, resultados, metodología, [recursos],
  * instructor, FAQ y CTA final. La sección de recursos se omite mientras no haya recursos aprobados (DEV-06).
- * Movimiento (DEV-19, ADR-0019): terminal en el hero, ilustraciones que se dibujan y metodología en ciclo.
+ * Movimiento (DEV-19, ADR-0019): terminal en el hero e ilustraciones que se dibujan.
+ * Scroll (DEV-20, ADR-0020): brillo de cobre que inunda la pantalla, frase fija que se revela con el scroll, títulos
+ * letra por letra, panel de la formación que sube con la ilustración alejándose, metodología que avanza con el
+ * scroll y robotitos en la tarjeta de agentes.
  */
 export default function HomePage() {
   const eyebrow = sectionCounter(2);
   const hasResources = publicCatalog.resources.length > 0;
 
   return (
-    <>
+    <div className="home-stage">
+      <HomeScroll />
       <TrackView name="home_view" page="home" />
       <Hero
         eyebrow="Academia de inteligencia artificial"
@@ -49,53 +66,56 @@ export default function HomePage() {
           </>
         }
         description="Desde tus primeros pasos hasta crear aplicaciones, agentes y automatizaciones. Aprende mediante proyectos y en español."
+        titleReveal={HERO_TITLE}
         primary={{ href: COURSE.path, label: "Ver la formación" }}
         media={<TerminalSession />}
       />
+
+      <div className="statement">
+        <div className="statement-pin">
+          <p className="statement-text">
+            <RevealText segments={STATEMENT} mode="scroll" srOnly />
+          </p>
+        </div>
+      </div>
 
       <EditorialSection
         id="formacion"
         tone="dark"
         eyebrow={eyebrow("Primera formación")}
-        title={
-          <>
-            {COURSE.nameLead} <em>{COURSE.nameAccent}</em>
-          </>
-        }
+        titleLabel={revealLabel(COURSE_TITLE)}
+        title={<RevealText segments={COURSE_TITLE} mode="scroll" />}
       >
         <div className="two">
-          <div className="stack">
+          <div className="stack" data-fade="">
             <p>{COURSE.subtitle}</p>
             <Stats items={PLANNED_STATS} label="Programa previsto" />
             <ButtonLink href={`${COURSE.path}#${COURSE.programAnchor}`} arrow>
               Conoce el programa
             </ButtonLink>
           </div>
-          <DrawIllustration name="portadaCurso" framed />
+          <DrawIllustration name="portadaCurso" framed zoom />
         </div>
       </EditorialSection>
 
       <EditorialSection
         id="resultados"
         eyebrow={eyebrow("Resultados")}
-        title={
-          <>
-            De las ideas a <em>proyectos reales.</em>
-          </>
-        }
+        titleLabel={revealLabel(RESULTS_TITLE)}
+        title={<RevealText segments={RESULTS_TITLE} mode="scroll" />}
       >
-        <FeatureCards items={HOME_RESULTS} />
+        <FeatureCards items={HOME_RESULTS} fade />
       </EditorialSection>
 
-      <EditorialSection id="metodologia" eyebrow={eyebrow("Metodología")} title="Aprende. Practica. Comprueba. Construye.">
+      <EditorialSection
+        id="metodologia"
+        eyebrow={eyebrow("Metodología")}
+        titleLabel={revealLabel(METHOD_TITLE)}
+        title={<RevealText segments={METHOD_TITLE} mode="scroll" />}
+      >
         <div className="two">
           <DrawIllustration name="reservas" framed />
-          <div className="stack">
-            <p>
-              Aprende mediante ejemplos progresivos. Comprueba qué funciona y corrige los problemas antes de continuar.
-            </p>
-            <MethodSteps steps={METHOD_STEPS} />
-          </div>
+          <MethodSteps steps={METHOD_STEPS} />
         </div>
       </EditorialSection>
 
@@ -112,11 +132,8 @@ export default function HomePage() {
         id="proximo-paso"
         tone="dark"
         eyebrow={eyebrow("Próximo paso")}
-        title={
-          <>
-            Todo empieza con <em>una idea.</em>
-          </>
-        }
+        titleLabel={revealLabel(NEXT_TITLE)}
+        title={<RevealText segments={NEXT_TITLE} mode="scroll" />}
       >
         <div className="actions">
           <ButtonLink href={COURSE.path} arrow>
@@ -124,6 +141,6 @@ export default function HomePage() {
           </ButtonLink>
         </div>
       </EditorialSection>
-    </>
+    </div>
   );
 }

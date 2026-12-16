@@ -1,24 +1,20 @@
-"use client";
-
-import { type CSSProperties, useState } from "react";
-import { useReducedMotion } from "./useReducedMotion";
+import type { CSSProperties } from "react";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 export type MethodStep = { title: string; text: string };
 
 /**
- * Pasos de la metodología que se iluminan en ciclo (DEV-19, ADR-0019): tres vueltas, con pausa (WCAG 2.2.2), y se
- * detienen con el mouse encima o con el foco adentro. En reposo es una lista normal, sin ningún paso destacado.
+ * Pasos de la metodología (DEV-19; DEV-20, ADR-0020): avanzan con el scroll. HomeScroll marca cada paso con
+ * `data-state` y `--fill`. Como lo mueve la persona al bajar, no hay reproducción automática ni pausa. En reposo
+ * (sin JS o con «reducir movimiento») es una lista normal, sin ningún paso destacado.
  */
 export function MethodSteps({ steps }: { steps: MethodStep[] }) {
-  const [paused, setPaused] = useState(false);
-  const reduced = useReducedMotion();
   return (
-    <div className="method" data-paused={paused ? "true" : undefined}>
+    <div className="method">
       <ol className="method-list">
         {steps.map((s, i) => (
-          <li key={s.title} className="method-step" style={{ "--i": i, "--n": steps.length } as Vars}>
+          <li key={s.title} className="method-step" style={{ "--i": i } as Vars}>
             <span className="method-num" aria-hidden="true">
               {String(i + 1).padStart(2, "0")}
             </span>
@@ -27,11 +23,6 @@ export function MethodSteps({ steps }: { steps: MethodStep[] }) {
           </li>
         ))}
       </ol>
-      {reduced ? null : (
-        <button type="button" className="motion-ctl method-ctl" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
-          {paused ? "Reanudar animación" : "Pausar animación"}
-        </button>
-      )}
     </div>
   );
 }

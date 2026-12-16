@@ -15,10 +15,13 @@ export function DrawIllustration({
   name,
   label,
   framed = false,
+  zoom = false,
 }: {
   name: IllustrationName;
   label?: string | undefined;
   framed?: boolean;
+  /** Crece hasta su tamaño mientras sube su sección (HomeScroll, DEV-20). */
+  zoom?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"static" | "armed" | "drawn">("static");
@@ -49,9 +52,10 @@ export function DrawIllustration({
 
   const html = { __html: ILLUSTRATIONS[name].replaceAll("<path ", '<path pathLength="1" ') };
   const className = framed ? "art art-framed draw" : "art draw";
+  const zoomAttr = zoom ? "" : undefined;
   return label ? (
-    <div ref={ref} className={className} data-draw={state} role="img" aria-label={label} dangerouslySetInnerHTML={html} />
+    <div ref={ref} className={className} data-draw={state} data-zoom={zoomAttr} role="img" aria-label={label} dangerouslySetInnerHTML={html} />
   ) : (
-    <div ref={ref} className={className} data-draw={state} aria-hidden="true" dangerouslySetInnerHTML={html} />
+    <div ref={ref} className={className} data-draw={state} data-zoom={zoomAttr} aria-hidden="true" dangerouslySetInnerHTML={html} />
   );
 }

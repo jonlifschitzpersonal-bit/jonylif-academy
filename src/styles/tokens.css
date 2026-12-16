@@ -24,6 +24,10 @@
   --dark-surface: #332f2a;
   --dark-border: #514a43;
 
+  /* Brillo de cobre de la portada (DEV-20, ADR-0020; excepción de marca aprobada por el propietario) */
+  --glow-core: #ddb8a1;
+  --glow-rim: #ecd9c8;
+
   /* Roles semánticos (tema claro) */
   --bg: var(--ivory);
   --surface: var(--stone);
