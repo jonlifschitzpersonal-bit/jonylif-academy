@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { encryptBackup, keyId, loadPublicKey } from "../src/server/backup/crypto.ts";
 import { exportSnapshot, schemaVersion } from "../src/server/backup/snapshot.ts";
-import { intakeConfigFromEnv, objectKeys, uploadBackup } from "../src/server/backup/storage.ts";
+import { backupFileName, intakeConfigFromEnv, objectKeys, uploadBackup } from "../src/server/backup/storage.ts";
 import { createDb } from "../src/server/db/client.ts";
 
 const started = Date.now();
@@ -54,8 +54,7 @@ try {
   const schema = schemaVersion(snap);
   const plain = Buffer.from(JSON.stringify(snap), "utf8");
   const file = encryptBackup(plain, publicKey!, { createdAt: snap.createdAt, env: appEnv, schema });
-  const stamp = snap.createdAt.replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-  const name = `academy-${appEnv}-${stamp}-s${schema}.jlab`;
+  const name = backupFileName(appEnv, snap.createdAt, schema);
   const destinations: string[] = [];
   if (localDir) {
     // wx: nunca pisa una copia existente.

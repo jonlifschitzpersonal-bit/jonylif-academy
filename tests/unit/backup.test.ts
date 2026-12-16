@@ -9,7 +9,7 @@ import {
   loadPublicKey,
   readBackupHeader,
 } from "@/server/backup/crypto";
-import { intakeConfigFromEnv, objectKeys, uploadBackup } from "@/server/backup/storage";
+import { backupFileName, intakeConfigFromEnv, objectKeys, uploadBackup } from "@/server/backup/storage";
 import { maintenanceEnabled, maintenanceResponse } from "@/server/maintenance";
 
 /** DEV-16, ADR-0021: copias cifradas, destino R2 y modo mantenimiento. Claves y datos sintéticos, sin red. */
@@ -80,6 +80,7 @@ describe("destino: Worker de recepción en R2", () => {
     BACKUP_INTAKE_URL: "https://jonylif-academy-backup-intake.cuenta.workers.dev",
     BACKUP_INTAKE_TOKEN: "t".repeat(43),
   };
+  const KEY = "daily/academy-staging-20261216T201503Z-s0006.jlab";
 
   it("sin variables no hay destino; a medias o con valores raros es un error", () => {
     expect(intakeConfigFromEnv({})).toBeNull();
@@ -89,29 +90,31 @@ describe("destino: Worker de recepción en R2", () => {
     expect(intakeConfigFromEnv(ENV)).toEqual({ url: ENV.BACKUP_INTAKE_URL, token: ENV.BACKUP_INTAKE_TOKEN });
   });
 
-  it("diaria siempre; semanal solo los domingos UTC", () => {
-    expect(objectKeys("academy-staging-x.jlab", new Date("2026-12-16T03:00:00Z"))).toEqual(["daily/academy-staging-x.jlab"]);
-    expect(objectKeys("academy-staging-x.jlab", new Date("2026-12-20T03:00:00Z"))).toEqual([
-      "daily/academy-staging-x.jlab",
-      "weekly/academy-staging-x.jlab",
-    ]);
+  it("el nombre real de una copia (con la hora en mayúsculas) pasa por todo el camino", () => {
+    // 2026-12-16: la primera copia en el VPS falló porque el control de nombres solo aceptaba minúsculas.
+    const name = backupFileName("staging", "2026-12-16T20:15:03.123Z", "0006");
+    expect(name).toBe("academy-staging-20261216T201503Z-s0006.jlab");
+    expect(objectKeys(name, new Date("2026-12-16T20:15:03Z"))).toEqual([`daily/${name}`]);
+    expect(objectKeys(name, new Date("2026-12-20T06:30:00Z"))).toEqual([`daily/${name}`, `weekly/${name}`]);
     expect(() => objectKeys("../fuera", new Date())).toThrow();
+    expect(() => objectKeys("academy-staging-x.jlab", new Date())).toThrow();
+    expect(() => backupFileName("../x", "2026-12-16T20:15:03.123Z", "0006")).toThrow();
   });
 
   it("sube con el token y exige 201; los errores no llevan el token ni el cuerpo", async () => {
     const cfg = intakeConfigFromEnv(ENV)!;
     const seen: { url: string; init: RequestInit }[] = [];
     const ok = (async (url: string, init: RequestInit) => (seen.push({ url, init }), new Response(null, { status: 201 }))) as unknown as typeof fetch;
-    await uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1, 2, 3]), ok);
-    expect(seen[0]!.url).toBe(`${ENV.BACKUP_INTAKE_URL}/daily/academy-staging-x.jlab`);
+    await uploadBackup(cfg, KEY, new Uint8Array([1, 2, 3]), ok);
+    expect(seen[0]!.url).toBe(`${ENV.BACKUP_INTAKE_URL}/${KEY}`);
     expect(seen[0]!.init.method).toBe("PUT");
     expect((seen[0]!.init.headers as Record<string, string>).authorization).toBe(`Bearer ${ENV.BACKUP_INTAKE_TOKEN}`);
 
     const exists = (async () => new Response("secreto", { status: 412 })) as unknown as typeof fetch;
-    const err = await uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1]), exists).catch((e: Error) => e);
+    const err = await uploadBackup(cfg, KEY, new Uint8Array([1]), exists).catch((e: Error) => e);
     expect((err as Error).message).toBe("R2 rechazó la copia (412)");
     const okButNotCreated = (async () => new Response(null, { status: 200 })) as unknown as typeof fetch;
-    await expect(uploadBackup(cfg, "daily/academy-staging-x.jlab", new Uint8Array([1]), okButNotCreated)).rejects.toThrow(/200/);
+    await expect(uploadBackup(cfg, KEY, new Uint8Array([1]), okButNotCreated)).rejects.toThrow(/200/);
     await expect(uploadBackup(cfg, "otro/x.jlab", new Uint8Array([1]), ok)).rejects.toThrow(/inválido/);
   });
 });

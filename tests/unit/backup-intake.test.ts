@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: el Worker es JavaScript plano (se despliega tal cual en Cloudflare)
 import { handle, MAX_BYTES } from "../../workers/backup-intake/worker.js";
+import { backupFileName, objectKeys } from "../../src/server/backup/storage.ts";
 
 /** DEV-16, ADR-0021: el Worker que recibe copias solo escribe sobres cifrados, con el token de su entorno. */
 const STAGING = "s".repeat(43);
@@ -67,6 +68,14 @@ describe("Worker de recepción de copias", () => {
     expect((await handle(put(KEY, { body: new Uint8Array([80, 71, 68, 77, 80, 0]) }), { BUCKET: bucket(), TOKENS })).status).toBe(415);
     expect((await handle(put(KEY, { length: String(MAX_BYTES + 1) }), { BUCKET: bucket(), TOKENS })).status).toBe(413);
     expect((await handle(put(KEY, { length: "0" }), { BUCKET: bucket(), TOKENS })).status).toBe(413);
+  });
+
+  it("acepta exactamente los nombres que arma db:backup", async () => {
+    for (const env of ["staging", "production"] as const) {
+      const [key] = objectKeys(backupFileName(env, "2026-12-16T20:15:03.123Z", "0006"), new Date("2026-12-16T20:15:03Z"));
+      const res = await handle(put(key!, { token: env === "staging" ? STAGING : PRODUCTION }), { BUCKET: bucket(), TOKENS });
+      expect(res.status, key).toBe(201);
+    }
   });
 
   it("con la configuración rota no acepta nada", async () => {
