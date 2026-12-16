@@ -124,7 +124,7 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 | ST-09 | PASS | A2: sin base, correo `fake`, todo apagado. A3 (2026-12-16): base propia de staging, claves de captación generadas en el VPS solo para staging, correo `fake`; entregas, novedades, analítica e indexación siguen apagadas (§10) |
 | ST-10 | PASS | Proyecto Supabase Free propio de staging (organización personal del propietario, `sa-east-1`), separado de producción y de cualquier cliente. TLS verificado contra la raíz de Supabase. Rol de la app con privilegios mínimos (§10) |
 | ST-11 | PASS | SSL `strict`; un solo CNAME proxied al túnel; las rutas del Worker no lo atrapan; reversión documentada |
-| ST-12 | PARCIAL | Alta en la lista de espera con login: guarda contacto, intención, verificación, consentimiento y correo en cola; el procesador lo da por enviado con `fake` (§10). Confirmar el enlace y la baja: **NOT RUN** (el correo `fake` del VPS no guarda el mensaje; se prueban con el correo real). Entrega de R00: NOT RUN (apagada) |
+| ST-12 | PARCIAL | Alta en la lista de espera con login: guarda contacto, intención, verificación, consentimiento y correo en cola; el procesador lo da por enviado con `fake` (§10). Con Resend (§11): correo real entregado en la bandeja principal, SPF/DKIM/DMARC PASS y confirmación por el botón: **PASS**. Baja con correo real: NOT RUN (solo va en el correo de novedades, apagado). Entrega de R00: NOT RUN (apagada) |
 
 ## 8. A2 — Operaciones exactas propuestas (cada una con su reversión)
 
@@ -266,9 +266,43 @@ Aprobado por el propietario el 2026-12-16 («si» al plan de 5 pasos y «si» a 
 - ~~Advisors de Supabase~~ Corridos por el propietario desde el panel el 2026-12-16:
   - **Seguridad:** 0 errores y 2 avisos `function_search_path_mutable`. Se corrigieron con la migración 0005 (PR #29), aplicada en staging, más una prueba que lo exige para toda función del esquema.
   - **Rendimiento:** 0 errores, 0 avisos y 7 sugerencias informativas (claves foráneas sin índice propio e índices aún sin uso). Con tablas casi vacías no cambian nada. Se revisan antes de producción con tráfico real.
-- Confirmación y baja con correo real (gate Resend).
+- ~~Confirmación con correo real~~ Hecha el 2026-12-16 con Resend (§11). La baja con correo real queda para cuando se prendan las novedades (decisión del propietario).
 - Borrar el proyecto de `us-west-2` (lo hace el propietario).
 - La política de conservación de datos sigue pendiente (gate Legal): hasta entonces, solo altas de prueba.
 
 **Reversión.** Copiar `staging.env.antes-a3` sobre `staging.env` y reiniciar: la app vuelve a A2, sin base.
+
+## 11. Correo real con Resend en staging (2026-12-16)
+
+Aprobado por el propietario el 2026-12-16 («si podes entrar por ssh al servidor, hace todo»). Cumple P05 §119 y RL-04 para staging; producción sigue en DEV-16.
+
+**Cuenta y dominio** (los hizo el propietario):
+- Cuenta Resend propia, plan Free (100 por día y 3.000 por mes), sin tarjeta. El tope propio del sistema (80 y 2.500) queda por debajo.
+- Dominio verificado: `academia.jonathanlif.com.ar`, región `sa-east-1`. Se eligió el subdominio para no tocar el correo existente de `jonathanlif.com.ar` (Hostinger).
+- Registros cargados por la conexión directa de Resend con Cloudflare: DKIM en `resend._domainkey.academia` y `send.academia` como alias a los servidores de Resend (MX de rebotes y SPF). El subdominio no tiene DMARC propio: hereda el del dominio (`p=none`).
+- Comprobado por DNS: MX, SPF y DMARC del dominio principal sin cambios.
+- Seguimiento de clics y aperturas apagado: los enlaces llevan el token de verificación.
+- Clave solo de envío (`academia-staging`). Comprobada sin enviar: la API responde `restricted_api_key` a una lectura. Vive en `staging.env` y en la carpeta de operaciones; nunca en el repo ni en el chat.
+
+**Servidor.**
+- Script con copia previa (`staging.env.antes-resend`) y vuelta automática si la web o el procesador no cargan la configuración.
+- La clave viajó por la entrada estándar de SSH, no en un comando; la copia temporal se borró con `shred`.
+- Cambios: `EMAIL_MODE=resend`, `RESEND_API_KEY` y `EMAIL_FROM` con el nombre «jonylif academy» y el buzón `hola` del dominio verificado (entre comillas en `staging.env`, por los espacios). Ese buzón no recibe respuestas: el subdominio no tiene MX de entrada. Novedades y entrega de R00 siguen apagadas.
+- La web reinició en 2 s (403 sin credencial). Una corrida manual del procesador cargó la configuración: `claimed 0`. El timer sigue activo.
+- El procesador sale con código 2 (cuenta como éxito) si la configuración no carga, así que el script exige la línea `outbox.run` en el registro.
+
+**Prueba de punta a punta** (el propietario, con su login de Access y una dirección propia):
+
+| Paso | Resultado |
+|---|---|
+| Alta en la lista de espera | Intención `accepted_pending`, consentimiento `requested/web_form` y un `verification_email` en cola |
+| Envío | `claimed 1, sent 1, failed 0` en la siguiente corrida del timer, al primer intento, con el id de Resend guardado y el contenido cifrado borrado |
+| Entrega | Bandeja principal de Gmail. **SPF, DKIM y DMARC: PASS** |
+| Abrir el enlace | Muestra «Confirma tu correo» y no confirma nada (GET inocuo) |
+| Pulsar «Confirmar mi correo» | «Ya estás en la lista de espera». Intención `confirmed`, verificación usada, consentimiento `confirmed/email_link` |
+| Baja con correo real | **NOT RUN**: el enlace de baja solo va en el correo de novedades, apagado (`MARKETING_ENABLED=false`). Se prueba al prenderlas |
+
+**Limpieza.** En una sola transacción que exigía exactamente un contacto, se borró el alta de prueba y los registros de idempotencia y de límites. Las 14 tablas del esquema quedaron en 0. El registro de envíos del panel de Resend conserva el destinatario según la retención del plan.
+
+**Reversión.** Copiar `staging.env.antes-resend` sobre `staging.env` y reiniciar la web: vuelve al correo `fake`. Además, revocar la clave en el panel de Resend.
 
