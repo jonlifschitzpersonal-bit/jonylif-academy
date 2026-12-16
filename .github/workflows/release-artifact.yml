@@ -53,6 +53,20 @@ jobs:
         run: SMOKE_SERVER_DIR=release/app npm run smoke
       - name: Smoke de Access sobre el artefacto exacto (staging, sin red)
         run: SMOKE_SERVER_DIR=release/app npm run smoke:access
+      - name: Procesos del servidor arrancan desde el artefacto (sin repo ni configuración)
+        # Fuera del repo para que no resuelvan paquetes del node_modules de desarrollo. Sin configuración cada uno
+        # debe salir con código 2 tras cargar todos sus módulos; un paquete faltante sale con 1 (DEV-15 A3).
+        run: |
+          dir="$RUNNER_TEMP/workers-check"
+          rm -rf "$dir" && cp -r release/app "$dir"
+          for w in outbox-worker ops-status analytics-retention; do
+            set +e
+            out="$(cd "$dir" && env -i PATH="$PATH" node "scripts/$w.ts" 2>&1)"; code=$?
+            set -e
+            echo "$w -> $code"
+            if [ "$code" != "2" ]; then echo "$out" | tail -5; exit 1; fi
+          done
+          rm -rf "$dir"
       - name: Empaquetar
         run: |
           short="$(git rev-parse --short=12 HEAD)"

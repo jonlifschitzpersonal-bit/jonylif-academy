@@ -48,6 +48,7 @@ cpSync(join(root, "public"), join(out, "public"), { recursive: true });
 /** Procesos del servidor fuera de Next (timers en staging): sus archivos exactos, siguiendo los imports relativos. */
 const WORKERS = ["scripts/outbox-worker.ts", "scripts/ops-status.ts", "scripts/analytics-retention.ts"];
 const workerFiles = new Set<string>();
+const workerPackages = new Set<string>();
 function follow(file: string) {
   if (workerFiles.has(file)) return;
   workerFiles.add(file);
@@ -56,13 +57,33 @@ function follow(file: string) {
     const spec = m[1] ?? m[2]!;
     if (spec.startsWith("@/")) throw new Error(`${file}: los procesos del servidor no pueden usar el alias @/ (${spec})`);
     if (spec.startsWith(".")) follow(relative(root, resolve(root, dirname(file), spec)).replaceAll("\\", "/"));
+    else if (!spec.startsWith("node:")) workerPackages.add(packageName(spec));
   }
+}
+function packageName(spec: string): string {
+  const parts = spec.split("/");
+  return spec.startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0]!;
 }
 WORKERS.forEach(follow);
 for (const f of workerFiles) {
   mkdirSync(dirname(join(out, f)), { recursive: true });
   cpSync(join(root, f), join(out, f));
 }
+/**
+ * Paquetes que usan los procesos: Next solo traza lo que usa la web (p. ej. zod queda dentro del bundle y no en
+ * node_modules). Se copia lo que falte, con sus dependencias de producción, y el armado falla si algo no está.
+ */
+function addPackage(name: string) {
+  const dest = join(out, "node_modules", name);
+  if (existsSync(join(dest, "package.json"))) return;
+  const from = join(root, "node_modules", name);
+  if (!existsSync(join(from, "package.json"))) throw new Error(`Falta el paquete ${name} que usan los procesos del servidor`);
+  cpSync(from, dest, { recursive: true, filter: (src) => !src.endsWith(".map") });
+  const pkg = JSON.parse(readFileSync(join(from, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
+  Object.keys(pkg.dependencies ?? {}).forEach(addPackage);
+}
+workerPackages.forEach(addPackage);
+console.log(`Procesos del servidor: ${workerFiles.size} archivos; paquetes: ${[...workerPackages].sort().join(", ")}`);
 
 // Controles sobre la release armada.
 const files = listFiles(out).map((f) => relative(out, f).replaceAll("\\", "/"));
