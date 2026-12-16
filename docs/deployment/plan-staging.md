@@ -23,7 +23,7 @@ Flags de la candidata, todos apagados por defecto: captación, entrega de R00, n
 |---|---|---|---|
 | A0 local | Este plan, verificación de la candidata y empaquetado local | Nada más (ya pedido: «seguí con DEV-15») | EN CURSO |
 | A1 diagnóstico | SSH **de solo lectura**, comandos de §3, informe saneado | Aprobado el 2026-12-15 | HECHO: [diagnóstico](diagnostico-vps.md), [ADR-0018](../decisions/ADR-0018-runtime-hostinger.md) |
-| A2 staging | Operaciones de §8 | Aprobado el 2026-12-16 | HECHO (§9); falta la prueba con login del propietario |
+| A2 staging | Operaciones de §8 | Aprobado el 2026-12-16 | HECHO (§9); el propietario entró con su login |
 | A3 integraciones | Base aislada de staging (Supabase u otra), dominio/subdominio de staging, acceso autenticado | Autorización por servicio | No empieza sin A2 |
 
 Producción (A4) y recursos (A5) son DEV-16 y DEV-17.
@@ -120,11 +120,11 @@ Se arma antes del diagnóstico porque no depende del runtime: sirve igual para s
 | ST-05 | PASS | Release del workflow, con SHA-256, hashes del manifiesto y escaneo con 53 marcadores en local. Los hashes se volvieron a verificar en el VPS |
 | ST-06 | PASS | Usuario de sistema sin shell; solo escucha en `127.0.0.1:3000` (sin IPv6); límites de systemd activos; exposición de `systemd-analyze security`: 3.0. Otro usuario local recibe 403 |
 | ST-07 | PASS | Hestia, nginx y Apache sin tocar. Los 24 sitios responden el mismo código antes y después. El panel sigue detrás de Access |
-| ST-08 | PARCIAL | Access en el borde: las 4 rutas probadas, incluidas API y estáticos, redirigen al login. En el origen, 403 sin credencial o con una falsa, con `noindex` y `no-store`. **Falta:** que el propietario entre con su login |
+| ST-08 | PASS | Access en el borde: las 4 rutas probadas, incluidas API y estáticos, redirigen al login. En el origen, 403 sin credencial o con una falsa, con `noindex` y `no-store`. El propietario entró con su login y vio el sitio (2026-12-16) |
 | ST-09 | PASS para A2 | Sin base (`STORAGE_MODE=disabled`), correo `fake`, captura, entregas, marketing y analítica apagados. Base, claves y cola separadas son A3 |
 | ST-10 | NOT RUN | A3 (base aislada de staging) |
 | ST-11 | PASS | SSL `strict`; un solo CNAME proxied al túnel; las rutas del Worker no lo atrapan; reversión documentada |
-| ST-12 | PENDIENTE | El smoke funcional con login lo hace el propietario |
+| ST-12 | PARCIAL | Con login, el propietario ve el sitio bien. Los flujos de solicitud, correo fake, baja y entrega no corren sin base: quedan para A3 |
 
 ## 8. A2 — Operaciones exactas propuestas (cada una con su reversión)
 
