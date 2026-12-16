@@ -1,6 +1,6 @@
 # ADR-0018 — Runtime y entrada de staging en el VPS Hostinger
 
-- **Fecha:** 2026-12-15 · **Estado:** propuesta, espera aprobación A2 · **Basada en:** `docs/deployment/diagnostico-vps.md` · **Concreta:** D-S05-03 (P01 V3 §13) y ADR-0003 (Node 24)
+- **Fecha:** 2026-12-15 · **Estado:** aprobada y ejecutada: A2 (2026-12-16) y A3 con base Supabase de staging y captación con correo fake (2026-12-16, plan-staging §10) · **Basada en:** `docs/deployment/diagnostico-vps.md` · **Concreta:** D-S05-03 (P01 V3 §13) y ADR-0003 (Node 24)
 
 ## Contexto
 El VPS es compartido con unos 25 sitios de terceros, la mayoría WordPress, bajo HestiaCP. La CPU es el recurso escaso (picos de load de hasta 6,8 sobre 2 núcleos en la última semana); la memoria y el disco sobran. No hay Node ni Docker. El firewall de Hestia gestiona iptables con política `DROP`. Ya existe un túnel de Cloudflare gestionado desde el panel, con Access, que publica el panel.
