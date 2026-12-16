@@ -21,7 +21,7 @@ Append-only: no se borra ni se reescribe una decisión. Si una cambia, se agrega
 | [ADR-0015](ADR-0015-analitica.md) | Analítica propia mínima, UTMs, reporte y observabilidad | Aprobada (PR #12) | 2026-12-15 |
 | [ADR-0016](ADR-0016-qa-transversal.md) | QA transversal: motores, política de contenido, seguridad y rendimiento | Implementada, en revisión | 2026-12-15 |
 | [ADR-0017](ADR-0017-orden-consentimientos.md) | Orden real del historial de consentimientos (corrige DEV-12) | Implementada, en revisión | 2026-12-15 |
-| [ADR-0018](ADR-0018-runtime-hostinger.md) | Runtime y entrada de staging en el VPS: Node 24 + systemd, Cloudflare Tunnel + Access | Propuesta | 2026-12-15 |
+| [ADR-0018](ADR-0018-runtime-hostinger.md) | Runtime y entrada de staging en el VPS: Node 24 + systemd, Cloudflare Tunnel + Access | Aprobada y ejecutada (A2 y A3, 2026-12-16) | 2026-12-15 |
 | [ADR-0019](ADR-0019-movimiento.md) | Movimiento en el sitio: principios, prototipo e implementación (DEV-19) | Aprobada e implementada; reglas de scroll y marca reemplazadas en parte por ADR-0020 | 2026-12-16 |
 | [ADR-0020](ADR-0020-scroll-portada.md) | Portada animada con el scroll, brillo de cobre y robotitos de agentes (DEV-20) | Aprobada, implementada y en staging | 2026-12-16 |
 
