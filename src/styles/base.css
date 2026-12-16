@@ -116,5 +116,12 @@
       animation: none !important;
       scroll-behavior: auto !important;
     }
+
+    /* El cambio de página (View Transitions) no pasa por el selector de arriba: se anula aparte. */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 }

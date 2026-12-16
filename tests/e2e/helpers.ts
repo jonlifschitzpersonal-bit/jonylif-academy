@@ -18,15 +18,14 @@ export async function expectNoHorizontalOverflow(page: Page) {
 export async function expectNoAxeViolations(page: Page) {
   // Medir el estado final, no uno intermedio: el botón pasa de deshabilitado a habilitado (o a hover) con una
   // transición de color de 0,15 s y axe llegó a medir los colores a mitad de camino (DEV-14).
-  // Solo las finitas: una animación infinita (p. ej. un indicador de carga) no termina nunca.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
+  // Las animaciones finitas se llevan a su final en vez de esperarlas: el estado medido es el mismo, y el ciclo de la
+  // metodología de la portada dura ~35 s (DEV-19). Una animación infinita (p. ej. un indicador de carga) no tiene
+  // final y queda como está.
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    }
+  });
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
   const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
   expect(summary, summary.join("\n")).toEqual([]);

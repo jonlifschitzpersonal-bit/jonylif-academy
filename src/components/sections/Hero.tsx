@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Illustration } from "@/components/art/Illustration";
 import type { IllustrationName } from "@/components/art/illustrations";
 import { ButtonLink } from "@/components/ui/Button";
+
+const enterDelay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 type HeroLink = { href: `/${string}`; label: string };
 
@@ -11,6 +13,8 @@ type HeroLink = { href: `/${string}`; label: string };
  * El arte es decorativo salvo que se pase `artLabel`; nunca lleva texto esencial.
  * `illustration` usa una ilustración editorial del prototipo; `art`, cualquier otro nodo.
  * `badge` va entre el eyebrow y el H1; `children` (cifras, notas) va después de los CTA.
+ * `media` es un bloque propio con su accesibilidad (p. ej. la terminal con sus controles): va sin envoltorio oculto.
+ * Entrada (DEV-19): eyebrow, título, texto, acciones y arte entran escalonados una vez; en reposo, todo visible.
  */
 export function Hero({
   eyebrow,
@@ -22,6 +26,7 @@ export function Hero({
   artLabel,
   illustration,
   badge,
+  media,
   children,
 }: {
   eyebrow: string;
@@ -33,20 +38,29 @@ export function Hero({
   artLabel?: string;
   illustration?: IllustrationName;
   badge?: string;
+  media?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <section className="section hero" aria-labelledby="hero-title">
       <div className="wrap two">
         <div className="stack">
-          <p className="eyebrow">{eyebrow}</p>
-          {badge ? <p className="badge">{badge}</p> : null}
-          <h1 id="hero-title" tabIndex={-1}>
+          <p className="eyebrow enter" style={enterDelay(0)}>
+            {eyebrow}
+          </p>
+          {badge ? (
+            <p className="badge enter" style={enterDelay(60)}>
+              {badge}
+            </p>
+          ) : null}
+          <h1 id="hero-title" tabIndex={-1} className="enter" style={enterDelay(90)}>
             {title}
           </h1>
-          <p className="hero-lead">{description}</p>
+          <p className="hero-lead enter" style={enterDelay(360)}>
+            {description}
+          </p>
           {primary || secondary ? (
-            <div className="actions">
+            <div className="actions enter" style={enterDelay(480)}>
               {primary ? (
                 <ButtonLink href={primary.href} arrow>
                   {primary.label}
@@ -61,8 +75,17 @@ export function Hero({
           ) : null}
           {children}
         </div>
-        {illustration ? <Illustration name={illustration} label={artLabel} /> : null}
-        {!illustration && art ? (
+        {media ? (
+          <div className="hero-media enter" style={enterDelay(600)}>
+            {media}
+          </div>
+        ) : null}
+        {!media && illustration ? (
+          <div className="hero-media enter" style={enterDelay(600)}>
+            <Illustration name={illustration} label={artLabel} />
+          </div>
+        ) : null}
+        {!media && !illustration && art ? (
           artLabel ? (
             <div className="art" role="img" aria-label={artLabel}>
               {art}
