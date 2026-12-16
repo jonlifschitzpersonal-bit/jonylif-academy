@@ -21,3 +21,4 @@ Fuente: `specs/backlog.md` del handoff. Estados: PENDIENTE · EN CURSO · EN REV
 | DEV-15 | EN CURSO | A0 y A1 hechas: [plan](../deployment/plan-staging.md), [diagnóstico del VPS](../deployment/diagnostico-vps.md), ADR-0018 propuesto. Trabajo local L1–L3 hecho (Access en el origen, release standalone, workflow manual). A2 espera aprobación. Corrección de DEV-12 en PR #14 (ADR-0017) |
 | DEV-16 y DEV-17 | PENDIENTE | Cada etapa requiere aprobación explícita |
 | DEV-18 | FUERA DE ALCANCE | |
+| DEV-19 | EN REVISIÓN | Pedido del propietario fuera del backlog del handoff: más movimiento en el sitio. Prototipo en `/laboratorio/movimiento` (solo local); ADR-0019 propuesto. Espera la revisión del propietario |
