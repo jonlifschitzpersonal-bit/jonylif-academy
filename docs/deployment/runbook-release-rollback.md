@@ -1,0 +1,88 @@
+# Runbook: publicar una versión y volver atrás (DEV-16)
+
+**Fuente:** S05_P05 §9 y §10; ADR-0018 y ADR-0021. **Fecha:** 2026-12-16.
+
+**Estado:** staging funciona así desde DEV-15. Producción todavía no existe: los nombres de producción de abajo son la propuesta de la etapa 3, y nada de esto autoriza abrirla (A4).
+
+## 1. Reglas
+
+- Se publica una versión exacta: un commit, una release del workflow manual, el SHA-256 del paquete y los hashes del manifiesto. No hay despliegue automático con cada push.
+- En producción, cada publicación lleva la aprobación del propietario **por versión y por función** (A4, RL-09). Una aprobación de staging no vale para producción.
+- Solo se tocan cosas de la academia: su servicio, su carpeta, su configuración, su regla del túnel y su app de Access. Nada de reboot, reinstalación, restauración global del VPS ni limpieza masiva.
+- Antes de cualquier cambio: una copia de la base (ADR-0021) y una copia del archivo de configuración que se va a tocar.
+- Me detengo si se cae el panel, si otro sitio cambia su respuesta, si la carga del VPS sube de forma sostenida por la academia o si algo se sale de lo aprobado.
+
+## 2. Entornos
+
+| | Staging | Producción (propuesta de la etapa 3) |
+|---|---|---|
+| Hostname | `academia.jonathanlif.com.ar` → se muda a `staging-academia.jonathanlif.com.ar` | `academia.jonathanlif.com.ar` |
+| Entrada | Túnel + Access (solo el propietario) | Túnel, sin Access cuando se apruebe A4; antes, con Access |
+| Servicio | `jonylif-academy-staging`, `127.0.0.1:3000` | `jonylif-academy-production`, `127.0.0.1:3001` |
+| Configuración | `/etc/jonylif-academy/staging.env` | `/etc/jonylif-academy/production.env` |
+| Base | Supabase Free de staging (`sa-east-1`) | Supabase Free propio (`sa-east-1`), otra clave, otro rol |
+| Correo | Resend, clave `academia-staging` | Resend, clave propia de producción, mismo dominio verificado |
+| Releases | `/opt/jonylif-academy/releases/<commit>`, enlace `current` | Mismo árbol, con su propio enlace `current-production` |
+
+## 3. Publicar una versión
+
+1. **Congelar:** commit aprobado, workflow manual `release-artifact`, descarga y verificación en local (SHA-256 del paquete, hashes del manifiesto y escaneo con los marcadores del catálogo privado). Confirmar aprobación y ventana.
+2. **Línea base:** carga, RAM y disco del VPS, y respuesta de los 24 sitios y del panel. Última copia de la base correcta y un ensayo de restauración reciente (de menos de 30 días).
+3. **Copia previa:** `db:backup` a mano, y que termine con `backup.run`.
+4. **Migración**, si la versión trae una: tiene que ser compatible con la versión anterior (solo agrega; no borra ni renombra columnas en uso). Se aplica con la credencial de administración desde la carpeta de operaciones.
+5. **Instalar:** extraer en `releases/<commit>`, verificar los hashes en el servidor, cambiar `current` y reiniciar solo el servicio de la academia.
+6. **Arranque:** hasta 30 s, preguntando cada segundo, hasta que el servicio esté activo y responda lo esperado (403 sin credencial en staging; 200 en producción abierta). Si no, `current` vuelve sola a la release anterior.
+7. **Comprobar desde fuera:** rutas aprobadas, 404 real, `robots.txt` y sitemap según el entorno, `canonical`, ninguna ruta de staging ni de borradores, y que los 24 sitios y el panel sigan igual.
+8. **Smoke de captación con correo real**, solo si esa función está aprobada: una sola alta con una dirección propia permitida, confirmación y, si aplica, baja. Se anota aparte del tráfico real.
+9. **Observar** a los 15 min, a la hora y a las 24 h: estado de la base y de la cola de correos, errores del servicio, carga y memoria. Es un procedimiento humano: no hay guardia 24/7.
+10. **Registrar:** versión, hora, quién aprobó, qué funciones quedaron prendidas, resultados e incidentes.
+
+En `releases/` quedan la release actual y la anterior. Las demás se borran solo después de un arranque correcto.
+
+## 4. Volver atrás
+
+| Qué falla | Cómo se vuelve | Cuánto tarda |
+|---|---|---|
+| **La app nueva** (error, 5xx, rendimiento) | `current` a la release anterior y reinicio del servicio. Smoke del punto 7 | Menos de 1 minuto |
+| **No hay una versión anterior buena** | `MAINTENANCE_MODE=true` en la configuración y reinicio: 503 neutro en todo el sitio, sin captación ni correos, sin perder datos | Menos de 1 minuto |
+| **Configuración** (env, unidad) | Volver a la copia `*.env.antes-<cambio>` y reiniciar | Menos de 1 minuto |
+| **Túnel** | Restaurar la versión anterior de su configuración (la copia queda en la carpeta de operaciones) | Inmediato; cloudflared la toma sin reiniciarse |
+| **DNS** | Borrar o devolver el registro. Puede tardar según el TTL: mientras tanto, mantenimiento o Access | Minutos |
+| **Una función prendida** (captación, novedades, R00, analítica) | Apagar su flag y reiniciar. Los datos quedan; la cola pendiente queda guardada y sale cuando se vuelva a prender, salvo que se decida cancelarla | Menos de 1 minuto |
+
+Una migración no se revierte con un «down»: se corrige con otra migración hacia adelante. Por eso tienen que ser compatibles con la versión anterior (paso 4).
+
+## 5. Datos: no restaurar encima de producción
+
+Restaurar una copia sobre producción borra las altas y, sobre todo, las **bajas** posteriores a la copia. Por eso, ante un problema de datos:
+
+1. **Frenar escrituras:** mantenimiento, o la captación apagada. El procesador de correos se detiene solo en mantenimiento.
+2. **Copia forense:** `db:backup` en ese momento, cifrada como todas.
+3. **Reconstruir aparte:** restaurar la última copia buena en una base descartable (`db:restore-drill` o una base de staging vacía) y comparar con la copia forense: altas, confirmaciones, bajas y retiros de consentimiento posteriores.
+4. **Reparar hacia adelante** en producción, con un script revisado y aprobado. Si alguien se dio de baja después de la copia, la baja gana siempre.
+5. **No reenviar:** la cola restaurada queda cancelada (ADR-0021). Un correo que ya salió no se puede retirar.
+6. Una restauración completa sobre producción necesita la aprobación específica del propietario, una pérdida aceptada por escrito y la revisión legal sobre a quién avisar.
+
+Si se filtró algo (un enlace, una clave, un archivo): revocar enlaces, rotar las claves afectadas, cerrar el acceso al archivo y purgar la caché de la academia en Cloudflare, no la de otros sitios. Si alguien ya lo descargó, no se promete borrar copias de terceros.
+
+## 6. Escenarios
+
+| Escenario | Señal | Acción |
+|---|---|---|
+| Base caída o pausada | `ops:status` da «La base no responde»; las API dan 503 | Revisar el estado en Supabase. La app ya muestra el error real, sin simular éxito. Si se pausó, reanudarla desde el panel. No se genera tráfico artificial para evitar la pausa: el procesador cada 2 minutos ya la evita |
+| Correo caído o rechazado | Cola con atraso de más de 15 min, o fallos | La cola reintenta sola. Si Resend rechaza (dominio, clave, cuota), apagar la captación hasta corregir. Las altas quedan guardadas |
+| Cuota de correo al 80 % | Alerta de `ops:status` | Avisar. Sin cambio de plan automático; si se llega al tope propio, la cola espera al día siguiente |
+| Borrador o dato expuesto | Escaneo, reporte o canario | Mantenimiento enseguida, guardar la evidencia, purgar la caché y avisar al propietario |
+| Otro sitio afectado | Monitor de sitios del VPS, o la línea base | Revertir solo lo de la academia (§4) y comparar con la línea base |
+| VPS sin memoria | Alarma de presión del VPS | La academia tiene sus topes (`MemoryMax`); si es la causa, bajar sus límites o pasar a mantenimiento |
+
+## 7. Ensayos pendientes (etapa 2, con aprobación)
+
+En staging, con tiempos medidos:
+1. Volver de la versión N a la N-1, y de nuevo a la N.
+2. Mantenimiento prendido y apagado.
+3. Base inaccesible (credencial inválida por unos minutos, con vuelta automática) y correo rechazado (clave inválida).
+4. Copia programada y restauración real en una base descartable.
+5. Comparar contra la línea base de los sitios del VPS.
+
+El resultado va a [backup-restore.md](backup-restore.md) y al informe de DEV-16.

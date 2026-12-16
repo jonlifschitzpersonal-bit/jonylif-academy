@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { accessGate } from "@/server/access/gate";
+import { maintenanceEnabled, maintenanceResponse } from "@/server/maintenance";
+
+/** Se lee una vez: prender o apagar el mantenimiento requiere reiniciar el servicio (ADR-0021). */
+const MAINTENANCE = maintenanceEnabled();
 
 /**
  * Tope del cuerpo que el proxy guarda en memoria: igual a `proxyClientMaxBodySize` en next.config.ts. Las API
@@ -21,6 +25,8 @@ export async function proxy(request: NextRequest) {
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
     });
   }
+  // Después de Access: en staging, ni la página de mantenimiento se ve sin login.
+  if (MAINTENANCE) return maintenanceResponse(request.nextUrl.pathname);
   const declared = request.headers.get("content-length");
   if (declared !== null && !(Number(declared) <= PROXY_BODY_LIMIT)) {
     return NextResponse.json({ error: "invalid_request" }, { status: 413, headers: { "cache-control": "no-store" } });

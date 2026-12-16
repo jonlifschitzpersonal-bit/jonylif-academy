@@ -46,7 +46,12 @@ cpSync(join(root, ".next", "static"), join(out, ".next", "static"), { recursive:
 cpSync(join(root, "public"), join(out, "public"), { recursive: true });
 
 /** Procesos del servidor fuera de Next (timers en staging): sus archivos exactos, siguiendo los imports relativos. */
-const WORKERS = ["scripts/outbox-worker.ts", "scripts/ops-status.ts", "scripts/analytics-retention.ts"];
+const WORKERS = [
+  "scripts/outbox-worker.ts",
+  "scripts/ops-status.ts",
+  "scripts/analytics-retention.ts",
+  "scripts/db-backup.ts",
+];
 const workerFiles = new Set<string>();
 const workerPackages = new Set<string>();
 function follow(file: string) {

@@ -120,6 +120,11 @@ const schema = z
     /** Indexación por buscadores: solo tras aprobar el lanzamiento y el dominio (DEV-07, gate Lanzamiento). */
     INDEXING_ENABLED: flag,
     /**
+     * Modo mantenimiento (DEV-16, ADR-0021): todo el sitio responde 503 con una página neutra y el procesador de
+     * correos no envía. Lo lee el proxy al arrancar: cambiarlo requiere reiniciar el servicio.
+     */
+    MAINTENANCE_MODE: flag,
+    /**
      * Cloudflare Access en el origen (DEV-15, ADR-0018): cada petición necesita un JWT de Access válido. Obligatorio
      * en staging. ACCESS_TEAM_DOMAIN es `https://<equipo>.cloudflareaccess.com` y ACCESS_AUD la etiqueta de la app.
      */
