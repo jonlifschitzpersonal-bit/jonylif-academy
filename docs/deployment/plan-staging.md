@@ -176,8 +176,18 @@ Tras A1, el §5 se concreta así: entrada por **Cloudflare Tunnel + Access** en 
 - algún sitio cambia su respuesta;
 - algo se sale de esta lista.
 
+**Estado de los chequeos previos** (2026-12-16, solo lectura):
+- **D5 decidido por el propietario:** `academia.jonathanlif.com.ar`.
+  - No existe en la zona y no hay comodín.
+  - Las rutas del Worker de la zona solo atrapan el apex y `www`.
+  - La zona usa SSL `strict`.
+  - El equipo de Access ya existe (su dominio va en `staging.env`, no en el repo).
+  - La app nueva de Access copia la regla de la del panel: admite a un solo correo, el del propietario.
+- **P1:** la última copia a R2 fue el 2026-12-16 a las 10:02 UTC, `rc=0`, 23 de 23 archivos. El snapshot de Hostinger lo confirma el propietario.
+- **Artefacto para V4:** se reconstruye con el workflow manual desde el commit aprobado. Se verifica en local (SHA-256, manifiesto y los 53 marcadores) antes de transferirlo.
+
 **Decisiones nuevas para A2:**
-- **D5. Hostname de staging:** un subdominio de una zona propia que ya está en Cloudflare, o esperar al dominio de la academia.
+- **D5. Hostname de staging:** `academia.jonathanlif.com.ar` (decidido el 2026-12-16).
 - **D6. Túnel:** agregar la regla al túnel existente del panel (recomendado: cero servicios nuevos) o crear un segundo túnel con su propio conector.
 - **D7. Recursos:** `CPUQuota=50%`, `MemoryMax=768M`, `Nice=10` como punto de partida.
 
