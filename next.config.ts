@@ -49,12 +49,26 @@ export default function config(phase: string): NextConfig {
   const isDevServer = phase === PHASE_DEVELOPMENT_SERVER;
   return {
     reactStrictMode: true,
+    // Release para el VPS (DEV-15, ADR-0018): servidor mínimo `node server.js`. Solo al armarla; las pruebas usan `next start`.
+    ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
+    // La ruta de la guía lee archivos con una ruta dinámica y Turbopack rastrea todo el proyecto. Defensa adicional:
+    // nada de esto entra al standalone. El control real es la lista de permitidos de scripts/package-release.ts.
+    outputFileTracingExcludes: {
+      "/*": ["docs/**", "tests/**", "test-results/**", "reports/**", "release/**", ".local-mail/**", ".github/**", "*.md"],
+    },
     env: { NEXT_PUBLIC_ANALYTICS: analyticsClient ? "1" : "0" },
     poweredByHeader: false,
     productionBrowserSourceMaps: false,
     // Regla del proyecto: no crear configuraciones de agentes. Evita que `next dev` escriba AGENTS.md.
     agentRules: false,
-    experimental: { agentUpgrade: false, agentFeedback: false },
+    experimental: {
+      agentUpgrade: false,
+      agentFeedback: false,
+      // El proxy de Access (src/proxy.ts, DEV-15) guarda en memoria el cuerpo de cada petición para clonarlo: 10 MB por
+      // defecto. Las API aceptan 4 KB (MAX_BODY_BYTES); con 16 KB un cuerpo mayor llega cortado y la API igual
+      // responde 413, sin que cada petición pueda ocupar 10 MB.
+      proxyClientMaxBodySize: "16kb",
+    },
     // Las páginas `*.dev.tsx` (laboratorio de componentes) solo existen en `next dev`; nunca entran al build.
     pageExtensions: isDevServer ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
     async headers() {

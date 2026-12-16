@@ -1,0 +1,70 @@
+name: Release (artefacto, manual)
+
+# DEV-15, ADR-0018. Solo se corre a mano. Construye en Linux x64 el artefacto standalone, lo prueba arrancado y lo
+# sube como artefacto de Actions por 1 día. NO usa secretos, NO se conecta al VPS y NO despliega: la transferencia
+# es una operación aparte, aprobada y verificada por SHA-256. El repo es público: el artefacto solo contiene código
+# que ya es público y el catálogo público.
+on:
+  workflow_dispatch:
+    inputs:
+      app_env:
+        description: Entorno para el que se construye (variables fijadas en el build)
+        type: choice
+        options: [staging]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      ANALYTICS_ENABLED: "false"
+      NEXT_OUTPUT: standalone
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build standalone
+        # Mismo build para cualquier entorno: APP_ENV, Access y los flags se leen al arrancar (staging.env en el VPS).
+        run: npm run build
+      - run: npm run check:artifacts
+      - name: Armar la release (lista de permitidos, manifiesto y SHA-256)
+        env:
+          RELEASE_DIR: release/app
+          RELEASE_TARGET: ${{ inputs.app_env }}
+        run: npm run package:release
+      - name: Smoke sobre el artefacto exacto (sin staging)
+        run: SMOKE_SERVER_DIR=release/app npm run smoke
+      - name: Smoke de Access sobre el artefacto exacto (staging, sin red)
+        run: SMOKE_SERVER_DIR=release/app npm run smoke:access
+      - name: Empaquetar
+        run: |
+          short="$(git rev-parse --short=12 HEAD)"
+          tar -C release -czf "jonylif-academy-${short}.tar.gz" app
+          sha256sum "jonylif-academy-${short}.tar.gz" > "jonylif-academy-${short}.tar.gz.sha256"
+          cat "jonylif-academy-${short}.tar.gz.sha256"
+          echo "SHORT=${short}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jonylif-academy-${{ env.SHORT }}
+          path: |
+            jonylif-academy-${{ env.SHORT }}.tar.gz
+            jonylif-academy-${{ env.SHORT }}.tar.gz.sha256
+          retention-days: 1
+          if-no-files-found: error

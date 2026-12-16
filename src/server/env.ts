@@ -114,6 +114,19 @@ const schema = z
     ANALYTICS_LIMIT_GLOBAL_DAY: limit(5000),
     /** Indexación por buscadores: solo tras aprobar el lanzamiento y el dominio (DEV-07, gate Lanzamiento). */
     INDEXING_ENABLED: flag,
+    /**
+     * Cloudflare Access en el origen (DEV-15, ADR-0018): cada petición necesita un JWT de Access válido. Obligatorio
+     * en staging. ACCESS_TEAM_DOMAIN es `https://<equipo>.cloudflareaccess.com` y ACCESS_AUD la etiqueta de la app.
+     */
+    ACCESS_ENFORCED: flag,
+    ACCESS_TEAM_DOMAIN: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
+    ACCESS_AUD: z
+      .string()
+      .optional()
+      .transform((v) => (v === "" ? undefined : v)),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_MODE === "resend" && (!env.RESEND_API_KEY || !env.EMAIL_FROM)) {
@@ -162,6 +175,18 @@ const schema = z
       const db = databaseUrlProblem(env.DATABASE_URL);
       if (db) ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: db });
     }
+    if (env.APP_ENV === "staging" && !env.ACCESS_ENFORCED) {
+      ctx.addIssue({ code: "custom", path: ["ACCESS_ENFORCED"], message: "staging exige Cloudflare Access en el origen" });
+    }
+    if (env.ACCESS_ENFORCED && (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD)) {
+      ctx.addIssue({ code: "custom", message: "ACCESS_ENFORCED requiere ACCESS_TEAM_DOMAIN y ACCESS_AUD" });
+    }
+    if (env.ACCESS_TEAM_DOMAIN && !ACCESS_TEAM_RE.test(env.ACCESS_TEAM_DOMAIN)) {
+      ctx.addIssue({ code: "custom", path: ["ACCESS_TEAM_DOMAIN"], message: "debe ser https://<equipo>.cloudflareaccess.com" });
+    }
+    if (env.ACCESS_AUD && !/^[a-f0-9]{64}$/.test(env.ACCESS_AUD)) {
+      ctx.addIssue({ code: "custom", path: ["ACCESS_AUD"], message: "debe ser la etiqueta de audiencia de la app (64 hex)" });
+    }
     if (env.INDEXING_ENABLED) {
       const origin = new URL(env.APP_ORIGIN);
       if (env.APP_ENV !== "production" || origin.protocol !== "https:" || ["localhost", "127.0.0.1"].includes(origin.hostname)) {
@@ -172,6 +197,9 @@ const schema = z
       }
     }
   });
+
+/** Equipo de Cloudflare Access: solo el dominio del equipo, sin ruta ni barra final. */
+const ACCESS_TEAM_RE = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com$/;
 
 /** Remitente: dirección simple o «Nombre <dirección>», sin saltos de línea (evita inyección de cabeceras). */
 const EMAIL_FROM_RE = /^(?:[^<>\r\n"]{1,64} <[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/;

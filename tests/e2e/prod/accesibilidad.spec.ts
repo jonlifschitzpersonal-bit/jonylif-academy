@@ -185,6 +185,9 @@ for (const path of PAGES) {
 
     test("estado hover: los enlaces y botones mantienen contraste AA (axe sobre el estado)", async ({ page, isMobile }) => {
       test.skip(isMobile, "sin hover en pantallas táctiles");
+      // Hasta 12 pasadas de axe: en WebKit tarda de 22 a 32 s, al borde de los 30 s por defecto (DEV-15). Solo se
+      // amplía el tiempo; lo que se comprueba no cambia.
+      test.slow();
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
       const targets = page.locator("main a:visible, main button:visible, header a:visible, footer a:visible");

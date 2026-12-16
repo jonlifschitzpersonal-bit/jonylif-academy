@@ -4,6 +4,8 @@ import { parseServerEnv } from "@/server/env";
 const SECRET = "s".repeat(32);
 const DB = "postgres://academy_web:x@127.0.0.1:5432/db";
 const KEY = Buffer.alloc(32, 1).toString("base64");
+// Staging exige Cloudflare Access en el origen (DEV-15, ADR-0018). Valores sintéticos.
+const ACCESS = { ACCESS_ENFORCED: "true", ACCESS_TEAM_DOMAIN: "https://equipo-prueba.cloudflareaccess.com", ACCESS_AUD: "a".repeat(64) };
 
 describe("parseServerEnv", () => {
   it("por defecto desactiva todas las integraciones", () => {
@@ -26,6 +28,19 @@ describe("parseServerEnv", () => {
     expect(parseServerEnv({ UNSUBSCRIBE_TTL_DAYS: "90" }).UNSUBSCRIBE_TTL_DAYS).toBe(90);
     expect(() => parseServerEnv({ UNSUBSCRIBE_TTL_DAYS: "731" })).toThrow(/UNSUBSCRIBE_TTL_DAYS/);
     expect(() => parseServerEnv({ MARKETING_ENABLED: "1" })).toThrow();
+  });
+
+  it("DEV-15: staging exige Cloudflare Access en el origen, con equipo y audiencia válidos", () => {
+    expect(parseServerEnv({}).ACCESS_ENFORCED).toBe(false);
+    expect(() => parseServerEnv({ APP_ENV: "staging" })).toThrow(/staging exige Cloudflare Access/);
+    expect(parseServerEnv({ ...ACCESS, APP_ENV: "staging" }).ACCESS_ENFORCED).toBe(true);
+    expect(() => parseServerEnv({ ACCESS_ENFORCED: "true" })).toThrow(/ACCESS_TEAM_DOMAIN y ACCESS_AUD/);
+    for (const bad of ["http://x.cloudflareaccess.com", "https://x.cloudflareaccess.com/", "https://evil.example", "https://x.cloudflareaccess.com.evil.example"]) {
+      expect(() => parseServerEnv({ ...ACCESS, ACCESS_TEAM_DOMAIN: bad })).toThrow(/ACCESS_TEAM_DOMAIN/);
+    }
+    expect(() => parseServerEnv({ ...ACCESS, ACCESS_AUD: "A".repeat(64) })).toThrow(/ACCESS_AUD/);
+    // Producción puede usarlo (p. ej. un prelanzamiento cerrado), pero no lo exige.
+    expect(parseServerEnv({ APP_ENV: "production" }).ACCESS_ENFORCED).toBe(false);
   });
 
   it("la indexación exige producción y un dominio https real", () => {
@@ -106,7 +121,7 @@ describe("parseServerEnv", () => {
       expect(() => parseServerEnv({ ...base, OUTBOX_ENCRYPTION_KEY: bad })).toThrow(/OUTBOX_ENCRYPTION_KEY/);
     }
     const ok = { ...base, OUTBOX_ENCRYPTION_KEY: KEY };
-    expect(parseServerEnv({ ...ok, APP_ENV: "staging" }).CAPTURE_ENABLED).toBe(true);
+    expect(parseServerEnv({ ...ok, ...ACCESS, APP_ENV: "staging" }).CAPTURE_ENABLED).toBe(true);
     expect(() => parseServerEnv({ ...ok, APP_ENV: "production" })).toThrow(/Producción/);
     expect(
       parseServerEnv({ ...ok, APP_ENV: "production", EMAIL_MODE: "resend", RESEND_API_KEY: "re_x", EMAIL_FROM: "Academia <hola@academia.example>" })
@@ -129,7 +144,7 @@ describe("parseServerEnv", () => {
 
   it("DEV-10: la carpeta del correo fake solo en local/CI y con correo fake", () => {
     expect(parseServerEnv({ FAKE_EMAIL_DIR: "test-results/mail" }).FAKE_EMAIL_DIR).toBe("test-results/mail");
-    expect(() => parseServerEnv({ APP_ENV: "staging", FAKE_EMAIL_DIR: "x" })).toThrow(/FAKE_EMAIL_DIR/);
+    expect(() => parseServerEnv({ ...ACCESS, APP_ENV: "staging", FAKE_EMAIL_DIR: "x" })).toThrow(/FAKE_EMAIL_DIR/);
     expect(() =>
       parseServerEnv({ FAKE_EMAIL_DIR: "x", EMAIL_MODE: "resend", RESEND_API_KEY: "re_x", EMAIL_FROM: "hola@academia.example" }),
     ).toThrow(/FAKE_EMAIL_DIR/);
