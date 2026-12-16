@@ -37,7 +37,7 @@ El detalle está en [ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md)
 | `smoke:maintenance` sobre el build | PASS: 11 de 11 |
 | Ensayo de punta a punta con los comandos reales (base local con 600 filas sintéticas) | PASS: 6 de 6 controles; copia de 28 KB sin texto en claro; ensayo en 11,1 s |
 | Proceso de copias desde la release armada (`env -i`, sin configuración) | PASS: arranca con `aws4fetch`, `pg` y `zod` y sale con 2 |
-| `npm run check` completo | Ver §Cierre |
+| `npm run check` completo (local, Windows, 2026-12-16) | PASS: lint, secretos, tipos, 300 unitarias, 117 de base, build, artefactos, smoke, smoke de Access, smoke de mantenimiento, 262 E2E (3 omitidas a propósito) y 920 cross de 3 motores (24 omitidas a propósito) |
 | Copia real desde el VPS, restauración de staging, ensayo de vuelta atrás y avisos | NOT RUN: etapa 2 |
 
 **Defecto encontrado y corregido en la rama:** el ensayo de restauración creaba la base de prueba en el mismo pedido que los roles, y PostgreSQL no lo permite. Lo detectó el ensayo de punta a punta, no las pruebas de base, que crean sus bases por otro camino. Además, una clave privada sin su frase de paso daba un error críptico de OpenSSL; ahora dice qué falta.
