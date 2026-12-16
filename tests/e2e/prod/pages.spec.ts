@@ -15,6 +15,9 @@ const FORBIDDEN_COPY = [
   /Borrador interno|R00|Registro simulado|pendiente de incorporar/i, // notas internas del prototipo
 ];
 
+/** Perfiles del propietario, los únicos enlaces externos permitidos (DEV-21). */
+const OWNER_PROFILES = ["https://www.udemy.com/user/jonathan-yoel-lifschitz/", "https://www.youtube.com/@jonyl6940"];
+
 for (const path of ["/", "/curso/claude-code", "/ayuda"]) {
   test(`${path}: sin compra, precio, fechas, urgencia ni notas internas`, async ({ page }) => {
     await page.goto(path);
@@ -22,12 +25,25 @@ for (const path of ["/", "/curso/claude-code", "/ayuda"]) {
     for (const re of FORBIDDEN_COPY) expect(text, `${re}`).not.toMatch(re);
   });
 
-  test(`${path}: todos los enlaces internos responden 200 y no hay enlaces a terceros`, async ({ page, request, baseURL }) => {
+  test(`${path}: todos los enlaces internos responden 200; los únicos externos son los perfiles del propietario`, async ({
+    page,
+    request,
+    baseURL,
+  }) => {
     await page.goto(path);
-    const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-    expect(hrefs.length).toBeGreaterThan(0);
+    const links = await page.locator("a[href]").evaluateAll((as) =>
+      as.map((a) => ({ href: (a as HTMLAnchorElement).href, target: a.getAttribute("target"), rel: a.getAttribute("rel") })),
+    );
+    expect(links.length).toBeGreaterThan(0);
+    // Externos: solo los perfiles de Udemy y YouTube del propietario (DEV-21, pedido suyo), en pestaña nueva y sin
+    // opener ni Referer. Cualquier otro enlace a terceros sigue prohibido.
+    for (const l of links.filter((l) => !l.href.startsWith(baseURL!))) {
+      expect(OWNER_PROFILES, `enlace externo: ${l.href}`).toContain(l.href);
+      expect(l.target, l.href).toBe("_blank");
+      expect(l.rel, l.href).toBe("noopener noreferrer");
+    }
+    const hrefs = links.map((l) => l.href).filter((h) => h.startsWith(baseURL!));
     for (const href of new Set(hrefs)) {
-      expect(href.startsWith(baseURL!), `enlace externo: ${href}`).toBeTruthy();
       const url = new URL(href);
       const res = await request.get(url.pathname);
       expect(res.status(), href).toBe(200);
@@ -82,6 +98,15 @@ test.describe("inicio", () => {
     await expect(about).toContainText("Especialista en automatización con inteligencia artificial");
     await expect(about).not.toContainText(/Product Designer/i);
     await expect(about.getByRole("definition")).toHaveText(["+65K", "+19K", "+10K"]);
+    // Cada mención de Udemy y YouTube es un enlace a su perfil, en pestaña nueva y avisado.
+    const text = await about.innerText();
+    const mentions = (text.match(/Udemy|YouTube/g) ?? []).length;
+    const udemy = about.getByRole("link", { name: "Udemy (se abre en una pestaña nueva)" });
+    const youtube = about.getByRole("link", { name: "YouTube (se abre en una pestaña nueva)" });
+    expect((await udemy.count()) + (await youtube.count())).toBe(mentions);
+    expect(mentions).toBeGreaterThanOrEqual(5);
+    for (const l of await udemy.all()) await expect(l).toHaveAttribute("href", OWNER_PROFILES[0]!);
+    for (const l of await youtube.all()) await expect(l).toHaveAttribute("href", OWNER_PROFILES[1]!);
     // Carga diferida: al llegar a la sección, la foto se descarga y se muestra.
     const img = about.locator("img");
     await img.scrollIntoViewIfNeeded();

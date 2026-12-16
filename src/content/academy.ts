@@ -150,6 +150,11 @@ export const INSTRUCTOR = {
   courseBio: [
     "Especialista en automatización con inteligencia artificial e instructor de tecnología: 5 cursos en Udemy y un canal de YouTube donde hablo sobre Claude.",
   ],
+  /** Perfiles del propietario (de jonathanlif.com.ar). Cada mención de Udemy o YouTube enlaza acá (ProfileText). */
+  profiles: {
+    Udemy: "https://www.udemy.com/user/jonathan-yoel-lifschitz/",
+    YouTube: "https://www.youtube.com/@jonyl6940",
+  },
   stats: [
     { value: "+65K", label: "Estudiantes en Udemy" },
     { value: "+19K", label: "Suscriptores en YouTube" },
