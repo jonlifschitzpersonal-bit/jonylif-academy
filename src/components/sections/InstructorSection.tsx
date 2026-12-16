@@ -7,7 +7,8 @@ import { EditorialSection } from "./EditorialSection";
 /**
  * Instructor (DEV-21): foto, rol, biografía y cifras del propietario. El `id` es el ancla de «Sobre mí».
  * `full` muestra la versión de la portada (biografía completa y cifras); el curso usa la corta.
- * Cada mención de Udemy o YouTube enlaza al perfil del propietario en una pestaña nueva (ProfileText).
+ * En la biografía, cada mención de Udemy o YouTube enlaza al perfil del propietario en una pestaña nueva
+ * (ProfileText). Las etiquetas de las cifras van sin enlace (pedido del propietario).
  */
 export function InstructorSection({
   id,
@@ -40,10 +41,7 @@ export function InstructorSection({
               <ProfileText text={p} />
             </p>
           ))}
-          {full ? <Stats
-              items={INSTRUCTOR.stats.map((st) => ({ value: st.value, label: <ProfileText text={st.label} /> }))}
-              label="Trayectoria como instructor"
-            /> : null}
+          {full ? <Stats items={INSTRUCTOR.stats} label="Trayectoria como instructor" /> : null}
         </div>
       </div>
     </EditorialSection>

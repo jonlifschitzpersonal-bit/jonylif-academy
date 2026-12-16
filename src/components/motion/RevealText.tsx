@@ -1,14 +1,20 @@
 import { type CSSProperties, Fragment } from "react";
+import { endsWithShortWord } from "@/content/typography";
 
 /** Un tramo de texto; `accent` va en <em> y termina en el color de acento, como en los títulos de la marca. */
-export type RevealSegment = { text: string; accent?: boolean };
+export type RevealSegment = {
+  text: string;
+  accent?: boolean;
+  /** Empieza en una línea nueva en todos los anchos (a diferencia de `\n`, que se ignora en pantallas angostas). */
+  breakBefore?: boolean;
+};
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 /** Texto plano de los tramos (para aria-label o para el texto de lectores de pantalla). */
 export function revealLabel(segments: RevealSegment[]) {
   return segments
-    .map((s) => s.text)
+    .map((s) => (s.breakBefore ? ` ${s.text}` : s.text))
     .join("")
     .replaceAll("\n", " ");
 }
@@ -27,10 +33,13 @@ export function RevealText({
   segments,
   mode,
   srOnly = false,
+  keepShortWords = false,
 }: {
   segments: RevealSegment[];
   mode: "load" | "scroll";
   srOnly?: boolean;
+  /** Une las palabras cortas con la siguiente (sin corte de línea entre ellas), también entre tramos. */
+  keepShortWords?: boolean;
 }) {
   let i = 0;
   const chars = (word: string) =>
@@ -43,9 +52,12 @@ export function RevealText({
     <>
       {srOnly ? <span className="sr-only">{revealLabel(segments)}</span> : null}
       <span className="reveal" data-reveal={mode} aria-hidden="true">
-        {segments.map((seg, si) =>
-          seg.text.split(/(\n| )/).map((word, wi) => {
+        {segments.map((seg, si) => [
+          seg.breakBefore ? <br key={`${si}-br`} /> : null,
+          ...seg.text.split(/(\n| )/).map((word, wi, words) => {
             const key = `${si}-${wi}`;
+            // Espacio después de una palabra corta: sin corte (U+00A0), aunque la palabra siguiente esté en otro tramo.
+            if (word === " " && keepShortWords && wi > 0 && endsWithShortWord(words[wi - 1] ?? "")) return "\u00A0";
             if (word === "\n")
               return (
                 <Fragment key={key}>
@@ -63,7 +75,7 @@ export function RevealText({
               </span>
             );
           }),
-        )}
+        ])}
       </span>
     </>
   );

@@ -1,3 +1,4 @@
+import { keepShortWords } from "@/content/typography";
 import type { ReactNode } from "react";
 
 /**
@@ -27,7 +28,7 @@ export function EditorialSection({
         <div className="stack">
           <p className="eyebrow">{eyebrow}</p>
           <h2 id={titleId} aria-label={titleLabel}>
-            {title}
+            {typeof title === "string" ? keepShortWords(title) : title}
           </h2>
         </div>
         {children}

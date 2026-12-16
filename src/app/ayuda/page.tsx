@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { keepShortWords } from "@/content/typography";
 import { Accordion } from "@/components/ui/Accordion";
 import { ButtonLink } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -32,7 +33,7 @@ export default async function AyudaPage() {
         <div className="wrap stack">
           <p className="eyebrow">Ayuda y soporte</p>
           <h1 id="hero-title" tabIndex={-1}>
-            Encuentra el siguiente paso.
+            {keepShortWords("Encuentra el siguiente paso.")}
           </h1>
           <p className="hero-lead">Respuestas sobre la formación, la lista de espera y los recursos gratuitos.</p>
         </div>

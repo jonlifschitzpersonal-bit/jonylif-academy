@@ -54,7 +54,9 @@ export default async function CoursePage() {
         badge={COURSE.status}
         title={
           <>
-            {COURSE.nameLead} <em>{COURSE.nameAccent}</em>
+            {/* En dos líneas: si no, se corta en «Claude Code: De / Cero a Experto». */}
+            {COURSE.nameLead} <br />
+            <em>{COURSE.nameAccent}</em>
           </>
         }
         description={COURSE.subtitle}
