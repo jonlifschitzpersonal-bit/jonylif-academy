@@ -208,3 +208,9 @@ Aprobado por el propietario («si»). La indexación se decide al arrancar el se
 - Observación: cada reinicio deja en el registro «Failed with result 'exit-code'», porque Node sale con 143 al recibir la señal de parada. Ya pasaba antes; se puede silenciar con `SuccessExitStatus=143`.
 
 Producción pasa a esta release solo con una aprobación propia.
+
+## Decisión sobre el `robots.txt` de Cloudflare (2026-12-16)
+
+El propietario decidió dejar prendido el `robots.txt` gestionado de Cloudflare en toda la zona y revisarlo el día de abrir ([ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-robotstxt-gestionado-de-cloudflare)). No se tocó nada en Cloudflare.
+
+**DEV-16 sigue EN CURSO** solo por la etapa 4: el pedido A4, que espera los gates de función (visual, curso, legal, lector de pantalla, dispositivos y usuarios), la renovación del VPS y la clave privada guardada.
