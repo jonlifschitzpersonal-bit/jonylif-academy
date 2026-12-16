@@ -1,11 +1,12 @@
 # Informe de gates de lanzamiento y matriz ST/RL/RS (DEV-16, RL-01)
 
-**Fuente:** handoff `specs/release-gates.md`, S05_P05 §9 y §12, y los informes de DEV-05 a DEV-21. **Fecha:** 2026-12-16. **Candidata:** `main` en `82ab4b33d46c` (release en staging). **Actualizado:** 2026-12-16, al cerrar la etapa 2.
+**Fuente:** handoff `specs/release-gates.md`, S05_P05 §9 y §12, y los informes de DEV-05 a DEV-21. **Fecha:** 2026-12-16. **Candidata:** `main` en `82ab4b33d46c` (la misma release en staging y en producción cerrada). **Actualizado:** 2026-12-16, al cerrar la etapa 3.
 
 **Conclusión: producción NO está lista para abrir.**
 - Ningún gate de función está completo.
 - La aprobación A4 (RL-09) no se pidió, porque sin gates cerrados no corresponde pedirla.
-- Staging privado está listo y funcionando.
+- Staging privado está listo y funcionando en `staging-academia.jonathanlif.com.ar`.
+- Producción está preparada y **cerrada** en `academia.jonathanlif.com.ar`: Access solo para el propietario, mantenimiento prendido y todas las funciones apagadas (etapa 3).
 
 Estados: PASS · FAIL · BLOCKED (depende de un permiso, una persona o un recurso ausente) · NOT RUN · NA (con motivo). Una prueba automática no reemplaza a un lector de pantalla, a un dispositivo físico, a usuarios ni a la revisión legal.
 
@@ -19,8 +20,8 @@ Estados: PASS · FAIL · BLOCKED (depende de un permiso, una persona o un recurs
 | **UX** | Pendiente | **QA-15, sesiones con usuarios: BLOCKED** por decisión del propietario | Propietario: hacerlas o aceptar el riesgo por escrito |
 | **Curso** | Pendiente | El texto no promete fechas, precio ni cupos (ADR-0007). Falta que el propietario apruebe programa, alcance y condiciones para producción | Propietario |
 | **Legal y privacidad** | Pendiente | Privacidad y términos responden 404 hasta tener texto aprobado. Faltan el contacto real, los proveedores (Supabase, Resend y Cloudflare), la conservación de datos (incluidos los 28 días de copias, ADR-0021) y el tratamiento | Propietario y quien haga la revisión legal |
-| **Infraestructura** | Staging PASS (con copias, avisos y ensayos de la etapa 2); producción NOT RUN | Producción preparada (etapa 3); `robots.txt` gestionado de Cloudflare | Aprobación de la etapa 3 |
-| **Publicación** | Pendiente | Proyección pública revisada (catálogo vacío: PASS); rollback ensayado en staging (PASS, etapa 2); autorización A4 | Propietario |
+| **Infraestructura** | Staging PASS; producción cerrada PASS (etapa 3: base, servicio, copias, vigía y ensayos) | Antes de A4: resolver la indexación en tiempo de armado (defecto D3) y decidir sobre el `robots.txt` gestionado de Cloudflare, que es de toda la zona | Propietario (decisión de `robots.txt`); desarrollo (D3) |
+| **Publicación** | Pendiente | Proyección pública revisada (catálogo vacío: PASS); rollback ensayado en staging y en producción cerrada (PASS); autorización A4 | Propietario |
 
 ## 2. Gates por función
 
@@ -42,15 +43,15 @@ La lista de espera puede abrir aunque R00 no esté listo. Un sitio informativo s
 |---|---|---|
 | ST-01 a ST-12 | PASS (ST-04 con observación) | [plan-staging §7](plan-staging.md). ST-04: el snapshot de Hostinger no lo confirmó el propietario |
 | RL-01 | PASS | Este informe: inventario de gates por función y transversales, con estado y responsable |
-| RL-02 | PASS (staging) · NOT RUN (producción) | Copia diaria del VPS a R2 por un Worker que solo escribe. Una copia real de staging (180 filas sintéticas) se bajó de R2 y se restauró con 6 de 6 controles en 10,2 s ([backup-restore §5](backup-restore.md)). Producción: etapa 3 |
-| RL-03 | PASS (staging) | N → N-1 → N en 2,3 s y 2,0 s; mantenimiento prendido y apagado en 1,9 s; cambio y vuelta de configuración con comparación byte a byte; 24 sitios iguales antes y después ([runbook §7](runbook-release-rollback.md)) |
-| RL-04 | PASS (staging) · NOT RUN (producción) | Dominio verificado, SPF, DKIM y DMARC en PASS, confirmación probada (plan-staging §11). Producción: falta su clave propia |
-| RL-05 | PASS (staging) · NOT RUN (producción) | Vigía cada 5 min con aviso a Telegram: sitio, estado operativo y copias. Ensayado con la base inaccesible y con un correo rechazado. Los ensayos encontraron dos defectos y se corrigieron ([ADR-0021, actualización](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-2-en-staging)) |
-| RL-06 | BLOCKED | Presupuesto de USD 0 y cuotas revisadas ([operations §5](operations.md)). Falta que el propietario confirme la renovación del VPS (28/12/2026) y borre el proyecto de `us-west-2`, condición para el de producción |
+| RL-02 | PASS (staging y producción cerrada) | Copia diaria del VPS a R2 por un Worker que solo escribe, con un token por entorno. Staging: una copia real (180 filas sintéticas) restaurada con 6 de 6 controles en 10,2 s ([backup-restore §5](backup-restore.md)). Producción: la primera copia (base vacía) restaurada con 6 de 6 controles en 9,8 s ([backup-restore §6](backup-restore.md)) |
+| RL-03 | PASS (staging y producción cerrada) | Staging: N → N-1 → N en 2,3 s y 2,0 s; mantenimiento prendido y apagado en 1,9 s; cambio y vuelta de configuración con comparación byte a byte. Producción: N → N-1 → N en 2,3 s y 1,9 s. 24 sitios iguales antes y después en las dos etapas ([runbook §7](runbook-release-rollback.md)) |
+| RL-04 | PASS (staging) · parcial (producción) | Dominio verificado, SPF, DKIM y DMARC en PASS, confirmación probada (plan-staging §11). Producción: clave propia `academia-produccion`, solo de envío, instalada; el envío real se prueba al prender la captación (A4) |
+| RL-05 | PASS (staging y producción cerrada) | Producción tiene su propio vigía (sitio en `127.0.0.1:3001`, estado operativo y copias), con los mensajes marcados «producción». Staging: vigía cada 5 min con aviso a Telegram: sitio, estado operativo y copias. Ensayado con la base inaccesible y con un correo rechazado. Los ensayos encontraron dos defectos y se corrigieron ([ADR-0021, actualización](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-2-en-staging)) |
+| RL-06 | BLOCKED | Presupuesto de USD 0 y cuotas revisadas ([operations §5](operations.md)). El lugar del proyecto de producción se liberó el 2026-12-16 (el proyecto viejo de `us-west-2` está pausado y el propietario borró otro proyecto suyo). Falta que confirme la renovación del VPS (28/12/2026) |
 | RL-07 | PASS | Flags apagados por defecto y validados en el servidor (env, API, procesador y sitemap). Producción no admite correo `fake` con captación. Modo mantenimiento nuevo, con smoke |
-| RL-08 | PASS (staging) · NOT RUN (producción) | Staging: `noindex` y todo detrás de Access. Producción: falta apagar el `robots.txt` gestionado de Cloudflare para ese hostname y comprobar `canonical` y sitemap |
+| RL-08 | PASS (staging) · FAIL para abrir (producción) | Staging y producción cerrada: `noindex` y todo detrás de Access, salvo el `robots.txt` gestionado de Cloudflare, que se sirve antes de Access. Producción: (1) ese `robots.txt` es una opción de toda la zona `jonathanlif.com.ar`, no por hostname: apagarlo cambia los otros sitios de la zona y queda como decisión del propietario; (2) defecto D3: `robots.txt`, sitemap y portada se fijan al armar la release, así que prender `INDEXING_ENABLED` en el servidor deja un resultado mezclado. `canonical` de las páginas dinámicas: correcto (`https://academia.jonathanlif.com.ar/...`) |
 | RL-09 | BLOCKED | No hay aprobación A4. Se pide por versión y por función cuando cierren los gates de §1 y §2 |
-| RL-10 | NOT RUN | No hay producción |
+| RL-10 | NOT RUN | Producción existe pero está cerrada: no hay nada publicado que revisar |
 | RS-01 | NA | Ningún recurso para publicar (DEV-17) |
 | RS-02 | PASS | Catálogo público vacío; escaneo de cada release con 53 marcadores del catálogo privado: 0 hallazgos |
 | RS-03 | NA | R00 en borrador y entrega apagada (DEV-17) |
@@ -58,14 +59,15 @@ La lista de espera puede abrir aunque R00 no esté listo. Un sitio informativo s
 
 **Resumen:**
 - Staging listo.
-- Candidata de producción: no hay (etapa 3).
+- Producción: preparada y cerrada, con la misma release que staging.
 - Producción publicada: no.
 - Recursos habilitados: ninguno.
 
 ## 4. Qué destraba la apertura, en orden
 
 1. ~~Etapa 2~~: hecha el 2026-12-16 (RL-02, RL-03 y RL-05 en PASS en staging).
-2. **Propietario:** guardar la clave privada de copias en su gestor de contraseñas; confirmar la renovación del VPS y borrar el proyecto de `us-west-2` (RL-06).
-3. **Etapa 3** (con aprobación): producción preparada y cerrada; staging se muda de hostname (RL-04 y RL-08 de producción).
-4. **Gates de §1:** visual, curso y legal dependen del propietario. Accesibilidad (lector de pantalla), compatibilidad (dispositivos físicos) y UX (usuarios) dependen de personas o equipos que hoy no están.
-5. **A4:** aprobación por versión y por función. La primera apertura posible es inicio y curso informativos, con todo lo demás apagado; después, la lista de espera.
+2. **Propietario:** guardar la clave privada de copias en su gestor de contraseñas y confirmar la renovación del VPS (RL-06).
+3. ~~Etapa 3~~: hecha el 2026-12-16. Producción preparada y cerrada, y staging mudado a `staging-academia.jonathanlif.com.ar`.
+4. **Antes de A4:** corregir D3 (indexación al armar la release) y decidir el `robots.txt` gestionado de Cloudflare (RL-08).
+5. **Gates de §1:** visual, curso y legal dependen del propietario. Accesibilidad (lector de pantalla), compatibilidad (dispositivos físicos) y UX (usuarios) dependen de personas o equipos que hoy no están.
+6. **A4:** aprobación por versión y por función. La primera apertura posible es inicio y curso informativos, con todo lo demás apagado; después, la lista de espera.

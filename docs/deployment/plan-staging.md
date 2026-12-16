@@ -4,6 +4,8 @@
 
 **Estado:** plan local. No se accedió al VPS, no se creó ningún proyecto externo, no se tocó DNS ni se envió ningún correo. Cada fase siguiente necesita una aprobación explícita y propia (P05 §3): SSH disponible no es permiso de escritura, y staging no autoriza producción.
 
+> **Nota 2026-12-16 (DEV-16, etapa 3):** staging se mudó a `staging-academia.jonathanlif.com.ar`. Desde entonces, `academia.jonathanlif.com.ar` es producción, cerrada. Ver el [runbook §2](runbook-release-rollback.md).
+
 ## 1. Candidata (ST-01)
 
 | Dato | Valor |

@@ -2,7 +2,7 @@
 
 **Fuente:** S05_P05 §8; ADR-0015 §9 y ADR-0021. **Fecha:** 2026-12-16.
 
-**Estado:** en staging desde el 2026-12-16 (etapa 2): copia diaria y avisos por Telegram funcionando y ensayados. Los umbrales siguen siendo la propuesta de P05. Producción es la etapa 3.
+**Estado:** en staging desde el 2026-12-16 (etapa 2) y en producción cerrada desde el mismo día (etapa 3): copia diaria y avisos por Telegram funcionando y ensayados en los dos. Los umbrales siguen siendo la propuesta de P05.
 
 ## 1. Responsable y canal
 
@@ -12,17 +12,17 @@
 
 ## 2. Señales
 
-| Señal | De dónde sale | Staging, desde el 2026-12-16 | Producción (etapa 3) |
+| Señal | De dónde sale | Staging, desde el 2026-12-16 | Producción cerrada, desde el 2026-12-16 |
 |---|---|---|---|
-| Base que no responde, cola atrasada (más de 15 min), envíos trabados o fallidos, cuota de correo al 80 % | `ops:status` (rol de reporte, solo contadores), corrido por el vigía cada 5 min | Aviso a Telegram al segundo fallo seguido, recordatorio cada 6 h y aviso al recuperarse. Ensayado: base inaccesible y correo rechazado | Igual, con su propio rol y su propio vigía |
-| Copia diaria fallida o ausente | Vigía: la unidad de copias falló, o no hay un `backup.run` en las últimas 26 h | Aviso a Telegram (mismas reglas) | Igual |
-| Servicio caído o reiniciándose | systemd (`Restart=on-failure`) y el vigía: servicio activo y 403 sin credencial | Aviso a Telegram (mismas reglas) | El monitor de sitios del VPS suma el hostname de producción cuando exista (staging da 403 a propósito y va a la lista de exclusión) |
+| Base que no responde, cola atrasada (más de 15 min), envíos trabados o fallidos, cuota de correo al 80 % | `ops:status` (rol de reporte, solo contadores), corrido por el vigía cada 5 min | Aviso a Telegram al segundo fallo seguido, recordatorio cada 6 h y aviso al recuperarse. Ensayado: base inaccesible y correo rechazado | Igual, con su propio rol (`academy_reporting_production`) y su propio vigía; los mensajes dicen «producción» |
+| Copia diaria fallida o ausente | Vigía: la unidad de copias falló, o no hay un `backup.run` en las últimas 26 h | Aviso a Telegram (mismas reglas) | Igual; copia a las 06:45 UTC |
+| Servicio caído o reiniciándose | systemd (`Restart=on-failure`) y el vigía: servicio activo y 403 sin credencial | Aviso a Telegram (mismas reglas) | Igual: el vigía pide 403 sin credencial en `127.0.0.1:3001` mientras esté cerrada. Al abrir (A4) cambia a 200, y el monitor de sitios del VPS (que hoy no la mira) suma el hostname |
 | CPU, RAM, swap, OOM y carga del host | Alarma de presión del VPS (cada 5 min) | Activo, para todo el VPS | Sin cambios: ya nombra al culpable |
 | Disco e inodos | Alarma de presión del VPS | Activo | Sin cambios |
 | Certificado | Cloudflare (borde) y el monitor de sitios (origen) | Activo | Sin cambios |
 | 5xx y latencia por ruta | Registros del servicio (`journalctl`), sin cuerpos ni cabeceras | Manual | Se evalúa con tráfico real; sin herramientas externas pagas |
 
-**El vigía** es `/usr/local/sbin/jonylif-academy-vigia` (root, timer cada 5 min, estado en `/var/lib/jonylif-academy-vigia`). Usa el bot de Telegram del VPS sin copiar su token y se prueba sin enviar con `VIGIA_DRY=1`. Para apagarlo: `systemctl disable --now jonylif-academy-vigia.timer`. Decisión y hallazgos en [ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-2-en-staging).
+**El vigía** es `/usr/local/sbin/jonylif-academy-vigia` (root, timer cada 5 min, estado en `/var/lib/jonylif-academy-vigia`). Usa el bot de Telegram del VPS sin copiar su token y se prueba sin enviar con `VIGIA_DRY=1`. Para apagarlo: `systemctl disable --now jonylif-academy-vigia.timer`. El de producción es una copia con otros nombres: `/usr/local/sbin/jonylif-academy-production-vigia`, `jonylif-academy-production-vigia.timer` y `/var/lib/jonylif-academy-vigia-production`. Decisión y hallazgos en [ADR-0021](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-2-en-staging).
 
 Ninguna señal lleva datos de personas: ni correos, ni tokens, ni URLs con token, ni IP. La app no registra cuerpos ni cabeceras, y el procesador de correos y el de copias solo imprimen contadores. Los registros de systemd rotan con la política del VPS (journald).
 
@@ -58,8 +58,8 @@ Objetivo: **USD 0 por mes adicional** (D-S05-08). Ningún servicio con tarjeta n
 
 | Servicio | Plan | Límite que importa | Uso esperado | Si se acerca |
 |---|---|---|---|---|
-| VPS Hostinger KVM 2 | Ya contratado | Compartido con 24 sitios; la academia tiene topes de CPU y RAM | Staging: 112 MB RSS en reposo | Bajar los topes; no ampliar el VPS sin decisión |
-| Supabase | Free, organización personal | 2 proyectos activos (staging y producción: el de `us-west-2` se borra antes), 500 MB de base por proyecto, pausa tras 7 días sin actividad | KB a pocos MB | Aviso al 80 %; un plan pago necesita decisión |
+| VPS Hostinger KVM 2 | Ya contratado | Compartido con 24 sitios; la academia tiene topes de CPU y RAM | Staging: 112 MB RSS en reposo. Producción cerrada: unos 45 MB | Bajar los topes; no ampliar el VPS sin decisión |
+| Supabase | Free, organización personal | 2 proyectos activos por persona, sumando todas sus organizaciones: staging y producción ocupan los dos (los pausados no cuentan), 500 MB de base por proyecto, pausa tras 7 días sin actividad | KB a pocos MB | Aviso al 80 %; un plan pago necesita decisión |
 | Resend | Free | 100 correos por día, 3.000 por mes y un dominio, compartidos entre staging y producción | El tope propio es 80 y 2.500 | La cola espera; un plan pago necesita decisión |
 | Cloudflare R2 | Free | 10 GB por mes, 1 millón de escrituras y 10 millones de lecturas por mes | Unos KB por día, 1 o 2 escrituras por día | Sin riesgo previsible |
 | Cloudflare Workers (entrada de copias) | Free | 100.000 pedidos por día | 1 o 2 por día por entorno | Sin riesgo previsible |
