@@ -1,6 +1,6 @@
 # ADR-0021 — Copias de la base, restauración, modo mantenimiento y entrada de producción (DEV-16)
 
-- **Estado:** implementada en local (etapa 1), en revisión. Las etapas 2 y 3 necesitan aprobación propia.
+- **Estado:** etapa 1 (local) y etapa 2 (staging) implementadas y ensayadas; ver la [actualización del 2026-12-16](#actualización-2026-12-16-etapa-2-en-staging). La etapa 3 necesita aprobación propia.
 - **Fecha:** 2026-12-16.
 - **Contexto:**
   - S05_P05 §8 a §10: copias cifradas fuera del VPS, restauración en un destino descartable, vuelta atrás de código y configuración, y recuperación sin perder altas ni bajas.
@@ -24,7 +24,7 @@
    - La clave privada la genera el propietario en su PC (`db:backup-keygen`, opcionalmente con frase de paso) y la guarda fuera del VPS y del repo, con un respaldo en su gestor de contraseñas.
    - El encabezado lleva la huella de la clave, la fecha, el entorno y la versión del esquema, sin datos de personas. Esos campos van autenticados.
    - Se eligió así en vez de `pg_dump` + `gpg` porque no instala nada en el VPS compartido (usa el Node 24 que ya corre la app) y no depende de herramientas del sistema.
-3. **Destino: R2 propio**, por la API S3 firmada con SigV4 (`aws4fetch`, MIT, sin dependencias).
+3. **Destino: R2 propio**, por la API S3 firmada con SigV4 (`aws4fetch`, MIT, sin dependencias). *Reemplazada en la etapa 2 por un Worker que solo escribe: ver la [actualización](#actualización-2026-12-16-etapa-2-en-staging). Los prefijos y las reglas de ciclo de vida siguen.*
    - Prefijos `daily/` (se borran a los 7 días) y `weekly/` (domingos UTC, a los 28 días), con reglas de ciclo de vida del bucket.
    - La subida usa `If-None-Match: *`: nunca pisa un objeto.
    - El token de R2 tiene permiso de objetos solo sobre ese bucket. R2 no ofrece un permiso de solo escritura, así que el token también puede leer, pero sin la clave privada las copias no se abren.
@@ -63,3 +63,41 @@
 - Hay una clave más que cuidar: sin la clave privada, las copias no sirven. El runbook pide un ensayo de restauración periódico con la clave guardada, no solo el día que se genera.
 - Los datos borrados por retención o por una baja siguen hasta 28 días en las copias semanales. Esto entra en la política de conservación del gate Legal.
 - Una tabla nueva obliga a clasificarla (copia o vida corta) en `src/server/backup/tables.ts` y a darle permiso al rol de copias en su migración.
+
+## Actualización 2026-12-16: etapa 2 en staging
+
+**Aprobación:** el 2026-12-16 el propietario aprobó la etapa 2 (E1 a E7) y pidió que la hiciera entera Claude Code («aprobado y hacelo todo vos»).
+
+### Cambia la decisión 3: las copias entran a R2 por un Worker que solo escribe
+
+- **Por qué:** la sesión de Cloudflare no tenía permiso para crear tokens de API, así que no había cómo darle al VPS un token S3 sobre el bucket. En vez de pedir otro permiso, se tomó una opción más estricta que la original.
+- **Cómo funciona:** el Worker `jonylif-academy-backup-intake` (`workers/backup-intake/worker.js`, en workers.dev) recibe la copia y la guarda en el bucket `jonylif-academy-backups` con un binding de R2.
+  - El VPS **solo puede escribir**: no puede leer, listar ni borrar. Con el token S3 original, el VPS también podía leer.
+  - Acepta solo `PUT`, con el nombre exacto que arma `db:backup` (`daily|weekly/academy-<entorno>-<fecha>-s<esquema>.jlab`) y el sobre `JLAB1`.
+  - Tiene un token por entorno. El Worker guarda solo el SHA-256 de cada token y lo compara en tiempo constante. Con el token de staging no se puede escribir una copia de producción.
+  - Nunca pisa un objeto (412) y rechaza bodies vacíos o de más de 50 MB.
+  - Los registros del Worker (observability) están apagados.
+- **Variables nuevas del VPS:** `BACKUP_INTAKE_URL` y `BACKUP_INTAKE_TOKEN`, en reemplazo de las cuatro `BACKUP_R2_*`. Se quitó `aws4fetch`.
+- **Costo:** plan gratuito de Workers (100.000 pedidos por día); se usan 1 o 2 por día.
+- **Para bajar una copia** se usa la cuenta de Cloudflare del propietario (panel o API), nunca el VPS.
+
+### Avisos: el vigía
+
+Un script de root (`/usr/local/sbin/jonylif-academy-vigia`) con su timer cada 5 minutos hace tres chequeos:
+- **sitio:** el servicio está activo y responde 403 sin credencial de Access;
+- **estado:** corre `ops:status` en su propia unidad, con el rol de reporte, y lee las alertas de su salida JSON;
+- **copias:** la última copia no falló y hay una correcta en las últimas 26 horas.
+
+Avisa por el bot de Telegram del VPS al segundo fallo seguido, recuerda cada 6 horas y avisa cuando se recupera. El aviso lleva solo el nombre del chequeo y el texto de la alerta (contadores), nunca datos de personas. Reemplaza al `OnFailure` previsto: un solo lugar decide cuándo avisar.
+
+### Hallazgos de los ensayos, corregidos
+
+- El control de nombres de la subida solo aceptaba minúsculas, y la hora va en mayúsculas (`T…Z`). La primera copia en el VPS falló, y la instalación se deshizo sola. Se corrigió en el PR #34: el nombre se arma en un solo lugar y una prueba lo lleva por el mismo camino que la copia real, Worker incluido.
+- El vigía leía el código de salida de `ops:status` con `ExecMainStatus`. Como la unidad declara 1 y 2 como salidas aceptables, systemd informa 0, y además borra el identificador de la corrida al terminar. Con la base caída, el vigía decía «ok». Ahora lee la salida de esa corrida a partir del «Finished» que systemd deja en el registro. Mientras se corregía salió un aviso falso por Telegram, cerrado con su recuperación.
+
+### Clave privada sin frase de paso
+
+La clave se generó sin frase de paso, porque el propietario pidió que todo lo hiciera Claude Code y la frase no puede pasar por el chat.
+- Vive solo en la carpeta de operaciones del propietario (`backup-keys/`), fuera del repo y del VPS.
+- **Pendiente del propietario:** guardarla en su gestor de contraseñas.
+- Si quiere frase de paso, se genera un par nuevo con `BACKUP_KEY_PASSPHRASE` en su terminal y se cambia la clave pública del VPS. La clave vieja se guarda mientras haya copias cifradas con ella (28 días).
