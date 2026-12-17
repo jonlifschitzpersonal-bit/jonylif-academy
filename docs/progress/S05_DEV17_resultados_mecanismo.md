@@ -77,7 +77,7 @@ Pedido del propietario («subi a staging lo de hoy»): lo mergeado el 2026-12-17
 - **Sin migración** y sin cambios de configuración: `DOWNLOADS_ENABLED` sigue apagado (no está en el env de staging), así que `/descargas` responde 404 y las fichas no ofrecen descarga.
 - Copia previa de la base de staging (`backup.run`, a R2). Instalada en staging: arrancó en 2 s con 403 sin credencial. Producción siguió en `82ab4b33d46c`, sin reiniciar; quedan en el servidor la release actual de staging, la anterior (`0253e5898df3`) y la de producción.
 - Línea base antes y después: mismos códigos en los 24 sitios, el panel, producción y staging (Access pide login); mismos servicios activos y sin unidades fallidas; carga entre 0,4 y 0,5. El procesador de correos corrió bien con la release nueva.
-- Falta el smoke con login del propietario (recorrido visual, ficha inventada y salida por «Conocer la formación» del 404).
+- Smoke con login del propietario, 2026-12-17: PASS. Entró por Access, la ficha inventada `/recursos/no-existe` dio el 404 de la marca y desde ahí «Conocer la formación» y «Volver al inicio» cargaron sin colgarse («anda perfecto»). No quedó registrado en qué navegador: el cierre de D1 en un Safari real sigue sin confirmar.
 
 ## Pendiente (etapa 2, por recurso, con aprobación)
 
