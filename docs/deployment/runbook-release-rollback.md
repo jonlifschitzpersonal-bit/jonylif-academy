@@ -126,5 +126,5 @@ Aprobado por el propietario («Si»). Producción pasó de `82ab4b33d46c` a `e61
 | Vigía y errores después del reinicio | Vigía OK; 0 errores |
 | Línea base | Las 24 webs del VPS con los mismos códigos antes y después; los mismos servicios activos; 0 unidades fallidas |
 
-La release anterior (`82ab4b33d46c`) sigue en disco para volver atrás con el mismo cambio de enlace (§7).
+La release anterior (`82ab4b33d46c`) sigue en disco para volver atrás con el mismo cambio de enlace (§4).
 
