@@ -256,7 +256,10 @@ describe("entrega protegida de R00 en PostgreSQL real (DEV-11)", () => {
 
   it("BE-14: archivo alterado o ausente en el almacenamiento → aviso de error, nunca bytes ni éxito", async () => {
     const c = await confirmViaHttp(await requestLink("alterado@example.test"));
-    const tampered: DeliveryStorage = { read: async (_i, _v, _f, max) => Buffer.alloc(Math.min(max, FIXTURE_DELIVERY.pdf.bytes), 0x41) };
+    const tampered: DeliveryStorage = {
+      read: async (_i, _v, _f, max) => Buffer.alloc(Math.min(max, FIXTURE_DELIVERY.pdf.bytes), 0x41),
+      size: async () => FIXTURE_DELIVERY.pdf.bytes,
+    };
     const missing: DeliveryStorage = filesystemStorage(`${FIXTURE_DIR}no-existe`);
     for (const storage of [tampered, missing]) {
       const { deps, log } = fileDeps({ storage });

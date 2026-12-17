@@ -1,5 +1,6 @@
 import {
   approvalsFileSchema,
+  filesMatchApproval,
   publicCatalogSchema,
   type ApprovalsFile,
   type PublicCatalog,
@@ -26,6 +27,10 @@ export function verifyPublicCatalog(publicInput: unknown, approvalsInput: unknow
     }
     if (r.downloads.length > 0 && (!approval.scopes.includes("download") || r.id === "R00")) {
       throw new Error(`Catálogo público: ${r.id} expone descargas sin aprobación`);
+    }
+    const files = r.downloads.map((d) => ({ file: d.href.slice(d.href.lastIndexOf("/") + 1), sha256: d.sha256 }));
+    if (r.downloads.length > 0 && !filesMatchApproval(files, approval.files)) {
+      throw new Error(`Catálogo público: ${r.id}@${r.version} expone archivos distintos de los aprobados`);
     }
   }
   for (const r of catalog.resources) {

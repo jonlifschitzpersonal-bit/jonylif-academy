@@ -95,7 +95,8 @@ export default function config(phase: string): NextConfig {
           ? []
           : [
               {
-                source: "/((?!recursos/roadmap/guia$).*)",
+                // La guía de R00 y las descargas (DEV-17) llevan su propia CSP, más estricta (sandbox).
+                source: "/((?!recursos/roadmap/guia$|descargas/).*)",
                 headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
               },
             ]),

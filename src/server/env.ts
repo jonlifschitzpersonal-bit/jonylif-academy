@@ -101,6 +101,11 @@ const schema = z
       .transform((v) => (v === "" ? undefined : v)),
     ROADMAP_DELIVERY_ENABLED: flag,
     /**
+     * Descarga directa de kits libres (DEV-17, ADR-0022) desde DELIVERY_FILES_DIR. Apagada, las fichas no ofrecen
+     * descarga y /descargas responde 404. Prendida, solo se sirven los archivos aprobados por versión y checksum.
+     */
+    DOWNLOADS_ENABLED: flag,
+    /**
      * Novedades (DEV-12, ADR-0014). Apagado: la casilla no aparece, no se registran pedidos y no salen correos de
      * confirmación. La baja funciona siempre que haya base de datos: no depende de este flag ni de la captación.
      */
@@ -150,6 +155,9 @@ const schema = z
     }
     if (env.ROADMAP_DELIVERY_ENABLED && env.STORAGE_MODE !== "filesystem") {
       ctx.addIssue({ code: "custom", message: "ROADMAP_DELIVERY_ENABLED requiere STORAGE_MODE=filesystem" });
+    }
+    if (env.DOWNLOADS_ENABLED && env.STORAGE_MODE !== "filesystem") {
+      ctx.addIssue({ code: "custom", message: "DOWNLOADS_ENABLED requiere STORAGE_MODE=filesystem" });
     }
     if (env.UNSUBSCRIBE_TTL_DAYS > 730) {
       ctx.addIssue({ code: "custom", path: ["UNSUBSCRIBE_TTL_DAYS"], message: "máximo 730 días" });

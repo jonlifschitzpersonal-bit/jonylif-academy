@@ -7,7 +7,10 @@ import { LAB_BASE, LAB_RESOURCES } from "../fixtures";
 
 export const metadata: Metadata = { title: "Laboratorio · ficha", robots: { index: false, follow: false } };
 
-/** Ficha con fixtures ficticios. `?descargas=1` simula archivos disponibles (los enlaces no sirven nada). */
+/**
+ * Ficha con fixtures ficticios. `?descargas=1` simula archivos disponibles (los enlaces no sirven nada) y
+ * `?descarga=error` el aviso de descarga fallida (DEV-17).
+ */
 export default async function LabDetailPage({
   params,
   searchParams,
@@ -26,6 +29,7 @@ export default async function LabDetailPage({
       related={relatedOf(resource, LAB_RESOURCES).map((r) => toSummary(r, LAB_BASE))}
       basePath={LAB_BASE}
       downloadsAvailable={sp.descargas === "1"}
+      downloadError={sp.descarga === "error"}
     />
   );
 }

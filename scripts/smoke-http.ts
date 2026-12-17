@@ -33,6 +33,8 @@ const checks: Check[] = [
   { path: "/recursos/roadmap/gracias", status: 404 }, // entrega de R00 cerrada: sin aprobación ni almacenamiento (DEV-11)
   { path: "/recursos/roadmap/guia", status: 404 },
   { path: "/recursos/roadmap/descarga", status: 404 },
+  { path: "/descargas/kit-sintetico/1.0.0/R90_kit_sintetico_v1.0.0.zip", status: 404 }, // sin aprobación; descargas apagadas (DEV-17)
+  { path: "/descargas/roadmap/1.0.0/roadmap.pdf", status: 404 }, // R00 nunca tiene descarga directa
 ];
 
 
@@ -78,6 +80,15 @@ try {
     const ok = res.status === c.status && robots.includes("noindex");
     if (!ok) failed++;
     console.log(`${ok ? "PASS" : "FAIL"} GET ${c.path} -> ${res.status} (esperado ${c.status}), x-robots-tag="${robots}"`);
+  }
+  // Una ficha inexistente recibe el 404 armado de antemano, no uno armado al pedirlo: este último cuelga WebKit al
+  // salir con el fundido entre páginas (defecto D1 de DEV-17). `x-nextjs-prerender` es la marca de Next para eso.
+  {
+    const res = await fetch(base + "/recursos/borrador-inexistente", { redirect: "manual" });
+    const marks = (res.headers.get("x-nextjs-prerender") ?? "").split(",").map((v) => v.trim());
+    const ok = res.status === 404 && marks.includes("1");
+    if (!ok) failed++;
+    console.log(`${ok ? "PASS" : "FAIL"} 404 armado de antemano en /recursos/<slug> (x-nextjs-prerender="${res.headers.get("x-nextjs-prerender")}")`);
   }
   // Captación y analítica apagadas: las API no aceptan nada aunque los pedidos vengan bien formados (DEV-09/10).
   const posts: { path: string; headers: Record<string, string>; body: unknown }[] = [

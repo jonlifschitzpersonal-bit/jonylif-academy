@@ -1,0 +1,81 @@
+# Resultado DEV-17, etapa 1: mecanismo de publicación de recursos por versión y checksum
+
+**Fecha:** 2026-12-16. **Rama:** `feat/DEV-17-publicacion-recursos`. **Sesión:** única, sin equipos ni subagentes.
+
+## Punto de partida
+
+`main` en `88c5712`. DEV-16 sigue en curso: producción cerrada y gates de función pendientes.
+
+El propietario aprobó el 2026-12-16 («SI») dividir DEV-17 en dos etapas:
+
+- **Etapa 1, el mecanismo en local, sin publicar nada:** es lo que se hizo en esta rama.
+- **Etapa 2, recurso por recurso:** licencia, versión nueva, pruebas reales, revisión de alumno y aprobación. Cada paso necesita su aprobación.
+
+No se tocó el VPS, Cloudflare, Supabase, Resend ni DNS. No se publicó ningún recurso y no se copió ningún archivo de la biblioteca al repo ni a `public/`.
+
+## Qué se hizo
+
+El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
+
+- **Aprobación atada al checksum.** Con alcance `download`, cada aprobación lleva el nombre y el SHA-256 de cada archivo. Si un archivo cambia sin una aprobación nueva:
+  - el recurso queda fuera de la proyección;
+  - el sitio y la verificación del manifiesto de R00 hacen fallar el build si alguien edita los JSON a mano.
+- **Descarga directa de kits libres** en `/descargas/<slug>/<versión>/<archivo>`.
+  - Va con el flag `DOWNLOADS_ENABLED`, apagado, desde la carpeta privada del servidor.
+  - Antes de enviar se verifican el tamaño y el SHA-256.
+  - Lo que no está aprobado es 404.
+  - Si el archivo está alterado o falta, vuelve a la ficha con un aviso.
+  - Sin correo. Sin caché compartida, así que el retiro es inmediato.
+- **Ficha.** Se arma al pedirla y ofrece «Descargar» solo si el servidor puede entregar el archivo. Un slug no publicado sigue en 404 (`dynamicParams = false`). Muestra un aviso `role="alert"` si la descarga falló. Esto cierra el límite de las fichas que quedó de D3 (DEV-16).
+- **Portadas.** `catalog:project` copia a `public/covers/` solo las de recursos publicados y borra las demás. `catalog:check` y una prueba de CI lo controlan.
+- **Documentos:**
+  - [runbook de recursos](../deployment/recursos-runbook.md): publicar, retirar, problemas y plantilla del registro privado;
+  - [informe de recursos](../deployment/recursos-informe.md): RS-04.
+- **Actualizados:**
+  - el [informe de gates](../deployment/release-gates-report.md), con RS-01 a RS-04 y el límite de RL-08;
+  - [copias](../deployment/backup-restore.md), en la fila de archivos de recursos;
+  - el ADR-0008, enlazado como reemplazado en parte;
+  - `.env.example`.
+- **Smoke HTTP:** dos rutas de `/descargas`, con nombres sintéticos, tienen que dar 404 en el build. Además, el 404 de una ficha inexistente tiene que ser el armado de antemano (`x-nextjs-prerender`), por D1.
+
+## Pruebas
+
+| Prueba | Resultado |
+|---|---|
+| `npm run check` completo (lint, secretos, tipos, unitarias, base, build, artefactos, smokes y E2E), 2026-12-17, con la corrección de D1: 334 unitarias, 117 de base, 4 smokes, 263 E2E y 922 E2E cruzadas (24 omitidas por diseño) | PASS |
+| `tests/unit/downloads.test.ts` (nuevo): configuración, archivo aprobado con cabeceras, 304, canario de borrador con su archivo presente → 404, otra versión, otro nombre, traversal, archivo alterado o ausente → 303 sin bytes, R00 sin descarga directa, retiro y disponibilidad en la ficha | PASS |
+| Proyección y verificación: aprobación sin archivos, archivos de más, checksum o nombre distintos, R00 con un archivo cambiado y retiro | PASS |
+| `npm run catalog:check` con el catálogo privado real: 0 publicados y 7 excluidos; `public/covers/` coincide | PASS |
+| Build de producción con un kit **sintético** aprobado de forma temporal (después se volvió al catálogo vacío). Con la configuración prendida: la ficha ofrece la descarga y `canonical`; los bytes coinciden con el SHA-256 aprobado y las cabeceras son las esperadas; otra versión, otro archivo y otro slug dan 404; un archivo alterado da 303 con aviso y el registro `download.file_error` con el código `checksum`; la ficha aparece en el sitemap. El **mismo build** sin configuración: sin descarga, `/descargas` en 404 y `noindex` | PASS |
+| Lab E2E: aviso de descarga fallida anunciado sin ocultar la descarga. El 2026-12-17 falló una vez porque el locator encontraba también el anunciador de rutas de Next (`role="alert"`, fuera de `<main>`); se acotó a `<main>`, como las demás pruebas de avisos, y pasó 3 de 3 en todos los navegadores del laboratorio | PASS |
+| Revisión del 2026-12-17 (ver D1): build con el catálogo vacío y con el kit sintético. Catálogo vacío: la ficha queda armada de antemano y el 404 de un slug inventado trae `x-nextjs-prerender` (smoke nuevo); prueba de 404 en WebKit escritorio y móvil, 20 de 20. Kit sintético, **mismo build** con y sin configuración: con ella la ficha ofrece «Descargar», el archivo sale con el SHA-256 aprobado, `attachment` y `private, no-cache`, otra versión da 404 y el aviso `?descarga=error` se anuncia; sin ella no hay descarga y `/descargas` da 404. `canonical` no se volvió a probar (exige la indexación abierta) | PASS |
+| Pruebas reales de los kits, revisión de alumno y licencias | NOT RUN: etapa 2, dependen del propietario |
+| Smoke en staging o producción con un recurso publicado | NOT RUN: no hay recurso aprobado |
+
+## Defectos
+
+- **D1, abierto, viene de DEV-19 y no de este ticket: WebKit se cuelga al salir de un 404 armado al pedirlo.**
+  - **Qué pasa:** desde un 404 que el servidor arma en el momento, un clic a otra página hace que la pestaña se cuelgue («Page crashed» en el WebKit de Playwright en Windows).
+  - **Dónde ya pasaba antes de esta rama:** en `/recursos` y `/recursos/roadmap`, que hoy son 404 porque no hay recursos.
+  - **Dónde no pasa:** con «reducir movimiento», sin View Transitions, en Chromium y en Firefox. La causa es el fundido entre páginas (View Transitions de React, ADR-0019) sobre ese tipo de 404. No se probó en un Safari real.
+  - **Cómo lo destapó DEV-17:** la primera versión hacía que todas las fichas inexistentes fueran ese tipo de 404, y la prueba de 404 de WebKit falló (2 de 920 en la suite cruzada). La ficha volvió a `dynamicParams = false`.
+  - **Corrección del 2026-12-17:** `dynamicParams = false` no alcanzaba. `dynamic = "force-dynamic"` seguía haciendo armar al pedirlo el 404 de los slugs inventados (sin `x-nextjs-prerender`), y la prueba de 404 de WebKit fallaba de forma intermitente: 2 de 922 en la suite cruzada y 2 de 5 en repetición, contra 10 de 10 en `main`. Se cambió `force-dynamic` por `connection()` dentro de la ficha. Con el catálogo vacío, el 404 vuelve a ser el armado de antemano (20 de 20 en WebKit), y un smoke nuevo lo controla.
+  - **Qué falta:** con el primer recurso publicado, la ficha se arma al pedirla y un slug inventado cae en el mismo caso que `/recursos`. Se propone arreglarlo aparte (ajuste de DEV-19) antes de publicar el primer recurso, y comprobarlo en un Safari real.
+- **Corregido antes del commit:** la primera versión del smoke usaba nombres reales de archivos en borrador, que no estaban en el repo público. Se cambiaron por nombres sintéticos.
+
+## Impacto
+
+- Sin migraciones ni dependencias nuevas.
+- `DOWNLOADS_ENABLED` queda apagado y no cambia nada en staging ni en producción hasta que se apruebe un recurso.
+- `/recursos/<slug>` pasa a armarse al pedirla. Hoy no hay fichas (catálogo vacío), así que no cambia nada visible.
+
+## Pendiente (etapa 2, por recurso, con aprobación)
+
+**Antes de publicar:** cerrar D1. Con un recurso publicado, el 404 de un slug inventado vuelve a armarse al pedirlo; se comprobó con el kit sintético.
+
+1. **Licencia, decidida por el propietario el 2026-12-17 ([ADR-0023](../decisions/ADR-0023-licencia-kits.md)):** MIT para el código de ejemplo (scripts, hooks, configuraciones) y términos propios para las guías y plantillas. Los términos permiten usarlas y adaptarlas en proyectos personales y de clientes, pero no redistribuir ni vender el kit. Se descartaron: CC BY 4.0 para todo, MIT + CC BY-NC-SA («no comercial» es ambiguo para trabajos pagos) y términos propios también para el código. Falta: redactar el texto de los términos y que el propietario lo apruebe; se recomienda que lo revise un abogado (S03_P08 §8).
+2. **Primer recurso, decidido por el propietario el 2026-12-17:** R03, la plantilla para crear agentes. Es un solo archivo y no tiene código.
+3. **Versión nueva** del kit con la licencia, en una carpeta privada fuera del repo, con su catálogo privado.
+4. **Pruebas reales:** Claude Code autenticado en un entorno aislado (consume cuota) y la revisión de un alumno (una persona).
+5. **Aprobación por ID, versión y checksum**, PR, release a staging con el archivo en la carpeta privada y `DOWNLOADS_ENABLED=true`, y smoke.
+6. **Producción:** solo con A4 (DEV-16) y A5.

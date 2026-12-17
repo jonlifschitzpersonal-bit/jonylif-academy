@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { projectCatalog, serializePublicCatalog } from "@/domain/catalog/projection";
@@ -32,6 +32,15 @@ describe("PUB-01 · catálogo público versionado", () => {
     expect(result.excluded.map((e) => e.id).sort()).toEqual(["R00", "R02", "R03", "R04", "R05", "R06", "R09"]);
     const committedText = readFileSync(fileURLToPath(new URL("../../src/content/catalog.public.json", import.meta.url)), "utf8");
     expect(serializePublicCatalog(result.catalog)).toBe(committedText.replace(/\r\n/g, "\n"));
+  });
+});
+
+describe("portadas en public/covers (DEV-17)", () => {
+  it("solo hay portadas de recursos publicados", () => {
+    const dir = fileURLToPath(new URL("../../public/covers/", import.meta.url));
+    const present = existsSync(dir) ? readdirSync(dir) : [];
+    const published = publicCatalog.resources.flatMap((r) => (r.cover ? [r.cover.slice("/covers/".length)] : []));
+    expect(present.filter((name) => !published.includes(name))).toEqual([]);
   });
 });
 
@@ -77,5 +86,16 @@ describe("verifyPublicCatalog (lo que corre el sitio y la CI)", () => {
     expect(() => verifyPublicCatalog({ schema_version: 1, resources: [{ ...resource, downloads: [dl] }] }, ok)).toThrow(
       /descargas/,
     );
+  });
+
+  it("acepta descargas idénticas a las aprobadas y rechaza un checksum o un archivo distinto (DEV-17)", () => {
+    const dl = { format: "zip", href: "/descargas/kit-sintetico/1.0.0/R90_kit_sintetico_v1.0.0.zip", bytes: 1, sha256: "a".repeat(64) };
+    const ok = approvals([{ id: "R90", version: "1.0.0", scopes: ["listing", "download"] }]);
+    expect(verifyPublicCatalog({ schema_version: 1, resources: [{ ...resource, downloads: [dl] }] }, ok).resources).toHaveLength(1);
+    for (const bad of [{ ...dl, sha256: "b".repeat(64) }, { ...dl, href: "/descargas/kit-sintetico/1.0.0/otro.zip" }]) {
+      expect(() => verifyPublicCatalog({ schema_version: 1, resources: [{ ...resource, downloads: [bad] }] }, ok)).toThrow(
+        /distintos de los aprobados/,
+      );
+    }
   });
 });

@@ -171,9 +171,72 @@ describe("PUB-04 · integridad, paths y descargas", () => {
     ["sin checksum", [R00_ASSETS[0], { path: "downloads/roadmap.html", bytes: 20 }]],
     ["traversal", [R00_ASSETS[0], { path: "downloads/../roadmap.html", bytes: 20, sha256: "c".repeat(64) }]],
   ])("la entrega protegida aborta si R00 aprobado tiene archivos inválidos: %s", (_n, assets) => {
+    // La aprobación cubre exactamente esos archivos: lo que aborta es la forma de la entrega, no el checksum.
+    const files = (assets as { path: string; sha256?: string }[])
+      .filter((a) => a.sha256)
+      .map((a) => ({ file: a.path.slice(a.path.lastIndexOf("/") + 1), sha256: a.sha256! }));
     expect(() =>
-      projectCatalog(privateCatalog([r00({ assets })]), approvals([{ id: "R00", version: "1.0.0", scopes: ["listing", "download"] }])),
+      projectCatalog(
+        privateCatalog([r00({ assets })]),
+        approvals([{ id: "R00", version: "1.0.0", scopes: ["listing", "download"], ...(files.length > 0 ? { files } : {}) }]),
+      ),
     ).toThrow(ProjectionError);
+  });
+
+  it("una aprobación de descarga sin archivos, o un listado con archivos, es un archivo de aprobaciones inválido", () => {
+    const base = { id: "R90", version: "1.0.0", approved_by: "x", approved_at: "2026-12-14" };
+    const file = { file: "R90_kit_sintetico_v1.0.0.zip", sha256: "a".repeat(64) };
+    const bad = [
+      { ...base, scopes: ["listing", "download"] },
+      { ...base, scopes: ["listing"], files: [file] },
+      { ...base, scopes: ["listing", "download"], files: [file, file] },
+      { ...base, scopes: ["listing", "download"], files: [{ ...file, file: "../x.zip" }] },
+    ];
+    for (const a of bad) {
+      expect(() => projectCatalog(privateCatalog([approvedResource()]), { schema_version: 1, approvals: [a] })).toThrow(ProjectionError);
+    }
+  });
+
+  it.each([
+    ["checksum distinto", [{ file: "R90_kit_sintetico_v1.0.0.zip", sha256: "f".repeat(64) }]],
+    ["nombre distinto", [{ file: "R90_otro.zip", sha256: "a".repeat(64) }]],
+    [
+      "un archivo de más aprobado",
+      [
+        { file: "R90_kit_sintetico_v1.0.0.zip", sha256: "a".repeat(64) },
+        { file: "R90_extra.pdf", sha256: "e".repeat(64) },
+      ],
+    ],
+  ])("si los archivos no coinciden con los aprobados (%s), el recurso no se publica", (_n, files) => {
+    const { catalog, excluded } = projectCatalog(
+      privateCatalog([approvedResource()]),
+      approvals([{ ...R90, scopes: ["listing", "download"], files }]),
+    );
+    expect(catalog.resources).toEqual([]);
+    expect(excluded[0]?.reasons.join()).toMatch(/no coinciden con los aprobados/);
+  });
+
+  it("si cambia el archivo de R00, la entrega protegida no se arma", () => {
+    const { catalog, delivery, excluded } = projectCatalog(
+      privateCatalog([r00({ assets: [R00_ASSETS[0], { ...R00_ASSETS[1], sha256: "d".repeat(64) }] })]),
+      approvals([{ id: "R00", version: "1.0.0", scopes: ["listing", "download"] }]),
+    );
+    expect(catalog.resources).toEqual([]);
+    expect(delivery.deliveries).toEqual([]);
+    expect(excluded[0]?.id).toBe("R00");
+  });
+
+  it("retiro de versión: sin la aprobación, el recurso, sus descargas y sus relacionados desaparecen", () => {
+    const b = approvedResource({ id: "R92", slug: "otro-kit", cover: "covers/R92.svg", related: ["R90"], assets: [] });
+    const both = projectCatalog(
+      privateCatalog([approvedResource(), b]),
+      approvals([{ ...R90, scopes: ["listing", "download"] }, { id: "R92", version: "1.0.0" }]),
+    );
+    expect(both.catalog.resources.map((r) => r.id)).toEqual(["R90", "R92"]);
+    const retired = projectCatalog(privateCatalog([approvedResource(), b]), approvals([{ id: "R92", version: "1.0.0" }]));
+    expect(retired.catalog.resources.map((r) => r.id)).toEqual(["R92"]);
+    expect(retired.catalog.resources[0]?.related).toEqual([]);
+    expect(JSON.stringify(retired.catalog)).not.toContain("/descargas/kit-sintetico");
   });
 
   it("avisa de aprobaciones huérfanas y rechaza aprobaciones duplicadas", () => {

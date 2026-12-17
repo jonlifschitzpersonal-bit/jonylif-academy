@@ -63,6 +63,13 @@ describe("verifyDeliveryManifest (fail closed)", () => {
     ).toThrow(/descarga/);
   });
 
+  it("rechaza una entrega cuyos archivos no son los aprobados (DEV-17)", () => {
+    const otherSha = { ...entry, html: { ...entry.html, sha256: "d".repeat(64) } };
+    expect(() => verifyDeliveryManifest(manifest([otherSha]), published(), ok)).toThrow(/distintos de los aprobados/);
+    const otherName = { ...entry, pdf: { ...entry.pdf, file: "otro.pdf" } };
+    expect(() => verifyDeliveryManifest(manifest([otherName]), published(), ok)).toThrow(/distintos de los aprobados/);
+  });
+
   it.each([
     ["ruta en el nombre", { ...entry, pdf: { ...entry.pdf, file: "../secreto.pdf" } }],
     ["subcarpeta", { ...entry, html: { ...entry.html, file: "a/roadmap.html" } }],
