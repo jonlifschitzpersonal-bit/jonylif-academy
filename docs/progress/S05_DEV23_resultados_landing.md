@@ -111,6 +111,17 @@ Capturas en [evidence/dev-23](evidence/dev-23/): `inicio-1440-<sección>.png` y 
 ## Versión final (2026-12-17)
 El propietario dio la landing por terminada («ya está lista»). En el modo de iteración rápida no quedaron cambios de código, así que valen el `npm run check` y el `perf:lab` de arriba y el CI `verify` del PR #52 (SUCCESS).
 
+## Títulos y staging (2026-12-17)
+Pedido del propietario («si» a subir a staging y actualizar los títulos).
+
+- **Títulos en el paquete de referencia:** los ocho títulos renombrados (ADR-0025) se reemplazaron en el programa académico (`00_estrategia/02_programa_academico_claude_code.md`, 13 apariciones) y en las fuentes de R00 (`02_roadmap_gratuito/El_roadmap_de_Claude_Code_2027.html`, 17, y `S02_P02_contenido_roadmap_gratuito.md`, 17). Los originales quedaron copiados en la carpeta de operaciones local. La prueba que compara los títulos con el programa ya no tiene excepciones.
+- **No se tocaron**, a propósito:
+  - el handoff S04_P05, que se conserva íntegro;
+  - la copia de R00 en la release interna S03 v0.1.0, porque su SHA-256 está en el catálogo privado;
+  - el PDF de R00, que hay que volver a generar desde el HTML cuando R00 se prepare para publicarse;
+  - los documentos de estrategia, marca y diseño de S01–S04, que son antecedentes.
+- **Staging:** release `e61f28c9316a` (`main` con los PR #52 y #53), del workflow manual. En local: SHA-256 OK, 2360 archivos iguales al manifiesto y 0 hallazgos con los 53 marcadores en lo que se sirve (`.next` y `public`). El mismo escaneo sobre toda la release marca «El roadmap de Claude Code» en `src/server/email/templates.ts`: es el nombre de R00 en la plantilla del correo de entrega, código de servidor que no se sirve, y ya estaba en la release anterior (`f1b167c9abcf`). Copia previa de la base (`backup.run`), sin migraciones. Arrancó en 1 s; producción sigue en `82ab4b33d46c`. Después: 403 sin credencial en `/`, `/curso`, una ruta inexistente y una descarga; procesador de correos sin errores; 0 errores en el registro del servicio. Los 24 sitios y los servicios del VPS respondieron igual antes y después.
+
 ## Gates pendientes
-- Actualizar los títulos en el programa académico y en el roadmap R00. Viven en el paquete de referencia, fuera de este repo.
-- Staging: solo si el propietario lo pide.
+- Que el propietario recorra la landing en staging.
+- Volver a generar el PDF de R00 cuando se prepare para publicarse.
