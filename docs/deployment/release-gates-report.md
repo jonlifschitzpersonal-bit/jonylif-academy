@@ -1,9 +1,9 @@
 # Informe de gates de lanzamiento y matriz ST/RL/RS (DEV-16, RL-01)
 
-**Fuente:** handoff `specs/release-gates.md`, S05_P05 §9 y §12, y los informes de DEV-05 a DEV-21. **Fecha:** 2026-12-16. **Candidata:** `main` en `82ab4b33d46c` (la misma release en staging y en producción cerrada). **Actualizado:** 2026-12-16, al cerrar la etapa 3.
+**Fuente:** handoff `specs/release-gates.md`, S05_P05 §9 y §12, y los informes de DEV-05 a DEV-21. **Fecha:** 2026-12-16. **Candidata:** `main` en `82ab4b33d46c` (la misma release en staging y en producción cerrada). **Actualizado:** 2026-12-16, al cerrar la etapa 3. **Actualización 2026-12-17 (etapa 4a):** la candidata pasa a ser `e61f28c9316a`, la que está en staging; producción cerrada sigue con `82ab4b33d46c` hasta que el propietario apruebe el despliegue. Gate Visual en PASS. Plan de la primera apertura (inicio y curso informativos): [apertura-informativa.md](apertura-informativa.md).
 
 **Conclusión: producción NO está lista para abrir.**
-- Ningún gate de función está completo.
+- Ningún gate de función está completo. Visual ya está en PASS; los demás gates transversales siguen pendientes.
 - La aprobación A4 (RL-09) no se pidió, porque sin gates cerrados no corresponde pedirla.
 - Staging privado está listo y funcionando en `staging-academia.jonathanlif.com.ar`.
 - Producción está preparada y **cerrada** en `academia.jonathanlif.com.ar`: Access solo para el propietario, mantenimiento prendido y todas las funciones apagadas (etapa 3).
@@ -14,7 +14,7 @@ Estados: PASS · FAIL · BLOCKED (depende de un permiso, una persona o un recurs
 
 | Gate | Estado | Qué falta | De quién depende |
 |---|---|---|---|
-| **Visual** | Pendiente | Que el propietario vea DEV-19, DEV-20 y DEV-21 en staging, con el retrato real. El logo y las fuentes están verificados en DEV-04 | Propietario |
+| **Visual** | **PASS** (2026-12-17) | Nada. El propietario recorrió en staging la release `e61f28c9316a` (DEV-19, DEV-20, DEV-21 y DEV-23, con el retrato real): «está perfecto». El logo y las fuentes están verificados en DEV-04 | — |
 | **Accesibilidad** | Pendiente | Automático: PASS (QA-01 a QA-06, contraste, teclado, foco, reflow y movimiento reducido). **QA-11, lector de pantalla: BLOCKED** | Una persona con lector de pantalla (guion en `docs/qa/`) |
 | **Compatibilidad** | Pendiente | 3 motores y emulación: PASS. **QA-07, Safari comercial, iPhone y Android físicos: NOT RUN** | Propietario, con sus dispositivos |
 | **UX** | Pendiente | **QA-15, sesiones con usuarios: BLOCKED** por decisión del propietario | Propietario: hacerlas o aceptar el riesgo por escrito |
@@ -71,3 +71,4 @@ La lista de espera puede abrir aunque R00 no esté listo. Un sitio informativo s
 4. ~~**Antes de A4:** corregir D3 y decidir el `robots.txt` gestionado de Cloudflare~~ (hechos el 2026-12-16: queda prendido y se comprueba al abrir).
 5. **Gates de §1:** visual, curso y legal dependen del propietario. Accesibilidad (lector de pantalla), compatibilidad (dispositivos físicos) y UX (usuarios) dependen de personas o equipos que hoy no están.
 6. **A4:** aprobación por versión y por función. La primera apertura posible es inicio y curso informativos, con todo lo demás apagado; después, la lista de espera.
+7. **Etapa 4a (aprobada el 2026-12-17):** primero el sitio informativo; la lista de espera queda para la etapa 4b. Gates, hoja del curso, QA-07 corto, aceptación de riesgo de QA-11 y QA-15, y checklist de la A4 en [apertura-informativa.md](apertura-informativa.md). Borradores legales en `docs/legal/`.
