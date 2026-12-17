@@ -112,3 +112,19 @@ Aprobados por el propietario («si» a la etapa 3). Con la base vacía y producc
 | 6 | Línea base de los 24 sitios antes y después | PASS: mismos códigos (21 × 200, 2 × 301, 1 × 403). Tiempo medio 0,78 s antes; 0,96 s y 0,83 s en dos mediciones después (ruido de red). Carga entre 0,3 y 0,6. Sin unidades fallidas. Producción usa unos 45 MB | — |
 
 El modo mantenimiento y la base caída no se repitieron: es el mismo código que en staging (§7) y producción ya está en mantenimiento.
+
+## 9. Cambio de release en producción cerrada (2026-12-17)
+
+Aprobado por el propietario («Si»). Producción pasó de `82ab4b33d46c` a `e61f28c9316a`, que staging ya tenía instalada: solo se cambió `current-production`, sin reinstalar.
+
+| Paso | Resultado |
+|---|---|
+| Copia previa de la base de producción a R2 | PASS (0 filas, 1,9 s) |
+| Manifiesto de la release en el VPS | 2360 archivos, 0 distintos |
+| Flags | Sin cambios: mantenimiento prendido; captación, R00, novedades, analítica e indexación apagadas |
+| Cambio y arranque | 3,6 s; activo y 403 sin credencial en `/`, el curso, la ayuda, la privacidad y una ruta inexistente |
+| Vigía y errores después del reinicio | Vigía OK; 0 errores |
+| Línea base | Las 24 webs del VPS con los mismos códigos antes y después; los mismos servicios activos; 0 unidades fallidas |
+
+La release anterior (`82ab4b33d46c`) sigue en disco para volver atrás con el mismo cambio de enlace (§7).
+

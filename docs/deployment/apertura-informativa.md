@@ -21,7 +21,7 @@
 | Compatibilidad | Pendiente | QA-07 corto con los dispositivos del propietario (§3) |
 | Accesibilidad | Pendiente | Aceptación del riesgo de QA-11 por escrito para la 4a (§4) |
 | UX | Pendiente | Aceptación del riesgo de QA-15 por escrito para la 4a (§4) |
-| Infraestructura | PASS (producción cerrada) | Pasar producción a la release candidata: **necesita el OK del propietario** (es un despliegue) |
+| Infraestructura | PASS (producción cerrada) | Nada. Producción cerrada pasó a `e61f28c9316a` el 2026-12-17 con el OK del propietario: copia previa de la base, manifiesto con 2360 archivos y 0 distintos, arranque en 3,6 s, 403 sin credencial en todas las rutas y mantenimiento y flags sin cambios. Las 24 webs del VPS y los servicios, iguales antes y después |
 | Publicación | Pendiente | A4 (§5) |
 
 ## 2. Hoja del curso (gate Curso)
@@ -71,7 +71,7 @@ Recomendación aprobada en el plan: para la 4a se acepta el riesgo y las dos pru
 2. Textos legales aprobados en `src/content/legal.ts` y los enlaces de Privacidad y Términos prendidos en el pie (`site-nav.ts`). Hoy son dos cambios separados: se hacen juntos.
 3. Correo de contacto en `/ayuda` (`HELP_CONTACT`): el mismo que el de los textos legales, si el propietario quiere.
 4. Plazo de los registros del servidor medido en el VPS y escrito en el aviso de privacidad.
-5. Producción en la release candidata, con SHA, manifiesto y marcadores verificados, y las 24 webs del VPS iguales antes y después.
+5. ~~Producción en la release candidata~~: hecho el 2026-12-17 (`e61f28c9316a`). Si la A4 llega con otra release, se repite.
 6. **Decisiones de la A4:**
    - ¿Se indexa desde el primer día (`INDEXING_ENABLED=true` y sitemap) o se abre sin indexar unos días?
    - Revisar el `robots.txt` gestionado de Cloudflare (RL-08).
