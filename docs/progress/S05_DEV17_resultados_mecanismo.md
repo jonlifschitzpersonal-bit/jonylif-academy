@@ -74,8 +74,24 @@ El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
 **Antes de publicar:** ~~cerrar D1~~ cerrado el 2026-12-17 (ver Defectos).
 
 1. **Licencia, decidida por el propietario el 2026-12-17 ([ADR-0023](../decisions/ADR-0023-licencia-kits.md)):** MIT para el código de ejemplo (scripts, hooks, configuraciones) y términos propios para las guías y plantillas. Los términos permiten usarlas y adaptarlas en proyectos personales y de clientes, pero no redistribuir ni vender el kit. Se descartaron: CC BY 4.0 para todo, MIT + CC BY-NC-SA («no comercial» es ambiguo para trabajos pagos) y términos propios también para el código. Falta: redactar el texto de los términos y que el propietario lo apruebe; se recomienda que lo revise un abogado (S03_P08 §8).
-2. **Primer recurso, decidido por el propietario el 2026-12-17:** R03, la plantilla para crear agentes. Es un solo archivo y no tiene código.
-3. **Versión nueva** del kit con la licencia, en una carpeta privada fuera del repo, con su catálogo privado.
+2. **Primer recurso, decidido por el propietario el 2026-12-17:** R03, la plantilla para crear agentes. Es el kit más chico, con 21 archivos y 23 KB. **Corrección:** al recomendarlo se dijo que era un solo archivo y sin código, mirando solo la carpeta suelta del paquete. El ZIP trae dos scripts de Python en `checks/`, así que le tocan las dos licencias de ADR-0023.
+3. **Versión nueva** del kit con la licencia, en una carpeta privada fuera del repo, con su catálogo privado. **R03 1.0.0, preparada el 2026-12-17, salvo los pendientes de la licencia:**
+   - La carpeta privada de recursos vive junto a la de operaciones, fuera del repo. Tiene:
+     - la fuente editable;
+     - una copia del catálogo privado del handoff, que no se toca;
+     - un registro privado;
+     - un armador de ZIP reproducible que falla cerrado.
+   - Cambios de la 1.0.0:
+     - `LICENSE.md`: MIT para `checks/` y el subagente; la referencia a los términos para el resto;
+     - `TERMINOS.md` reemplaza a `LICENSE-PENDING.md`;
+     - `resource.json` queda solo con datos estables;
+     - el README deja de decir «borrador».
+   - Quedan marcados como pendientes, y el armador no arma el ZIP final hasta completarlos:
+     - el texto de los términos, que el propietario dejó para más adelante;
+     - el titular del copyright de la MIT;
+     - la fecha de publicación.
+   - Mientras tanto hay un ZIP **candidato**, solo para las pruebas. Es reproducible: dos armados dan el mismo SHA-256. Las 10 pruebas locales del kit pasan desde el ZIP descomprimido, pero no cuentan como validación real.
+   - En el catálogo privado, R03 pasa a 1.0.0 con licencia, en borrador y sin archivo. Tiene 3 gates pendientes: texto de los términos, Claude Code autenticado y revisión de alumno. `catalog:check` lo sigue excluyendo por esas razones y `check:artifacts` no encuentra material privado en el build (51 marcadores).
 4. **Pruebas reales:** Claude Code autenticado en un entorno aislado (consume cuota) y la revisión de un alumno (una persona).
 5. **Aprobación por ID, versión y checksum**, PR, release a staging con el archivo en la carpeta privada y `DOWNLOADS_ENABLED=true`, y smoke.
 6. **Producción:** solo con A4 (DEV-16) y A5.
