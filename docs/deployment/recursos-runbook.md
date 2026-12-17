@@ -26,7 +26,7 @@ Cada uno de estos puntos lleva su evidencia en el registro privado (§6). Si fal
 | Versión y checksum | Versión nueva (S03: 1.0.0 en el primer release aprobado), con SHA-256 de cada archivo | Claude Code |
 | Aprobación | El propietario aprueba ese ID, esa versión y esos checksums, por escrito | Propietario |
 
-**Antes del primer recurso:** cerrar el defecto D1 de DEV-17, el cuelgue de WebKit al salir de un 404 armado al pedirlo ([informe](../progress/S05_DEV17_resultados_mecanismo.md#defectos)). Con un recurso publicado, las fichas inexistentes pasan a ese caso.
+**Antes del primer recurso:** el defecto D1 de DEV-17 (cuelgue de WebKit al salir de un 404 armado al pedirlo) quedó cerrado el 2026-12-17 ([informe](../progress/S05_DEV17_resultados_mecanismo.md#defectos)). Con un recurso publicado, las fichas inexistentes pasan a ese tipo de 404. En el smoke de staging hay que recorrer una ficha inventada y salir por «Conocer la formación».
 
 ## 3. Publicar (por recurso)
 

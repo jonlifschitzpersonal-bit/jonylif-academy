@@ -36,10 +36,24 @@ export function ButtonLink({
   block,
   children,
   className,
-}: Common & { href: `/${string}`; className?: string }) {
-  return (
+  fullReload = false,
+}: Common & {
+  href: `/${string}`;
+  className?: string;
+  /**
+   * Navegar con una carga completa en vez de la del router (sin fundido entre páginas). Solo para el 404: ver
+   * not-found.tsx (defecto D1 de DEV-17).
+   */
+  fullReload?: boolean;
+}) {
+  const content = <Content arrow={arrow}>{children}</Content>;
+  return fullReload ? (
+    <a href={href} className={classes(variant, block, className)}>
+      {content}
+    </a>
+  ) : (
     <Link href={href} className={classes(variant, block, className)}>
-      <Content arrow={arrow}>{children}</Content>
+      {content}
     </Link>
   );
 }
