@@ -106,5 +106,6 @@ El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
      - **Hallazgo:** en 2 de 3 casos la sesión principal envolvió el JSON en texto o en un bloque de código. Se le sumó al paso 5 del README cómo copiar solo el objeto. Es un cambio de indicaciones que no altera el agente, y el candidato se volvió a armar.
      - La evidencia está en el registro privado. En el catálogo privado, R03 pasa a probado el 2026-12-17 con Claude Code 2.1.351.
    - **R03, revisión de alumno:** pendiente (una persona).
+   - **R03, titular de la MIT:** «jonylif academy», decidido por el propietario el 2026-12-17 (ADR-0023).
 5. **Aprobación por ID, versión y checksum**, PR, release a staging con el archivo en la carpeta privada y `DOWNLOADS_ENABLED=true`, y smoke.
 6. **Producción:** solo con A4 (DEV-16) y A5.

@@ -32,3 +32,9 @@ Cada kit indica qué archivos quedan bajo cada licencia. El campo `license` del 
 
 - Hasta que esté aprobado el texto, ningún kit cumple la condición de licencia de ADR-0022 y la proyección los sigue excluyendo.
 - Las fichas muestran la licencia del recurso tal como viene de la proyección pública.
+
+## Agregado del 2026-12-17: titular de la MIT
+
+- **Decisión del propietario:** el aviso de copyright de la MIT dice «Copyright (c) 2026 jonylif academy».
+- Claude Code había recomendado poner el nombre del propietario, porque la marca no es una persona jurídica y el titular tiene que poder ejercer los derechos. El propietario eligió la marca. Conviene que lo confirme la misma revisión legal que se recomienda para los términos.
+- Ya está aplicado en la fuente de R03 1.0.0. Sigue pendiente el texto de los términos.
