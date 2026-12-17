@@ -1,6 +1,6 @@
 # ADR-0025: repensar la landing con Taste Skill y UI UX Pro Max (DEV-23)
 
-**Fecha:** 2026-12-17. **Estado:** implementada en la portada con la dirección A (etapa 2), en revisión en el PR. **Reemplaza:** ADR-0024 (Motion Design V2), que el propietario no aprobó.
+**Fecha:** 2026-12-17. **Estado:** aprobada por el propietario como versión final el 2026-12-17 (dirección A, PR #52). **Reemplaza:** ADR-0024 (Motion Design V2), que el propietario no aprobó.
 
 ## Contexto
 El propietario recorrió Motion Design V2 en la portada (PR #51, cerrado sin mergear) y dijo: «no me gusta nada, ni las ilustraciones ni nada». Lo único que le gusta es el hero y la frase fija que sigue. Pidió repensar toda la landing que viene después. Pidió además investigar dos skills de diseño, Taste Skill y UI UX Pro Max, y no hacer ilustraciones por ahora.
@@ -94,3 +94,9 @@ Código en `src/components/landing-lab/`, estilos en `src/styles/landing-lab.css
   - los números grandes 4 · 11 · 55, más grandes que el h1, que son el momento tipográfico de A;
   - «no-visual», porque el propietario pidió no hacer ilustraciones;
   - las franjas de fondo propio y los bordes, porque el sitio mide 144 px y Taste, 96.
+
+## Modo de iteración rápida (2026-12-17)
+**Decisión del propietario:** «que sea todo más rápido». Hasta que diga que la landing es la versión final, cada pedido sobre la landing solo se edita y se ve en `localhost`. No se corren pruebas, revisores ni mediciones, no se escriben documentos y no se hace commit ni PR por cambio. Es una excepción temporal a «commit y push en cada cambio» y vale solo para la landing. Con la versión final se hace todo una vez: `npm run check`, `perf:lab`, informe y PR, en la rama `feat/DEV-23-landing-ajustes`.
+
+## Versión final (2026-12-17)
+**Decisión del propietario:** «ya está lista». La landing del PR #52 queda como versión final y se cierra el modo de iteración rápida. En ese modo no se cambió código: la portada es la misma que pasó el `npm run check` completo y el CI `verify` del PR #52, así que esas corridas valen como comprobación final. Desde acá, los cambios a la landing vuelven al flujo normal por ticket.

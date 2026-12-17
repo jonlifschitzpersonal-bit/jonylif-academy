@@ -108,6 +108,9 @@ Con su elección, la etapa 2:
 
 Capturas en [evidence/dev-23](evidence/dev-23/): `inicio-1440-<sección>.png` y `inicio-390-<sección>.png`.
 
+## Versión final (2026-12-17)
+El propietario dio la landing por terminada («ya está lista»). En el modo de iteración rápida no quedaron cambios de código, así que valen el `npm run check` y el `perf:lab` de arriba y el CI `verify` del PR #52 (SUCCESS).
+
 ## Gates pendientes
 - Actualizar los títulos en el programa académico y en el roadmap R00. Viven en el paquete de referencia, fuera de este repo.
 - Staging: solo si el propietario lo pide.
