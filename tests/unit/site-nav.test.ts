@@ -5,6 +5,8 @@ import { INSTRUCTOR } from "@/content/academy";
 import { LEGAL_TEXTS } from "@/content/legal";
 import { FOOTER_NAV, PRIMARY_NAV, enabledItems } from "@/content/site-nav";
 
+const HOME_SECTIONS = resolve(process.cwd(), "src/components/home/HomeSections.tsx");
+
 /** Página del App Router que sirve una ruta, o null si no existe. */
 function pageFor(path: string) {
   const file = resolve(process.cwd(), "src/app", `.${path}`, "page.tsx");
@@ -31,7 +33,10 @@ describe("navegación: solo destinos operativos", () => {
       expect(file, item.href).not.toBeNull();
       if (hash) {
         expect(hash).toBe(INSTRUCTOR.anchor);
-        expect(readFileSync(file!, "utf8")).toContain("INSTRUCTOR.anchor");
+        // Desde DEV-23 la sección del instructor de la portada vive en HomeSections: la página tiene que usarlo.
+        const page = readFileSync(file!, "utf8");
+        const source = page.includes("<HomeSections") ? readFileSync(HOME_SECTIONS, "utf8") : page;
+        expect(source, item.href).toContain("id={INSTRUCTOR.anchor}");
       }
     }
   });

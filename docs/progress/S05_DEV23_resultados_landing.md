@@ -104,7 +104,7 @@ Con su elección, la etapa 2:
 | Pruebas nuevas o cambiadas | `pages.spec.ts`: orden nuevo, el programa como índice con «agentes» solo en M03 y M04, secciones de pantallas enteras y «Ver programa». `movimiento.spec.ts`: después de la frase nada aparece ni se mueve; los robotitos se prueban en el curso |
 | `perf:lab` | PASS. Portada en móvil: puntaje 98 → 100, LCP 927 → 779 ms, TBT 164 → 43 ms, JS 158,7 → 153,2 KiB ([perf.md](evidence/dev-23/perf.md)) |
 | Revisor de Taste (5 anchos) | La foto estirada, corregida. Lo que queda se explica en ADR-0025 |
-| `npm run check` completo | Antes del PR (ver el PR) |
+| `npm run check` completo | Lint, secretos, tipos, unitarias (334), base (117), build, artefactos, smokes y E2E (264): PASS. Cross: 925 de 926. La que falló, `capture-webkit` novedades «sin casilla», se pasó de tiempo (32 s) con la carga y pasa 3/3 sola (3,5 s): es la misma inestabilidad de carga anotada en DEV-22. Una prueba de navegación que leía el ancla «Sobre mí» en `page.tsx` ahora la sigue hasta `HomeSections` |
 
 Capturas en [evidence/dev-23](evidence/dev-23/): `inicio-1440-<sección>.png` y `inicio-390-<sección>.png`.
 
