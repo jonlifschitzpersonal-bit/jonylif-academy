@@ -52,16 +52,35 @@ export function privateCatalog(resources: unknown[]) {
   return { schema_version: 1, collection_version: "test", visibility: "internal_review", resources, backlog: [] };
 }
 
-export function approvals(list: { id: string; version: string; scopes?: string[] }[] = []) {
+/**
+ * Archivos sintéticos que aprueba una aprobación de descarga (DEV-17): los mismos nombres y checksums que los
+ * recursos sintéticos de este módulo. Una prueba puede pasar `files` para aprobar otros.
+ */
+export const APPROVED_FILES: Record<string, { file: string; sha256: string }[]> = {
+  R90: [{ file: "R90_kit_sintetico_v1.0.0.zip", sha256: SHA }],
+  R00: [
+    { file: "roadmap.pdf", sha256: "b".repeat(64) },
+    { file: "roadmap.html", sha256: "c".repeat(64) },
+  ],
+};
+
+export function approvals(
+  list: { id: string; version: string; scopes?: string[]; files?: { file: string; sha256: string }[] }[] = [],
+) {
   return {
     schema_version: 1,
-    approvals: list.map((a) => ({
-      id: a.id,
-      version: a.version,
-      scopes: a.scopes ?? ["listing"],
-      approved_by: "propietario (sintético)",
-      approved_at: "2026-12-14",
-    })),
+    approvals: list.map((a) => {
+      const scopes = a.scopes ?? ["listing"];
+      const files = a.files ?? (scopes.includes("download") ? APPROVED_FILES[a.id] : undefined);
+      return {
+        id: a.id,
+        version: a.version,
+        scopes,
+        ...(files ? { files } : {}),
+        approved_by: "propietario (sintético)",
+        approved_at: "2026-12-14",
+      };
+    }),
   };
 }
 

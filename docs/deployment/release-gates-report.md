@@ -49,13 +49,13 @@ La lista de espera puede abrir aunque R00 no esté listo. Un sitio informativo s
 | RL-05 | PASS (staging y producción cerrada) | Producción tiene su propio vigía (sitio en `127.0.0.1:3001`, estado operativo y copias), con los mensajes marcados «producción». Staging: vigía cada 5 min con aviso a Telegram: sitio, estado operativo y copias. Ensayado con la base inaccesible y con un correo rechazado. Los ensayos encontraron dos defectos y se corrigieron ([ADR-0021, actualización](../decisions/ADR-0021-respaldos-mantenimiento.md#actualización-2026-12-16-etapa-2-en-staging)) |
 | RL-06 | BLOCKED | Presupuesto de USD 0 y cuotas revisadas ([operations §5](operations.md)). El lugar del proyecto de producción se liberó el 2026-12-16 (el proyecto viejo de `us-west-2` está pausado y el propietario borró otro proyecto suyo). Falta que confirme la renovación del VPS (28/12/2026) |
 | RL-07 | PASS | Flags apagados por defecto y validados en el servidor (env, API, procesador y sitemap). Producción no admite correo `fake` con captación. Modo mantenimiento nuevo, con smoke |
-| RL-08 | PASS (staging) · FAIL para abrir (producción) | Staging y producción cerrada: `noindex` y todo detrás de Access, salvo el `robots.txt` gestionado de Cloudflare, que se sirve antes de Access. Producción: (1) ese `robots.txt` es una opción de toda la zona `jonathanlif.com.ar`; el propietario decidió dejarlo prendido y revisarlo al abrir (ADR-0021); (2) ~~defecto D3~~ corregido el 2026-12-16: la indexación se decide al arrancar el servidor y `smoke:indexing` lo prueba con la indexación apagada y prendida (límite conocido: las fichas de recursos, para DEV-17). `canonical`: correcto (`https://academia.jonathanlif.com.ar/...`) |
+| RL-08 | PASS (staging) · FAIL para abrir (producción) | Staging y producción cerrada: `noindex` y todo detrás de Access, salvo el `robots.txt` gestionado de Cloudflare, que se sirve antes de Access. Producción: (1) ese `robots.txt` es una opción de toda la zona `jonathanlif.com.ar`; el propietario decidió dejarlo prendido y revisarlo al abrir (ADR-0021); (2) ~~defecto D3~~ corregido el 2026-12-16: la indexación se decide al arrancar el servidor y `smoke:indexing` lo prueba con la indexación apagada y prendida (el límite de las fichas de recursos se cerró en DEV-17: ahora se arman al pedirlas, ADR-0022). `canonical`: correcto (`https://academia.jonathanlif.com.ar/...`) |
 | RL-09 | BLOCKED | No hay aprobación A4. Se pide por versión y por función cuando cierren los gates de §1 y §2 |
 | RL-10 | NOT RUN | Producción existe pero está cerrada: no hay nada publicado que revisar |
-| RS-01 | NA | Ningún recurso para publicar (DEV-17) |
-| RS-02 | PASS | Catálogo público vacío; escaneo de cada release con 53 marcadores del catálogo privado: 0 hallazgos |
-| RS-03 | NA | R00 en borrador y entrega apagada (DEV-17) |
-| RS-04 | NOT RUN | El informe de recursos es de DEV-17 |
+| RS-01 | NA (hoy) · BLOCKED por recurso | Ningún recurso para publicar. Los 7 tienen licencia, pruebas reales y revisión de alumno pendientes ([informe de recursos](recursos-informe.md)) |
+| RS-02 | PASS | Catálogo público vacío; escaneo de cada release con 53 marcadores del catálogo privado: 0 hallazgos. DEV-17: aprobación de descarga atada al SHA-256 de cada archivo y descarga solo de lo aprobado, con canario de borrador en 404 (ADR-0022) |
+| RS-03 | PASS (mecanismo, local) · NA (publicación) | R00 solo por entrega protegida; kits sin correo; retiro de versión probado en local (ADR-0022). R00 sigue en borrador y la entrega apagada |
+| RS-04 | PASS | [Informe de recursos](recursos-informe.md): 0 publicados, 7 pendientes con sus gates |
 
 **Resumen:**
 - Staging listo.

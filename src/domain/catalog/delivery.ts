@@ -1,5 +1,5 @@
 import { z } from "../zod.ts";
-import { SHA256_RE, VERSION_RE, approvalsFileSchema, publicCatalogSchema } from "./schema.ts";
+import { APPROVED_FILE_RE, SHA256_RE, VERSION_RE, approvalsFileSchema, filesMatchApproval, publicCatalogSchema } from "./schema.ts";
 
 /**
  * Manifiesto PRIVADO de entrega protegida (DEV-11, ADR-0013). Solo servidor: nunca se sirve ni entra al bundle
@@ -11,7 +11,7 @@ import { SHA256_RE, VERSION_RE, approvalsFileSchema, publicCatalogSchema } from 
  */
 
 /** Nombre de archivo simple: sin separadores, sin `..`, sin codificaciones. */
-export const DELIVERY_FILE_RE = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}$/;
+export const DELIVERY_FILE_RE = APPROVED_FILE_RE;
 
 const deliveryFileSchema = (ext: "pdf" | "html") =>
   z
@@ -49,7 +49,8 @@ export const EMPTY_DELIVERY_MANIFEST: DeliveryManifest = { schema_version: 1, de
 
 /**
  * Verificación al cargar (servidor y CI): cada entrega debe corresponder a un recurso PUBLICADO en la misma
- * versión y con aprobación `download` para esa versión. Si no, falla (fail closed) y el build no avanza.
+ * versión y con aprobación `download` para esa versión, con los mismos archivos y checksums que se aprobaron (DEV-17).
+ * Si no, falla (fail closed) y el build no avanza.
  */
 export function verifyDeliveryManifest(input: unknown, publicInput: unknown, approvalsInput: unknown): DeliveryManifest {
   const manifest = deliveryManifestSchema.parse(input);
@@ -63,6 +64,10 @@ export function verifyDeliveryManifest(input: unknown, publicInput: unknown, app
     const approval = approvals.approvals.find((a) => a.id === d.id && a.version === d.version);
     if (!approval || !approval.scopes.includes("download")) {
       throw new Error(`Manifiesto de entrega: ${d.id}@${d.version} no tiene aprobación de descarga`);
+    }
+    const files = [d.pdf, d.html].map((f) => ({ file: f.file, sha256: f.sha256 }));
+    if (!filesMatchApproval(files, approval.files)) {
+      throw new Error(`Manifiesto de entrega: ${d.id}@${d.version} tiene archivos distintos de los aprobados`);
     }
   }
   return manifest;

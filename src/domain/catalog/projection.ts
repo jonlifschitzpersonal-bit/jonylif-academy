@@ -5,6 +5,7 @@ import {
   SHA256_RE,
   SLUG_RE,
   approvalsFileSchema,
+  filesMatchApproval,
   publicCatalogSchema,
   type Approval,
   type PublicCatalog,
@@ -65,7 +66,25 @@ function eligibility(r: PrivateResource, approvals: Approval[]): { reasons: stri
         : "sin aprobación humana para id+versión",
     );
   }
+  if (approval?.scopes.includes("download") && !filesMatchApproval(assetFiles(r), approval.files)) {
+    reasons.push("los archivos no coinciden con los aprobados (nombre o SHA-256): hace falta una aprobación nueva");
+  }
   return approval ? { reasons, approval } : { reasons };
+}
+
+/**
+ * Nombre simple y checksum de cada archivo del recurso, para compararlos con la aprobación de descarga (DEV-17).
+ * Un path inseguro aborta la proyección aquí también (no basta con excluir el recurso).
+ */
+function assetFiles(r: PrivateResource): { file: string; sha256: string }[] {
+  return (r.assets ?? []).map((asset) => {
+    const match = isSafeRelativePath(asset.path) ? DOWNLOAD_RE.exec(asset.path) : null;
+    if (!match) throw new ProjectionError(`${r.id}: archivo con path no permitido`);
+    if (!asset.bytes || asset.bytes <= 0 || !asset.sha256 || !SHA256_RE.test(asset.sha256)) {
+      throw new ProjectionError(`${r.id}: archivo sin tamaño o checksum válidos`);
+    }
+    return { file: `${match[1]}.${match[2]}`, sha256: asset.sha256 };
+  });
 }
 
 function projectCover(r: PrivateResource): string | null {

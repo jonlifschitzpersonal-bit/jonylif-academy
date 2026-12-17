@@ -110,6 +110,13 @@ test.describe("ficha", () => {
     await expect(page.getByText("Descarga directa, sin registro.")).toBeVisible();
   });
 
+  test("descarga fallida: aviso anunciado sin ocultar la descarga (DEV-17)", async ({ page }) => {
+    await page.goto(`${LIB}/kit-ficticio-configuracion?descargas=1&descarga=error`);
+    // Acotado a <main>: fuera queda el anunciador de rutas de Next (también role="alert"), que monta o no según el momento.
+    await expect(page.locator("main").getByRole("alert")).toHaveText(/No pudimos entregar el archivo/);
+    await expect(page.getByRole("link", { name: "Descargar ZIP" })).toBeVisible();
+  });
+
   test("sin relacionados no inventa ninguno", async ({ page }) => {
     await page.goto(`${LIB}/starter-ficticio-aplicaciones`);
     await expect(page.locator(".related-list")).toHaveCount(0);

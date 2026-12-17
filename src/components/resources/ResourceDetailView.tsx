@@ -16,8 +16,8 @@ const MODULE_TITLES = new Map(PROGRAM.flatMap((l) => l.modules.map((m) => [m.id,
 
 /**
  * Ficha de recurso (DEV-06), una sola plantilla para todos. Solo datos de la proyección pública.
- * La descarga se ofrece únicamente si el archivo está disponible (DOWNLOADS_AVAILABLE, DEV-17): un clic
- * nunca se presenta como descarga exitosa.
+ * La descarga se ofrece únicamente si el servidor puede entregar el archivo aprobado (DEV-17, ADR-0022): un clic
+ * nunca se presenta como descarga exitosa. Si la descarga falló, el aviso se anuncia sin ocultar el botón.
  */
 export function ResourceDetailView({
   resource,
@@ -25,6 +25,7 @@ export function ResourceDetailView({
   related,
   basePath,
   downloadsAvailable,
+  downloadError = false,
   trackDownloads = false,
 }: {
   resource: PublicResource;
@@ -32,6 +33,8 @@ export function ResourceDetailView({
   related: ResourceSummary[];
   basePath: `/${string}`;
   downloadsAvailable: boolean;
+  /** La descarga anterior falló (`?descarga=error`, lo pone /descargas al no poder verificar el archivo). */
+  downloadError?: boolean;
   /** Medir el clic en «Descargar» (DEV-13). Solo en el sitio, no en el laboratorio. */
   trackDownloads?: boolean;
 }) {
@@ -78,6 +81,11 @@ export function ResourceDetailView({
               {resource.title}
             </h1>
             <p className="hero-lead">{resource.description}</p>
+            {downloadError ? (
+              <div className="form-alert" role="alert">
+                No pudimos entregar el archivo. Inténtalo de nuevo; si sigue fallando, vuelve más tarde.
+              </div>
+            ) : null}
             <div className="actions">
               {canDownload ? (
                 downloadLink(resource.downloads[0]!.href, <>Descargar {FORMAT_LABELS[resource.downloads[0]!.format]}</>, "btn")

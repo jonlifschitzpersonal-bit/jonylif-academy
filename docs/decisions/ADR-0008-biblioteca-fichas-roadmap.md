@@ -1,6 +1,7 @@
 # ADR-0008 — Biblioteca, fichas y roadmap (DEV-06)
 
 - **Fecha:** 2026-12-15 · **Aprobador:** pendiente de revisión del propietario · **Estado:** implementada
+- **Reemplazada en parte por [ADR-0022](ADR-0022-publicacion-recursos.md)** (DEV-17, 2026-12-16): §6 (la descarga ya no es una constante: la habilitan la aprobación por checksum y `DOWNLOADS_ENABLED`) y, de §2, el armado previo de las fichas (ahora se arman al pedirlas; un slug no publicado sigue siendo 404 real).
 
 ## Decisiones
 1. **Sin recursos aprobados, 404 real.** `/recursos`, `/recursos/[slug]` y `/recursos/roadmap` responden 404 mientras la proyección pública no tenga el recurso. No se sirve una página «de preparación» (P02 §6.2 prefiere ocultar). El enlace «Recursos» sigue oculto en la navegación. Hoy los 7 recursos están en borrador, así que todo es 404; el E2E lo verifica, junto con que ningún título ni slug de borrador aparezca.
