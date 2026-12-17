@@ -69,6 +69,16 @@ El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
 - `DOWNLOADS_ENABLED` queda apagado y no cambia nada en staging ni en producción hasta que se apruebe un recurso.
 - `/recursos/<slug>` pasa a armarse al pedirla. Hoy no hay fichas (catálogo vacío), así que no cambia nada visible.
 
+## En staging (2026-12-17)
+
+Pedido del propietario («subi a staging lo de hoy»): lo mergeado el 2026-12-17, PR #41 a #45 (este mecanismo, el cierre de D1 y la documentación de R03 y de la licencia).
+
+- **Release `f1b167c9abcf`** (workflow manual, run 50078380479), con los cuatro smokes sobre el artefacto exacto. Verificada en local: SHA-256 igual al de CI, 2.361 archivos sin diferencias con el manifiesto y 53 marcadores del catálogo privado (el del handoff y el de la carpeta privada de recursos) sin hallazgos en `.next/` y `public/`. El único texto que coincide en todo el paquete es el nombre del roadmap en la plantilla de correo del servidor: no se sirve al navegador y está igual desde DEV-10.
+- **Sin migración** y sin cambios de configuración: `DOWNLOADS_ENABLED` sigue apagado (no está en el env de staging), así que `/descargas` responde 404 y las fichas no ofrecen descarga.
+- Copia previa de la base de staging (`backup.run`, a R2). Instalada en staging: arrancó en 2 s con 403 sin credencial. Producción siguió en `82ab4b33d46c`, sin reiniciar; quedan en el servidor la release actual de staging, la anterior (`0253e5898df3`) y la de producción.
+- Línea base antes y después: mismos códigos en los 24 sitios, el panel, producción y staging (Access pide login); mismos servicios activos y sin unidades fallidas; carga entre 0,4 y 0,5. El procesador de correos corrió bien con la release nueva.
+- Falta el smoke con login del propietario (recorrido visual, ficha inventada y salida por «Conocer la formación» del 404).
+
 ## Pendiente (etapa 2, por recurso, con aprobación)
 
 **Antes de publicar:** ~~cerrar D1~~ cerrado el 2026-12-17 (ver Defectos).
