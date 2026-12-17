@@ -29,7 +29,7 @@ export function ProgramAssembly() {
 
     // Posición armada de cada bloque (la del SVG) y cuánto se separa: base abajo, cima arriba.
     const home = layers.map((g) => ({ x: Number(gsap.getProperty(g, "x")), y: Number(gsap.getProperty(g, "y")) }));
-    const lift = mode === "desktop" ? [12, -4, -14] : [8, -3, -10];
+    const lift = mode === "desktop" ? [4, -4, -14] : [3, -3, -10];
     const drift = mode === "desktop" ? [-44, 34, 92] : [-24, 18, 52];
 
     const mark = (p: number) => {
