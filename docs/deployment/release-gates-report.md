@@ -1,6 +1,6 @@
 # Informe de gates de lanzamiento y matriz ST/RL/RS (DEV-16, RL-01)
 
-**Fuente:** handoff `specs/release-gates.md`, S05_P05 §9 y §12, y los informes de DEV-05 a DEV-21. **Fecha:** 2026-12-16. **Candidata:** `main` en `82ab4b33d46c` (la misma release en staging y en producción cerrada). **Actualizado:** 2026-12-16, al cerrar la etapa 3. **Actualización 2026-12-17 (etapa 4a):** la candidata pasa a ser `e61f28c9316a`, la que está en staging; producción cerrada sigue con `82ab4b33d46c` hasta que el propietario apruebe el despliegue. Gate Visual en PASS. Plan de la primera apertura (inicio y curso informativos): [apertura-informativa.md](apertura-informativa.md).
+**Fuente:** handoff `specs/release-gates.md`, S05_P05 §9 y §12, y los informes de DEV-05 a DEV-21. **Fecha:** 2026-12-16. **Candidata:** `main` en `82ab4b33d46c` (la misma release en staging y en producción cerrada). **Actualizado:** 2026-12-16, al cerrar la etapa 3. **Actualización 2026-12-17 (etapa 4a):** la candidata pasa a ser `e61f28c9316a`, la que está en staging; producción cerrada pasó a `e61f28c9316a` el 2026-12-17, con el OK del propietario («Si»), y sigue cerrada. Gate Visual en PASS. Plan de la primera apertura (inicio y curso informativos): [apertura-informativa.md](apertura-informativa.md).
 
 **Conclusión: producción NO está lista para abrir.**
 - Ningún gate de función está completo. Visual ya está en PASS; los demás gates transversales siguen pendientes.
