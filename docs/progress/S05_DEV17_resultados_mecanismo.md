@@ -93,5 +93,18 @@ El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
    - Mientras tanto hay un ZIP **candidato**, solo para las pruebas. Es reproducible: dos armados dan el mismo SHA-256. Las 10 pruebas locales del kit pasan desde el ZIP descomprimido, pero no cuentan como validación real.
    - En el catálogo privado, R03 pasa a 1.0.0 con licencia, en borrador y sin archivo. Tiene 3 gates pendientes: texto de los términos, Claude Code autenticado y revisión de alumno. `catalog:check` lo sigue excluyendo por esas razones y `check:artifacts` no encuentra material privado en el build (51 marcadores).
 4. **Pruebas reales:** Claude Code autenticado en un entorno aislado (consume cuota) y la revisión de un alumno (una persona).
+   - **R03, prueba real: PASS, 2026-12-17.** El propietario autorizó el consumo de cuota.
+     - **Entorno:** Claude Code 2.1.351, en modo no interactivo con el prompt literal del README.
+     - **Aislamiento:** sin hooks, plugins ni MCP del usuario; con permisos que niegan todo lo no aprobado; una carpeta y una sesión nuevas por caso.
+     - **Resultado:** en los tres casos (`missing-time`, `complete`, `unknown`) la sesión delegó de verdad al subagente.
+       - El subagente leyó solo el brief, el fixture y el formato.
+       - Ningún archivo cambió y no hubo permisos denegados.
+       - El validador del kit da OK.
+       - La revisión contra la lista de aceptación pasa en los 9 criterios.
+     - **Costo:** unos 0,37 USD.
+     - **Límite:** no se pudo usar el modo `--bare`, porque exige una clave de API, así que no se puede descartar que se haya cargado el CLAUDE.md global del usuario.
+     - **Hallazgo:** en 2 de 3 casos la sesión principal envolvió el JSON en texto o en un bloque de código. Se le sumó al paso 5 del README cómo copiar solo el objeto. Es un cambio de indicaciones que no altera el agente, y el candidato se volvió a armar.
+     - La evidencia está en el registro privado. En el catálogo privado, R03 pasa a probado el 2026-12-17 con Claude Code 2.1.351.
+   - **R03, revisión de alumno:** pendiente (una persona).
 5. **Aprobación por ID, versión y checksum**, PR, release a staging con el archivo en la carpeta privada y `DOWNLOADS_ENABLED=true`, y smoke.
 6. **Producción:** solo con A4 (DEV-16) y A5.
