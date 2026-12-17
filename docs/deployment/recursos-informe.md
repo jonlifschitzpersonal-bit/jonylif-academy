@@ -20,16 +20,16 @@ Todos están en borrador (`status: draft`, `publishable: false`), con la licenci
 | ID | Tipo | Versión en el catálogo | Entrega | Gates pendientes | Estado |
 |---|---|---|---|---|---|
 | R00 | Roadmap (guía PDF + HTML) | `2027-draft` | Protegida por correo (ADR-0013); el mapa esencial es libre | licencia, revisión de alumno, infraestructura de publicación, ejercicio probado en Claude Code, fuentes de marca, logo, enlaces finales | BLOCKED |
-| R02 | Starter kit de Claude Code (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, compatibilidad en SO reales, permisos efectivos | BLOCKED |
-| R03 | Plantilla de agentes (ZIP) | 1.0.0 en preparación (catálogo privado nuevo, 2026-12-17); 0.1.0 en el del handoff | Directa | texto de los términos de uso (ADR-0023), revisión de alumno. Claude Code autenticado: PASS el 2026-12-17 (2.1.351, tres casos) | BLOCKED |
-| R04 | Kit de equipos de agentes (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
-| R05 | Kit de contexto y tokens (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
-| R06 | Kit de agente Critic (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado | BLOCKED |
-| R09 | Starter kit de aplicaciones (ZIP + demo HTML) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, E2E en navegadores, responsive y accesibilidad | BLOCKED |
+| R02 | Starter kit de Claude Code (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, compatibilidad en SO reales, permisos efectivos | BLOCKED |
+| R03 | Plantilla de agentes (ZIP) | 1.0.0 en preparación (catálogo privado nuevo, 2026-12-17); 0.1.0 en el del handoff | Directa | texto de los términos de uso (ADR-0023). Claude Code autenticado: PASS el 2026-12-17 (2.1.351, tres casos) | BLOCKED |
+| R04 | Kit de equipos de agentes (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
+| R05 | Kit de contexto y tokens (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
+| R06 | Kit de agente Critic (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado | BLOCKED |
+| R09 | Starter kit de aplicaciones (ZIP + demo HTML) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, E2E en navegadores, responsive y accesibilidad | BLOCKED |
 
 **Infraestructura de publicación:** desde DEV-17 etapa 1, el mecanismo existe y está probado en local con archivos sintéticos (ADR-0022). Se cierra por recurso cuando sus archivos estén en la carpeta privada del entorno y el smoke de staging pase (runbook §3, pasos 8 a 10).
 
-**Pruebas que ya existen:** el catálogo registra pruebas locales del 2026-12-14 (entre 10 y 21 por kit, en Linux). Son pruebas sintéticas del kit y **no** reemplazan las pruebas reales ni la revisión de alumno (S05_P05 §11).
+**Pruebas que ya existen:** el catálogo registra pruebas locales del 2026-12-14 (entre 10 y 21 por kit, en Linux). Son pruebas sintéticas del kit y **no** reemplazan las pruebas reales (S05_P05 §11). La revisión de alumno ya no se pide para los kits (decisión del propietario, 2026-12-17, ADR-0022); R00 la conserva.
 
 ## Controles RS
 
