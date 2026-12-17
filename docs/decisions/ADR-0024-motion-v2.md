@@ -55,3 +55,6 @@ Se le preguntó, con opciones, y eligió:
 ## Consecuencias
 - Una dependencia más: unos 45 KiB comprimidos (gzip) de GSAP + ScrollTrigger (28 + 18 KiB), solo en las páginas que lo usen. Hoy solo el laboratorio.
 - La portada va a ser más larga de recorrer: las escenas fijas suman unas siete pantallas en escritorio.
+
+---
+**Reemplazada por:** [ADR-0025](ADR-0025-landing-skills.md) (2026-12-17). El propietario vio Motion Design V2 en la portada y no lo aprobó («no me gusta nada, ni las ilustraciones ni nada»). El PR #51 se cerró sin mergear. Lo de la etapa 1 sigue en `main` hasta que la dirección elegida en DEV-23 llegue a la portada; ahí se retira.
