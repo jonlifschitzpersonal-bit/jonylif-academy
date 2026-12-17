@@ -45,12 +45,16 @@ export const COURSE_INCLUDES: Feature[] = [
 export type ProgramModule = { id: string; title: string };
 export type ProgramLevel = { id: string; number: string; title: string; modules: ProgramModule[] };
 
-/** Niveles y módulos: nombres del programa académico vigente (M01–M11). Solo módulos; las clases no se publican. */
+/**
+ * Niveles y módulos (M01–M11). Solo módulos; las clases no se publican. Los títulos parten del «Temario visible» del
+ * programa académico; el propietario los renombró el 2026-12-17 para que «agentes» no se repita en cada línea
+ * (ADR-0025): queda en M03 y M04.
+ */
 export const PROGRAM: readonly ProgramLevel[] = [
   {
     id: "nivel-01",
     number: "01",
-    title: "Primeros pasos y tus primeros agentes",
+    title: "Primeros pasos con Claude Code",
     modules: [
       { id: "M01", title: "Primeros pasos con la IA" },
       { id: "M02", title: "Domina Claude Code" },
@@ -60,26 +64,26 @@ export const PROGRAM: readonly ProgramLevel[] = [
   {
     id: "nivel-02",
     number: "02",
-    title: "Equipos de agentes y mejores resultados",
+    title: "Trabajo en equipo y mejores resultados",
     modules: [
-      { id: "M04", title: "Construye equipos de agentes" },
+      { id: "M04", title: "Coordina varios agentes" },
       { id: "M05", title: "Optimiza el contexto y los tokens" },
-      { id: "M06", title: "Crea agentes que se corrigen solos" },
+      { id: "M06", title: "Haz que el trabajo se corrija solo" },
     ],
   },
   {
     id: "nivel-03",
     number: "03",
-    title: "Agentes confiables y medibles",
+    title: "Resultados confiables y medibles",
     modules: [
-      { id: "M07", title: "Consigue agentes más confiables" },
-      { id: "M08", title: "Mide y mejora tus agentes" },
+      { id: "M07", title: "Haz tu sistema más confiable" },
+      { id: "M08", title: "Mide y mejora los resultados" },
     ],
   },
   {
     id: "nivel-04",
     number: "04",
-    title: "Aplicaciones y proyecto final",
+    title: "Aplicaciones, automatización y proyecto final",
     modules: [
       { id: "M09", title: "Construye aplicaciones completas" },
       { id: "M10", title: "Automatiza procesos reales" },

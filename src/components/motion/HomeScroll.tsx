@@ -9,8 +9,7 @@ import { prefersReducedMotion } from "./useReducedMotion";
  *   Cuelga de arriba como un cuenco; al bajar se hunde y se abre hasta inundar la pantalla, y ahí aparece la frase
  *   fija (.statement).
  * - Revelado letra por letra según el scroll de los textos con `data-reveal="scroll"` (RevealText).
- * - `data-fade`: aparecen una vez al entrar en pantalla. `data-zoom`: la ilustración crece hasta su tamaño mientras sube su panel.
- *   `.method`: los pasos avanzan con el scroll.
+ * Desde DEV-23 (ADR-0025) nada más de la portada aparece ni se mueve con el scroll: las secciones están quietas.
  * Reglas: el estado en reposo del HTML es el final (sin JS todo se ve); con «reducir movimiento» no se oculta ni
  * se mueve nada y el brillo queda quieto. Los colores salen de los tokens de tokens.css.
  */
@@ -215,26 +214,6 @@ export function HomeScroll() {
       });
     }
 
-    /* Aparecer una vez al entrar en pantalla (solo lo que arranca fuera de la vista) */
-    const fades = [...document.querySelectorAll<HTMLElement>("[data-fade]")];
-    for (const el of fades) if (el.getBoundingClientRect().top > vh()) el.dataset.fade = "armed";
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const el = e.target as HTMLElement;
-          if (e.isIntersecting && el.dataset.fade === "armed") {
-            el.dataset.fade = "in";
-            io.unobserve(el);
-          }
-        }
-      },
-      { threshold: 0.15 },
-    );
-    for (const el of fades) if (el.dataset.fade === "armed") io.observe(el);
-
-    const zooms = [...document.querySelectorAll<HTMLElement>("[data-zoom]")];
-    const methods = [...document.querySelectorAll<HTMLElement>(".method")];
-
     const updateDom = () => {
       const q = sceneQ();
       if (statementText) {
@@ -242,18 +221,6 @@ export function HomeScroll() {
         statementText.style.transform = `translateY(${(0.205 * (1 - s) ** 2 * vh()).toFixed(1)}px)`;
       }
       for (const r of reveals) paint(r, r.progress());
-      for (const z of zooms) {
-        const top = (z.closest("section") ?? z).getBoundingClientRect().top;
-        z.style.setProperty("--zoom", (0.9 + 0.1 * clamp(1.15 - top / vh())).toFixed(4));
-      }
-      for (const m of methods) {
-        const p = clamp((0.85 - m.getBoundingClientRect().top / vh()) / 0.6);
-        m.querySelectorAll<HTMLElement>(".method-step").forEach((li, i) => {
-          const fill = clamp(p * 4 - i);
-          li.style.setProperty("--fill", fill.toFixed(3));
-          li.dataset.state = fill >= 1 ? "done" : fill > 0 ? "active" : "";
-        });
-      }
       atmo.style.visibility = atmoVisible() ? "" : "hidden";
     };
 
@@ -308,7 +275,6 @@ export function HomeScroll() {
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(pending);
-      io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       document.removeEventListener("visibilitychange", onScroll);
