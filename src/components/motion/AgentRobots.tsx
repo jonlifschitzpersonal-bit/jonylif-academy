@@ -12,14 +12,14 @@ import { prefersReducedMotion } from "./useReducedMotion";
  * Colores con clases (tokens en components.css): sin hex en el componente.
  */
 
-const ROBOTS = [
+export const ROBOTS = [
   { x: 54, label: "Product" },
   { x: 138, label: "UX" },
   { x: 222, label: "UI" },
   { x: 306, label: "Critic" },
 ] as const;
 
-function Robot({ x, label, i }: { x: number; label: string; i: number }) {
+export function Robot({ x, label, i }: { x: number; label: string; i: number }) {
   return (
     <g className={`bot bot-${i}`} transform={`translate(${x} 0)`}>
       <g className="bot-body">

@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/base.css";
 @import "../styles/components.css";
+@import "../styles/motion-v2.css";
 
 /*
  * Utilidades Tailwind mapeadas a los tokens (fuente de verdad: src/styles/tokens.css).

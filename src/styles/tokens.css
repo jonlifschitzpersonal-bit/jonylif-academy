@@ -84,6 +84,12 @@
   --dur-fast: 160ms;
   --dur-base: 280ms;
   --dur-enter: 720ms;
+  /* Motion Design V2 (DEV-22, ADR-0024): microinteracción, cambio de componente, revelado editorial y escalonado.
+     motion/tokens.ts los lee para GSAP: no hay duraciones sueltas en el JS. */
+  --dur-micro: 180ms;
+  --dur-component: 320ms;
+  --dur-reveal: 600ms;
+  --stagger: 60ms;
 }
 
 @media (max-width: 1023px) {
