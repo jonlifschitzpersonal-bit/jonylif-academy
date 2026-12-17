@@ -56,14 +56,20 @@ for (const path of ["/privacidad", "/terminos"]) {
   });
 }
 
-test("404: vuelve al inicio o a la formación; sin recursos mientras no haya publicados", async ({ page }) => {
-  const res = await page.goto("/recursos/kit-que-no-existe");
-  expect(res?.status()).toBe(404);
-  const actions = page.locator("main .actions a");
-  await expect(actions).toHaveText(["Volver al inicio", "Conocer la formación"]);
-  await actions.nth(1).click();
-  await expect(page).toHaveURL(/\/curso\/claude-code$/);
-});
+// Los dos tipos de 404: el armado de antemano (ficha inexistente) y el armado al pedirlo (`/recursos` sin recursos,
+// que Next entrega como documento de error y se arma en el navegador). Salir de este último con el fundido entre
+// páginas colgaba WebKit (defecto D1 de DEV-17); por eso los botones del 404 navegan con carga completa.
+for (const path of ["/recursos/kit-que-no-existe", "/recursos"]) {
+  test(`404 ${path}: vuelve al inicio o a la formación; sin recursos mientras no haya publicados`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(404);
+    const actions = page.locator("main .actions a");
+    await expect(actions).toHaveText(["Volver al inicio", "Conocer la formación"]);
+    await actions.nth(1).click();
+    await expect(page).toHaveURL(/\/curso\/claude-code$/);
+    await expect(page.locator("h1")).toBeVisible();
+  });
+}
 
 test("el footer enlaza Ayuda y no muestra legales sin aprobar", async ({ page }) => {
   await page.goto("/");

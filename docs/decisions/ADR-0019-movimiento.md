@@ -69,3 +69,11 @@ El propietario revisó el prototipo y aprobó pasar las seis piezas al sitio. El
 
 ## Pendiente
 - Que el propietario lo vea en staging. Hace falta una release nueva, con su aprobación para actualizar staging.
+
+## Ajuste del 2026-12-17: los botones del 404 navegan con carga completa (defecto D1 de DEV-17)
+
+- **Qué pasaba:** en WebKit, la pestaña se colgaba al salir de un 404 armado al pedirlo con un botón del propio 404 («Conocer la formación», «Volver al inicio»). Pasaba en `/recursos` y `/recursos/roadmap`, y con un recurso publicado iba a pasar también en las fichas inexistentes. Con «reducir movimiento» no pasaba, y tampoco al salir por el encabezado o el pie.
+- **Causa:** Next 16 entrega ese 404 como documento de error (`<html id="__next_error__">`) y lo arma en el navegador. React no atrapa el 404 durante el armado en el servidor. Desde ese documento, el router cambia de página con el fundido (`startViewTransition`), y en WebKit eso falla cuando el clic sale del contenido del 404. El 404 armado de antemano no tenía el problema porque Next ya navegaba desde él con una carga completa, sin fundido.
+- **Arreglo:** los botones del 404 usan `ButtonLink` con `fullReload`, un `<a>` común sin el router. Así los dos tipos de 404 navegan igual. El fundido sigue en el resto del sitio, incluidos el encabezado y el pie del 404.
+- **Pruebas:** la del 404 de `seo.spec.ts` cubre los dos tipos (`/recursos/kit-que-no-existe` y `/recursos`). Sin el arreglo falla en WebKit; con el arreglo pasó 10 de 10 en WebKit de escritorio y móvil. Con un kit sintético publicado de forma temporal, los tres botones del 404 de una ficha inventada pasaron 54 de 54 en Chromium, WebKit y WebKit móvil. No se probó en un Safari real.
+- **`npm run check`:** PASS. Lint, tipos, 334 unitarias, 117 de base, 4 smokes, 264 E2E y 926 E2E cruzadas (24 omitidas por diseño). La primera corrida la cortó el sistema por falta de memoria a mitad de la suite cruzada, y esa suite se volvió a correr completa sobre el mismo build.

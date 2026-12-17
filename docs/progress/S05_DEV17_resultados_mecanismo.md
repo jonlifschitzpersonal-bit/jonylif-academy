@@ -54,13 +54,13 @@ El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
 
 ## Defectos
 
-- **D1, abierto, viene de DEV-19 y no de este ticket: WebKit se cuelga al salir de un 404 armado al pedirlo.**
+- **D1, cerrado el 2026-12-17 (venía de DEV-19, no de este ticket): WebKit se cuelga al salir de un 404 armado al pedirlo.**
   - **Qué pasa:** desde un 404 que el servidor arma en el momento, un clic a otra página hace que la pestaña se cuelgue («Page crashed» en el WebKit de Playwright en Windows).
   - **Dónde ya pasaba antes de esta rama:** en `/recursos` y `/recursos/roadmap`, que hoy son 404 porque no hay recursos.
   - **Dónde no pasa:** con «reducir movimiento», sin View Transitions, en Chromium y en Firefox. La causa es el fundido entre páginas (View Transitions de React, ADR-0019) sobre ese tipo de 404. No se probó en un Safari real.
   - **Cómo lo destapó DEV-17:** la primera versión hacía que todas las fichas inexistentes fueran ese tipo de 404, y la prueba de 404 de WebKit falló (2 de 920 en la suite cruzada). La ficha volvió a `dynamicParams = false`.
   - **Corrección del 2026-12-17:** `dynamicParams = false` no alcanzaba. `dynamic = "force-dynamic"` seguía haciendo armar al pedirlo el 404 de los slugs inventados (sin `x-nextjs-prerender`), y la prueba de 404 de WebKit fallaba de forma intermitente: 2 de 922 en la suite cruzada y 2 de 5 en repetición, contra 10 de 10 en `main`. Se cambió `force-dynamic` por `connection()` dentro de la ficha. Con el catálogo vacío, el 404 vuelve a ser el armado de antemano (20 de 20 en WebKit), y un smoke nuevo lo controla.
-  - **Qué falta:** con el primer recurso publicado, la ficha se arma al pedirla y un slug inventado cae en el mismo caso que `/recursos`. Se propone arreglarlo aparte (ajuste de DEV-19) antes de publicar el primer recurso, y comprobarlo en un Safari real.
+  - **Cierre, 2026-12-17:** el cuelgue lo provoca el fundido al salir con un botón del propio 404. Next entrega el 404 armado al pedirlo como documento de error y lo arma en el navegador. Los botones del 404 ahora navegan con carga completa, igual que ya pasaba desde el 404 armado de antemano. Detalle y pruebas en el ajuste de [ADR-0019](../decisions/ADR-0019-movimiento.md). Con un recurso publicado (kit sintético temporal), los botones del 404 de una ficha inventada pasaron 54 de 54. Sigue sin probarse en un Safari real.
 - **Corregido antes del commit:** la primera versión del smoke usaba nombres reales de archivos en borrador, que no estaban en el repo público. Se cambiaron por nombres sintéticos.
 
 ## Impacto
@@ -71,7 +71,7 @@ El detalle está en [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md).
 
 ## Pendiente (etapa 2, por recurso, con aprobación)
 
-**Antes de publicar:** cerrar D1. Con un recurso publicado, el 404 de un slug inventado vuelve a armarse al pedirlo; se comprobó con el kit sintético.
+**Antes de publicar:** ~~cerrar D1~~ cerrado el 2026-12-17 (ver Defectos).
 
 1. **Licencia, decidida por el propietario el 2026-12-17 ([ADR-0023](../decisions/ADR-0023-licencia-kits.md)):** MIT para el código de ejemplo (scripts, hooks, configuraciones) y términos propios para las guías y plantillas. Los términos permiten usarlas y adaptarlas en proyectos personales y de clientes, pero no redistribuir ni vender el kit. Se descartaron: CC BY 4.0 para todo, MIT + CC BY-NC-SA («no comercial» es ambiguo para trabajos pagos) y términos propios también para el código. Falta: redactar el texto de los términos y que el propietario lo apruebe; se recomienda que lo revise un abogado (S03_P08 §8).
 2. **Primer recurso, decidido por el propietario el 2026-12-17:** R03, la plantilla para crear agentes. Es un solo archivo y no tiene código.

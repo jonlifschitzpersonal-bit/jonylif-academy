@@ -33,7 +33,7 @@
    - **Medición:** el registro anota `download.served` con el recurso, la versión y el formato. Es evidencia técnica de la respuesta, no de una descarga terminada. El clic se sigue midiendo con `resource_download_click` (DEV-13).
 3. **La ficha ofrece la descarga solo si se puede entregar.**
    - `/recursos/<slug>` pasa a armarse al pedirla (`connection()` en la ficha; no `force-dynamic`, que también hacía armar al pedirlo el 404 de los slugs inventados, ver D1). Con eso, `canonical` y la descarga salen de la configuración del servidor, no del armado de la release. Así se cierra el límite de las fichas que quedó anotado en el defecto D3 de DEV-16.
-   - Un slug no publicado sigue siendo 404 real: `dynamicParams = false`, así que nunca se arma una ficha por un slug inventado. Mientras no haya recursos, ese 404 se arma de antemano. Con recursos publicados se arma al pedirlo, igual que el de `/recursos`; ver el defecto D1 del informe (WebKit y View Transitions, de DEV-19).
+   - Un slug no publicado sigue siendo 404 real: `dynamicParams = false`, así que nunca se arma una ficha por un slug inventado. Mientras no haya recursos, ese 404 se arma de antemano. Con recursos publicados se arma al pedirlo, igual que el de `/recursos`; ver el defecto D1 del informe (WebKit y View Transitions, de DEV-19), cerrado el 2026-12-17 con el ajuste de ADR-0019.
    - El botón aparece solo con el flag abierto y con cada archivo presente en la carpeta privada con el tamaño aprobado. El checksum se comprueba al descargar.
 4. **Portadas.**
    - `npm run catalog:project` copia a `public/covers/` solo las portadas de recursos publicados, desde `PRIVATE_ASSETS_DIR` (por defecto, `assets/` del handoff), y borra cualquier otra.
