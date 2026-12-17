@@ -71,3 +71,11 @@
   - Pruebas de proyección y verificación de checksums.
   - El smoke HTTP comprueba que `/descargas` sea 404 en el build.
 - **Etapa 2, por recurso:** licencia elegida por el propietario, versión nueva con la licencia, pruebas reales, revisión de un alumno, aprobación, release y, en el servidor, el archivo en la carpeta privada y `DOWNLOADS_ENABLED=true`. Nada de eso está hecho.
+
+## Actualización del 2026-12-17: sin revisión de alumno para los kits
+
+- **Decisión del propietario** (2026-12-17, «para todos los kits»): la revisión de alumno deja de ser un requisito para publicar los kits R02, R03, R04, R05, R06 y R09. Reemplaza ese punto de RS-01 (S05_P05 §11) y de la etapa 2 de este ADR; lo demás sigue igual.
+- **Sigue igual:** licencia aprobada, derechos y contenido revisados, pruebas reales (Claude Code autenticado o navegadores, según el kit), versión con SHA-256 y aprobación A5 por ID, versión y checksum.
+- **R00 no cambia:** es una guía con entrega protegida, no un kit. Conserva su gate de revisión de alumno hasta que el propietario decida otra cosa.
+- **Riesgo aceptado:** nadie del público prueba antes si el kit se entiende sin ayuda. Las pruebas reales comprueban que funciona, no que sea claro. Lo que reporten los primeros usuarios entra como una versión nueva.
+- **Aplicado:** se quitó `learner_validation` de los seis kits en el catálogo privado de la carpeta de recursos (el del handoff es de solo lectura y no se toca). El runbook y el informe de recursos están actualizados.

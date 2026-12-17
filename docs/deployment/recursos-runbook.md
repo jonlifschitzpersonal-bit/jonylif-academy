@@ -22,7 +22,7 @@ Cada uno de estos puntos lleva su evidencia en el registro privado (§6). Si fal
 | Derechos | Fuentes, imágenes, logo y material de terceros con permiso; sin datos personales, claves, material de clientes ni instrucciones peligrosas | Claude Code revisa; el propietario aprueba |
 | Contenido del ZIP | Paths seguros (sin absolutos ni `..`), tamaño razonable, README, requisitos y compatibilidad | Claude Code |
 | Pruebas reales | R02 a R06: Claude Code autenticado en un entorno aislado, con lo que pide el kit (permisos efectivos, SO real, calidad y consumo de tokens). R09: E2E en navegadores reales, responsive y accesibilidad. R00: el ejercicio probado en Claude Code, lectores, enlaces y PDF/HTML. **Los checks del ZIP y las pruebas sintéticas no cuentan como validación real** | Claude Code, con cuota aprobada por el propietario |
-| Revisión de alumno | Una persona del público objetivo lo usa y se registra lo que encontró | Una persona (no se automatiza) |
+| ~~Revisión de alumno~~ | **No se pide para los kits** desde el 2026-12-17 (decisión del propietario, [ADR-0022](../decisions/ADR-0022-publicacion-recursos.md#actualización-del-2026-12-17-sin-revisión-de-alumno-para-los-kits)). R00 la conserva | — |
 | Versión y checksum | Versión nueva (S03: 1.0.0 en el primer release aprobado), con SHA-256 de cada archivo | Claude Code |
 | Aprobación | El propietario aprueba ese ID, esa versión y esos checksums, por escrito | Propietario |
 
@@ -88,7 +88,7 @@ Archivos: <nombre> · <bytes> · <SHA-256>
 Licencia: <texto o referencia> · aprobada por / fecha
 Derechos y contenido revisados: <fecha · hallazgos>
 Pruebas reales: <entorno · versión de Claude Code o navegador · resultado · evidencia>
-Revisión de alumno: <quién (sin datos personales en informes compartidos) · fecha · hallazgos>
+Revisión de alumno: no se pide para los kits (ADR-0022, 2026-12-17); solo R00
 Aprobación A5: propietario · fecha · alcance (listing / download) · release
 Publicado en: staging <release · fecha> · producción <release · fecha>
 Retiro: <motivo · release · fecha>
