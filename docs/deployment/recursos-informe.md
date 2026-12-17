@@ -21,7 +21,7 @@ Todos están en borrador (`status: draft`, `publishable: false`), con la licenci
 |---|---|---|---|---|---|
 | R00 | Roadmap (guía PDF + HTML) | `2027-draft` | Protegida por correo (ADR-0013); el mapa esencial es libre | licencia, revisión de alumno, infraestructura de publicación, ejercicio probado en Claude Code, fuentes de marca, logo, enlaces finales | BLOCKED |
 | R02 | Starter kit de Claude Code (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, compatibilidad en SO reales, permisos efectivos | BLOCKED |
-| R03 | Plantilla de agentes (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado | BLOCKED |
+| R03 | Plantilla de agentes (ZIP) | 1.0.0 en preparación (catálogo privado nuevo, 2026-12-17); 0.1.0 en el del handoff | Directa | texto de los términos de uso (ADR-0023), revisión de alumno, Claude Code autenticado | BLOCKED |
 | R04 | Kit de equipos de agentes (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
 | R05 | Kit de contexto y tokens (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
 | R06 | Kit de agente Critic (ZIP) | 0.1.0 | Directa | licencia, revisión de alumno, infraestructura de publicación, Claude Code autenticado | BLOCKED |
