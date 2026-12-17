@@ -1,0 +1,22 @@
+# ADR-0026: abrir producción en dos etapas, primero el sitio informativo (DEV-16)
+
+**Fecha:** 2026-12-17. **Estado:** aprobada por el propietario el 2026-12-17 («si»). **Complementa:** ADR-0021 (producción cerrada) y el informe de gates.
+
+## Contexto
+Producción está lista y cerrada desde la etapa 3. Para abrirla faltan gates que dependen del propietario (curso, legal), de sus dispositivos (QA-07) o de personas que hoy no están (QA-11 y QA-15). Si la primera apertura incluye la lista de espera, también hacen falta la conservación y el borrado de correos, un procedimiento de supresión y la prueba de correo real en producción.
+
+## Decisión
+1. **Etapa 4a:** se abren solo el inicio, el curso y la ayuda, sin formularios. Siguen apagados la captación, R00, las novedades, la analítica y las descargas.
+2. **Etapa 4b:** se abre la lista de espera, con la versión 2 del aviso de privacidad (correos, verificación, novedades, conservación y borrado) y un procedimiento para la supresión.
+3. **Textos legales v1:** privacidad y términos para un sitio sin formularios. Se redactan como borrador en `docs/legal/` y pasan a `src/content/legal.ts` solo con la aprobación del propietario. Los puntos marcados **[REVISIÓN LEGAL]** se recomiendan a un abogado; decide el propietario.
+4. **QA-11 y QA-15:** recomendación aceptada en el plan: para la 4a se acepta el riesgo por escrito (texto en `apertura-informativa.md` §4); las dos pruebas son requisito de la 4b.
+5. **QA-07:** versión corta en staging con los dispositivos del propietario, porque staging tiene la misma release que se abre y el login de Access funciona en el celular.
+
+## Alternativas descartadas
+- **Abrir la lista de espera de entrada:** suma la parte legal más pesada y el código de conservación y borrado antes de mostrar nada.
+- **Un único aviso de privacidad que ya describa la lista de espera:** describiría un tratamiento que todavía no existe.
+
+## Consecuencias
+- La A4 se pide por función: primero el sitio informativo y después la lista de espera.
+- Pasar producción cerrada a la release candidata es un despliegue y necesita el OK del propietario.
+- Hoy aprobar un texto legal y mostrar su enlace en el pie son dos cambios (`legal.ts` y `site-nav.ts`); se hacen juntos.
