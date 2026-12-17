@@ -85,3 +85,23 @@ Etapa 2, con su OK:
 4. Medir con `perf:lab` contra la línea de base.
 
 Sin despliegue a staging sin su aprobación.
+
+---
+
+# Etapa 2: la portada (2026-12-17)
+
+**Rama:** `feat/DEV-22-portada`. **Pedido:** «por ahora dejemosla asi, pasala a produccion asi ya queda la web con los cambios». Producción está cerrada (Access, mantenimiento y gate A4), así que el propietario eligió **staging**.
+
+## Qué cambió
+- `src/app/page.tsx`: formación con `ProgramAssembly`; resultados con `ResultsDemos`; metodología con `MethodScene`; instructor dentro de `InstructorScene`, con cifras; FAQ con `mv2-faq`; cierre con `ClosingScene`; `HomeBridge` sobre el brillo.
+- Se borraron el laboratorio `motion-v2`, su prueba, `MethodSteps` y `DrawIllustration`: ninguna página los usa.
+- `tests/e2e/prod/movimiento.spec.ts`: salen las pruebas de las tarjetas que aparecían, de la metodología con barra y de la ilustración que se dibujaba, porque esas piezas ya no están en la portada. Entran las 11 del prototipo, ahora sobre el build de producción. La de los robotitos pasa al curso.
+
+## Pruebas
+| Prueba | Resultado |
+|---|---|
+| `tests/e2e/prod/movimiento.spec.ts` | PASS (17) |
+| `npm run perf:lab -- --runs 3` | Inicio móvil 95 (95–98), LCP 932 ms, CLS 0, TBT 235 ms, JS 206,6 KiB. Escritorio 100. [perf-portada-v2.md](evidence/dev-22/perf-portada-v2.md) |
+| `npm run check` | Ver el cierre abajo |
+
+Contra la línea de base, el móvil pierde 3 puntos de Lighthouse por el TBT (+71 ms) y por los +48 KiB de GSAP. LCP y CLS no cambian.

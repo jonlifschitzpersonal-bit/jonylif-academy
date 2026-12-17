@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { DrawIllustration } from "@/components/art/DrawIllustration";
 import { HomeScroll } from "@/components/motion/HomeScroll";
-import { MethodSteps } from "@/components/motion/MethodSteps";
 import { RevealText, revealLabel, type RevealSegment } from "@/components/motion/RevealText";
 import { TerminalSession } from "@/components/motion/TerminalSession";
+import { ClosingScene } from "@/components/motion/scenes/ClosingScene";
+import { HomeBridge } from "@/components/motion/scenes/HomeBridge";
+import { InstructorScene } from "@/components/motion/scenes/InstructorScene";
+import { MethodScene } from "@/components/motion/scenes/MethodScene";
+import { ProgramAssembly } from "@/components/motion/scenes/ProgramAssembly";
+import { ResultsDemos } from "@/components/motion/scenes/ResultsDemos";
 import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
 import { FaqSection } from "@/components/sections/FaqSection";
-import { FeatureCards } from "@/components/sections/FeatureCards";
 import { Hero } from "@/components/sections/Hero";
 import { InstructorSection } from "@/components/sections/InstructorSection";
-import { ButtonLink } from "@/components/ui/Button";
-import { Stats } from "@/components/ui/Stats";
-import { COURSE, COURSE_INCLUDES, HOME_FAQ, HOME_RESULTS, INSTRUCTOR, PLANNED_STATS, faqFor } from "@/content/academy";
+import { COURSE, COURSE_INCLUDES, HOME_FAQ, INSTRUCTOR, faqFor } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
 import { canonical } from "@/server/site";
 import { TrackView } from "@/components/analytics/TrackView";
@@ -40,7 +41,6 @@ const HERO_TITLE: RevealSegment[] = [{ text: "Aprende a construir con " }, { tex
 const COURSE_TITLE: RevealSegment[] = [{ text: COURSE.nameLead }, { text: COURSE.nameAccent, accent: true, breakBefore: true }];
 const RESULTS_TITLE: RevealSegment[] = [{ text: "De las ideas a " }, { text: "proyectos reales.", accent: true }];
 const METHOD_TITLE: RevealSegment[] = [{ text: "Aprende. Practica. Comprueba. Construye." }];
-const NEXT_TITLE: RevealSegment[] = [{ text: "Todo empieza con " }, { text: "una idea.", accent: true }];
 /** La frase fija de la escena de scroll: el texto aprobado de la metodología (antes, el párrafo de esa sección). */
 const STATEMENT: RevealSegment[] = [
   { text: "Aprende mediante ejemplos progresivos.\nComprueba qué funciona y corrige\nlos problemas antes de continuar." },
@@ -50,17 +50,20 @@ const STATEMENT: RevealSegment[] = [
  * Inicio (DEV-05). Orden del prototipo: hero, primera formación, resultados, metodología, [recursos],
  * instructor, FAQ y CTA final. La sección de recursos se omite mientras no haya recursos aprobados (DEV-06).
  * Movimiento (DEV-19, ADR-0019): terminal en el hero e ilustraciones que se dibujan.
- * Scroll (DEV-20, ADR-0020): brillo de cobre que inunda la pantalla, frase fija que se revela con el scroll, títulos
- * letra por letra, panel de la formación que sube con la ilustración alejándose, metodología que avanza con el
- * scroll y robotitos en la tarjeta de agentes.
+ * Scroll (DEV-20, ADR-0020): brillo de cobre que inunda la pantalla, frase fija que se revela con el scroll y títulos
+ * letra por letra.
+ * Motion Design V2 (DEV-22, ADR-0024): el brillo baja al entrar la formación, la formación se arma, resultados como
+ * tres demostraciones (scroll y botones), metodología que evoluciona, instructor con cifras que suben una vez, FAQ con
+ * apertura breve y cierre con punto → interfaz.
  */
 export default function HomePage() {
   const eyebrow = sectionCounter(2);
   const hasResources = publicCatalog.resources.length > 0;
 
   return (
-    <div className="home-stage">
+    <div className="home-stage mv2-stage">
       <HomeScroll />
+      <HomeBridge target="formacion" />
       <TrackView name="home_view" page="home" />
       <Hero
         eyebrow="Academia de inteligencia artificial"
@@ -90,16 +93,7 @@ export default function HomePage() {
         titleLabel={revealLabel(COURSE_TITLE)}
         title={<RevealText segments={COURSE_TITLE} mode="scroll" keepShortWords />}
       >
-        <div className="two">
-          <div className="stack" data-fade="">
-            <p>{COURSE.subtitle}</p>
-            <Stats items={PLANNED_STATS} label="Programa previsto" />
-            <ButtonLink href={`${COURSE.path}#${COURSE.programAnchor}`} arrow>
-              Conoce el programa
-            </ButtonLink>
-          </div>
-          <DrawIllustration name="portadaCurso" framed zoom />
-        </div>
+        <ProgramAssembly />
       </EditorialSection>
 
       <EditorialSection
@@ -108,7 +102,7 @@ export default function HomePage() {
         titleLabel={revealLabel(RESULTS_TITLE)}
         title={<RevealText segments={RESULTS_TITLE} mode="scroll" keepShortWords />}
       >
-        <FeatureCards items={HOME_RESULTS} fade />
+        <ResultsDemos />
       </EditorialSection>
 
       <EditorialSection
@@ -117,35 +111,26 @@ export default function HomePage() {
         titleLabel={revealLabel(METHOD_TITLE)}
         title={<RevealText segments={METHOD_TITLE} mode="scroll" keepShortWords />}
       >
-        <div className="two">
-          <DrawIllustration name="reservas" framed />
-          <MethodSteps steps={METHOD_STEPS} />
-        </div>
+        <MethodScene steps={METHOD_STEPS} />
       </EditorialSection>
 
-      <InstructorSection
-        id={INSTRUCTOR.anchor}
-        eyebrow={eyebrow("Instructor")}
-        title={INSTRUCTOR.homeTitle}
-        bio={INSTRUCTOR.homeBio}
-        full
-      />
+      <InstructorScene>
+        <InstructorSection
+          id={INSTRUCTOR.anchor}
+          eyebrow={eyebrow("Instructor")}
+          title={INSTRUCTOR.homeTitle}
+          bio={INSTRUCTOR.homeBio}
+          full
+          fade={false}
+          countStats
+        />
+      </InstructorScene>
 
-      <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Preguntas frecuentes" items={faqFor(HOME_FAQ, hasResources)} />
+      <div className="mv2-faq">
+        <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Preguntas frecuentes" items={faqFor(HOME_FAQ, hasResources)} />
+      </div>
 
-      <EditorialSection
-        id="proximo-paso"
-        tone="dark"
-        eyebrow={eyebrow("Próximo paso")}
-        titleLabel={revealLabel(NEXT_TITLE)}
-        title={<RevealText segments={NEXT_TITLE} mode="scroll" keepShortWords />}
-      >
-        <div className="actions">
-          <ButtonLink href={COURSE.path} arrow>
-            Ver la formación
-          </ButtonLink>
-        </div>
-      </EditorialSection>
+      <ClosingScene eyebrow={eyebrow("Próximo paso")} />
     </div>
   );
 }

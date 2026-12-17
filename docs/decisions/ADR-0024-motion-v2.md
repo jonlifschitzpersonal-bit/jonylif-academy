@@ -49,9 +49,18 @@ Se le preguntó, con opciones, y eligió:
 - Detalle y `npm run check` en el [informe](../progress/S05_DEV22_resultados_motion_v2.md).
 
 ## Pendiente
-- **OK del propietario al prototipo.** Con su OK empieza la etapa 2: pasar cada escena a la portada, decidir si `HomeScroll` migra a la primitiva de GSAP (un solo sistema de scroll), medir contra la línea de base y actualizar `tests/e2e/prod/movimiento.spec.ts`.
+- ~~OK del propietario al prototipo.~~ Dado el 2026-12-17 (ver «Etapa 2»). Con su OK empieza la etapa 2: pasar cada escena a la portada, decidir si `HomeScroll` migra a la primitiva de GSAP (un solo sistema de scroll), medir contra la línea de base y actualizar `tests/e2e/prod/movimiento.spec.ts`.
 - Preguntarle si quiere el brillo de cobre también en el cierre (otra excepción de marca).
 
 ## Consecuencias
-- Una dependencia más: unos 45 KiB comprimidos (gzip) de GSAP + ScrollTrigger (28 + 18 KiB), solo en las páginas que lo usen. Hoy solo el laboratorio.
+- Una dependencia más: unos 45 KiB comprimidos (gzip) de GSAP + ScrollTrigger (28 + 18 KiB), solo en las páginas que lo usen. Desde la etapa 2, la portada.
 - La portada va a ser más larga de recorrer: las escenas fijas suman unas siete pantallas en escritorio.
+
+## Etapa 2: la portada (2026-12-17)
+El propietario recorrió el prototipo y pidió «por ahora dejemosla asi, pasala a produccion». Producción sigue cerrada (Access y mantenimiento, gate A4): eligió verla en **staging**.
+
+- `src/app/page.tsx` usa las escenas tal como estaban en el prototipo, sin cambios de diseño. Se retiran el laboratorio `/laboratorio/motion-v2`, `MethodSteps` y `DrawIllustration`, que ya no usa ninguna página.
+- `HomeScroll` sigue a cargo del brillo, la frase fija y los títulos letra por letra. No migra a GSAP: funciona y no había pedido.
+- Las pruebas del prototipo pasan a `tests/e2e/prod/movimiento.spec.ts`, sobre el build de producción. La de los robotitos se mide en el curso, donde sigue la tarjeta animada.
+- Rendimiento, inicio móvil: 95 (95–98) contra 98 (95–99) de la línea de base; LCP 932 ms contra 927 ms; CLS 0; TBT 235 ms contra 164 ms; JS 206,6 KiB contra 158,7 KiB. Escritorio: 100, igual. Ver [perf-portada-v2.md](../progress/evidence/dev-22/perf-portada-v2.md).
+- Quedan abiertos, sin urgencia: la intensidad del despiece, el largo de la página y el brillo en el cierre.

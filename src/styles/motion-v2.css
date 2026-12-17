@@ -1,5 +1,5 @@
 /*
- * Motion Design V2 (DEV-22, ADR-0024). Prototipo en /laboratorio/motion-v2; la portada real todavía no lo usa.
+ * Motion Design V2 (DEV-22, ADR-0024). Lo usa la portada (src/app/page.tsx).
  * Reglas:
  * - Solo tokens de tokens.css, sin hex.
  * - El estado en reposo es el final y visible. Las alturas de las escenas fijas (sticky) dependen de
