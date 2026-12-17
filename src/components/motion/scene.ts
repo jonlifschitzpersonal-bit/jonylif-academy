@@ -52,6 +52,25 @@ export function ensureGsap() {
   return { gsap, ScrollTrigger };
 }
 
+let anchorQueued = false;
+
+/**
+ * Al armarse, las escenas fijas estiran la página (data-scene cambia su altura). Si se llegó con un ancla
+ * (`/#sobre-mi`), el navegador o el router ya saltaron a ella con las alturas viejas y el destino quedó más abajo:
+ * se vuelve a alinear una vez, en el cuadro siguiente al montaje. No actúa en cambios de caso posteriores (resize),
+ * para no mover a quien ya está recorriendo la página.
+ */
+function realignAnchorOnce() {
+  if (anchorQueued) return;
+  anchorQueued = true;
+  requestAnimationFrame(() => {
+    anchorQueued = false;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target) target.scrollIntoView({ block: "start" });
+  });
+}
+
 export function useScene<T extends HTMLElement>(ref: RefObject<T | null>, build: SceneBuild, deps: DependencyList = []) {
   useEffect(() => {
     const root = ref.current;
@@ -71,6 +90,7 @@ export function useScene<T extends HTMLElement>(ref: RefObject<T | null>, build:
         delete root.dataset.scene;
       };
     });
+    realignAnchorOnce();
     return () => mm.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- las dependencias las decide cada escena
   }, deps);

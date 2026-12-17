@@ -98,7 +98,10 @@ test.describe("inicio", () => {
     await expect(about.getByRole("img", { name: "Retrato de Jonathan Lifschitz" })).toBeVisible();
     await expect(about).toContainText("Especialista en automatización con inteligencia artificial");
     await expect(about).not.toContainText(/Product Designer/i);
-    await expect(about.getByRole("definition")).toHaveText(["+65K", "+19K", "+10K"]);
+    // Las cifras suben una vez al entrar (DEV-22, ADR-0024): los lectores reciben siempre el valor final y la parte que
+    // cuenta va oculta para ellos; al llegar a la sección, el número visible termina en el mismo valor.
+    await expect(about.locator("dd .sr-only")).toHaveText(["+65K", "+19K", "+10K"]);
+    for (const n of await about.locator("dd [data-count]").all()) await expect(n).toHaveAttribute("aria-hidden", "true");
     // En la biografía, cada mención de Udemy y YouTube es un enlace a su perfil, en pestaña nueva y avisado. Las
     // etiquetas de las cifras van sin enlace (pedido del propietario).
     await expect(about.locator("dl a")).toHaveCount(0);
@@ -114,6 +117,8 @@ test.describe("inicio", () => {
     const img = about.locator("img");
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await about.locator("dl").scrollIntoViewIfNeeded();
+    await expect(about.locator("dd [data-count]")).toHaveText(["+65K", "+19K", "+10K"], { timeout: 5_000 });
   });
 
   test("sin recursos aprobados: sin bloque de recursos ni pregunta sobre recursos", async ({ page }) => {

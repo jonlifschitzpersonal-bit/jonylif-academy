@@ -105,3 +105,11 @@ Sin despliegue a staging sin su aprobación.
 | `npm run check` | Ver el cierre abajo |
 
 Contra la línea de base, el móvil pierde 3 puntos de Lighthouse por el TBT (+71 ms) y por los +48 KiB de GSAP. LCP y CLS no cambian.
+
+## Defectos encontrados por `npm run check` y corregidos
+- **«Sobre mí» desde otra página no llegaba al instructor.** El navegador saltaba al ancla y, al armarse, las escenas fijas estiraban la página. El instructor quedaba más abajo. Ahora `useScene` vuelve a alinear el ancla una vez, en el cuadro siguiente al montaje, y no se mueve si después cambia el tamaño de la ventana.
+- **La prueba de las cifras del instructor** (DEV-21) leía el texto crudo del `dd`. Ahí ahora conviven el valor para lectores y el número que cuenta (`+65K+0K`). Se ajustó para comprobar las dos cosas:
+  - lo que se lee es «+65K / +19K / +10K» y la parte que cuenta va oculta para lectores;
+  - al llegar a la sección, el número visible termina en el mismo valor.
+
+  Es el cambio de comportamiento aprobado (contadores una vez), no una falla tapada.
