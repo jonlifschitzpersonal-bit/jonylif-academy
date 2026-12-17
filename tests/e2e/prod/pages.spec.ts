@@ -148,7 +148,7 @@ test.describe("curso", () => {
     await page.goto("/curso/claude-code#programa");
     const program = page.locator("#programa-niveles");
     await expect(program.locator("summary")).toHaveCount(4);
-    await expect(program.locator("summary").first()).toContainText("Nivel 01 — Primeros pasos y tus primeros agentes");
+    await expect(program.locator("summary").first()).toContainText("Nivel 01 — Primeros pasos con Claude Code");
     await page.getByRole("button", { name: "Mostrar todos los módulos" }).click();
     await expect(program.locator("details[open]")).toHaveCount(4);
     const items = program.locator("li");
