@@ -14,24 +14,11 @@ describe("programa del curso", () => {
 
   // Fuente: programa académico vigente del paquete privado. En CI (sin paquete) se omite.
   const programPath = resolve(process.cwd(), "../jonylif-academy/00_estrategia/02_programa_academico_claude_code.md");
-  // Renombres que aprobó el propietario el 2026-12-17 para no repetir «agentes» (ADR-0025): título del programa → título
-  // del sitio. Cuando el programa se actualice, la prueba falla y la excepción se borra.
-  const RENAMED: Record<string, [string, string]> = {
-    M04: ["Construye equipos de agentes", "Coordina varios agentes"],
-    M06: ["Crea agentes que se corrigen solos", "Haz que el trabajo se corrija solo"],
-    M07: ["Consigue agentes más confiables", "Haz tu sistema más confiable"],
-    M08: ["Mide y mejora tus agentes", "Mide y mejora los resultados"],
-  };
-  it.skipIf(!existsSync(programPath))("los títulos coinciden con el programa académico vigente, salvo los renombres aprobados", () => {
+  // Los renombres de ADR-0025 (2026-12-17) ya están en el programa: no quedan excepciones.
+  it.skipIf(!existsSync(programPath))("los títulos coinciden con el programa académico vigente", () => {
     const md = readFileSync(programPath, "utf8");
     const titles = [...md.matchAll(/^### Módulo (\d{2}) — (.+)$/gm)].map((m) => [`M${m[1]}`, m[2]!.trim()]);
-    const expected = titles.map(([id, title]) => {
-      const renamed = RENAMED[id!];
-      if (!renamed) return [id, title];
-      expect(title, `${id}: el programa ya cambió; borrar la excepción`).toBe(renamed[0]);
-      return [id, renamed[1]];
-    });
-    expect(modules.map((m) => [m.id, m.title])).toEqual(expected);
+    expect(modules.map((m) => [m.id, m.title])).toEqual(titles);
   });
 });
 
