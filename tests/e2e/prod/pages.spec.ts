@@ -64,21 +64,22 @@ for (const path of ["/", "/curso/claude-code", "/ayuda"]) {
 }
 
 test.describe("inicio", () => {
-  test("orden del prototipo y CTA principal hacia la formación", async ({ page }) => {
+  test("orden de la portada (DEV-23, dirección A) y CTA principal hacia la formación", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Aprende a construir con inteligencia artificial.");
     // Orden y contenido de los títulos; los saltos de línea (p. ej. «Claude Code:» / «De Cero a Experto», DEV-21) no cuentan.
     const h2 = (await page.locator("main h2").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
     expect(h2).toEqual([
       "Claude Code: De Cero a Experto",
-      "De las ideas a proyectos reales.",
+      "Un camino claro. Paso a paso.",
       "Aprende. Practica. Comprueba. Construye.",
+      "De las ideas a proyectos reales.",
       "Hola, soy Jonathan.",
       "Preguntas frecuentes",
       "Todo empieza con una idea.",
     ]);
-    const eyebrows = await page.locator("main section:not(.hero) > .wrap > .stack > .eyebrow").allInnerTexts();
-    expect(eyebrows.map((e) => e.slice(0, 2))).toEqual(["02", "03", "04", "05", "06", "07"]);
+    const eyebrows = await page.locator("main section.land-screen .land-head > .eyebrow").allInnerTexts();
+    expect(eyebrows.map((e) => e.slice(0, 2))).toEqual(["02", "03", "04", "05", "06", "07", "08"]);
     await page.getByRole("link", { name: "Ver la formación" }).first().click();
     await expect(page).toHaveURL(/\/curso\/claude-code$/);
     await expect(page.locator("h1")).toHaveText("Claude Code: De Cero a Experto");
@@ -102,7 +103,7 @@ test.describe("inicio", () => {
     // En la biografía, cada mención de Udemy y YouTube es un enlace a su perfil, en pestaña nueva y avisado. Las
     // etiquetas de las cifras van sin enlace (pedido del propietario).
     await expect(about.locator("dl a")).toHaveCount(0);
-    const text = (await about.locator(".stack > p").allInnerTexts()).join(" ");
+    const text = (await about.locator(".land-text > p").allInnerTexts()).join(" ");
     const mentions = (text.match(/Udemy|YouTube/g) ?? []).length;
     const udemy = about.getByRole("link", { name: "Udemy (se abre en una pestaña nueva)" });
     const youtube = about.getByRole("link", { name: "YouTube (se abre en una pestaña nueva)" });
@@ -114,6 +115,43 @@ test.describe("inicio", () => {
     const img = about.locator("img");
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  });
+
+  test("el programa como índice: 4 niveles, 11 módulos M01–M11 y enlace al programa completo", async ({ page }) => {
+    await page.goto("/");
+    const program = page.locator("#programa");
+    await expect(program.getByRole("heading", { level: 3 })).toHaveText([
+      "Nivel 01: Primeros pasos con Claude Code",
+      "Nivel 02: Trabajo en equipo y mejores resultados",
+      "Nivel 03: Resultados confiables y medibles",
+      "Nivel 04: Aplicaciones, automatización y proyecto final",
+    ]);
+    const modules = await program.locator(".land-modules > li").allInnerTexts();
+    expect(modules.map((m) => m.slice(0, 3))).toEqual(Array.from({ length: 11 }, (_, i) => `M${String(i + 1).padStart(2, "0")}`));
+    // «agentes» solo en M03 y M04 (pedido del propietario, ADR-0025).
+    expect(modules.filter((m) => /agentes/i.test(m)).map((m) => m.slice(0, 3))).toEqual(["M03", "M04"]);
+    await expect(page.locator("#formacion").getByRole("link", { name: "Ver programa" })).toHaveAttribute(
+      "href",
+      "/curso/claude-code#programa",
+    );
+  });
+
+  test("en escritorio cada sección ocupa pantallas enteras, con su título arriba", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const sections = await page.locator("main section.land-screen").evaluateAll((els) =>
+      els.map((el) => ({
+        id: el.id,
+        height: el.getBoundingClientRect().height,
+        titleTop: el.querySelector("h2")!.getBoundingClientRect().top - el.getBoundingClientRect().top,
+      })),
+    );
+    expect(sections).toHaveLength(7);
+    for (const s of sections) {
+      const screens = s.height / 900;
+      expect(Math.abs(screens - Math.round(screens)), `${s.id}: ${s.height}px`).toBeLessThan(0.01);
+      expect(s.titleTop, s.id).toBeLessThan(200);
+    }
   });
 
   test("sin recursos aprobados: sin bloque de recursos ni pregunta sobre recursos", async ({ page }) => {
@@ -177,7 +215,7 @@ test.describe("curso", () => {
 
   test("CTA «Ver programa» lleva al programa; atrás, adelante y refresh mantienen la página", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Conoce el programa" }).click();
+    await page.locator("#formacion").getByRole("link", { name: "Ver programa" }).click();
     await expect(page).toHaveURL(/\/curso\/claude-code#programa$/);
     await expect(page.locator("#programa-titulo")).toBeInViewport();
     await page.goBack();

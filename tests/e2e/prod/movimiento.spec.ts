@@ -1,6 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** Movimiento de la portada (DEV-19, ADR-0019) y escena de scroll (DEV-20, ADR-0020), sobre el build de producción. */
+/**
+ * Movimiento de la portada sobre el build de producción: terminal del hero (DEV-19), brillo y frase fija (DEV-20,
+ * ADR-0020). Desde DEV-23 (ADR-0025) las secciones que siguen a la frase están quietas: nada aparece ni se dibuja al
+ * bajar. Los robotitos de agentes quedan en la página del curso.
+ */
 
 const HERO_TITLE = "Aprende a construir con inteligencia artificial.";
 const STATEMENT =
@@ -23,7 +27,7 @@ test.describe("movimiento de la portada", () => {
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.locator("#hero-title")).toBeVisible();
-    for (const sel of [".enter", ".t-line", ".method-title", ".reveal-char", "[data-fade]", ".robots-check"]) {
+    for (const sel of [".enter", ".t-line", ".reveal-char"]) {
       const values = await effectiveOpacity(page, sel);
       expect(values.length, sel).toBeGreaterThan(0);
       expect(values.every((v) => v === 1), `${sel}: ${values.join(",")}`).toBe(true);
@@ -31,9 +35,6 @@ test.describe("movimiento de la portada", () => {
     const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
     expect(running).toBe(0);
     await expect(page.getByRole("button", { name: /animación/ })).toHaveCount(0);
-    // Las ilustraciones fuera de pantalla no se ocultan para dibujarse, ni las tarjetas para aparecer.
-    await expect(page.locator(".draw[data-draw='armed']")).toHaveCount(0);
-    await expect(page.locator("[data-fade='armed']")).toHaveCount(0);
     // La frase no queda fija ni ocupa tres pantallas: es un bloque normal.
     expect(await page.locator(".statement-pin").evaluate((el) => getComputedStyle(el).position)).toBe("static");
     // Al bajar, nada se mueve ni cambia de color.
@@ -52,12 +53,11 @@ test.describe("movimiento de la portada", () => {
     const page = await context.newPage();
     await page.goto("/");
     await page.waitForTimeout(12_000);
-    for (const sel of [".t-line", ".reveal-char", "[data-fade]", ".robots-check"]) {
+    for (const sel of [".t-line", ".reveal-char", "main h2"]) {
       const values = await effectiveOpacity(page, sel);
       expect(values.length, sel).toBeGreaterThan(0);
       expect(values.every((v) => v === 1), `${sel}: ${values.join(",")}`).toBe(true);
     }
-    await expect(page.locator(".draw[data-draw='armed']")).toHaveCount(0);
     await context.close();
   });
 
@@ -88,14 +88,11 @@ test.describe("movimiento de la portada", () => {
     await expect(term.getByRole("button", { name: "Pausar animación" })).toBeVisible();
   });
 
-  test("los títulos partidos en letras conservan su nombre y la frase fija se lee entera", async ({ page }) => {
+  test("el título del hero conserva su nombre y la frase fija se lee entera", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: HERO_TITLE })).toBeVisible();
-    for (const name of ["Claude Code: De Cero a Experto", "De las ideas a proyectos reales.", "Todo empieza con una idea."]) {
-      await expect(page.getByRole("heading", { level: 2, name })).toHaveCount(1);
-    }
-    // Las letras sueltas van ocultas para lectores; el texto entero, en el párrafo.
+    // Las letras sueltas van ocultas para lectores; el texto entero, en el título y en el párrafo.
     await expect(page.locator(".reveal").first()).toHaveAttribute("aria-hidden", "true");
     await expect(page.locator(".statement-text")).toHaveText(new RegExp(`^${STATEMENT}`));
     // El título del hero termina completo.
@@ -130,31 +127,27 @@ test.describe("movimiento de la portada", () => {
     expect(styled).toBe(0);
   });
 
-  test("la metodología avanza con el scroll, sin reproducción automática ni pausa", async ({ page }) => {
+  test("después de la frase nada aparece ni se mueve al bajar: cada sección ya está entera", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const method = page.locator(".method");
-    await expect(method.getByRole("listitem")).toHaveCount(4);
-    await expect(method.getByRole("button")).toHaveCount(0);
-    await expect(method.locator("[data-state='done']")).toHaveCount(0);
-    await method.evaluate((el) => el.scrollIntoView({ block: "start" }));
-    await expect(method.locator(".method-step[data-state='done']")).toHaveCount(4);
-  });
-
-  test("las tarjetas aparecen al entrar en pantalla y quedan visibles", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const cards = page.locator("#resultados [data-fade]");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.first()).toHaveAttribute("data-fade", "armed");
-    await cards.first().scrollIntoViewIfNeeded();
-    await expect(cards.first()).toHaveAttribute("data-fade", "in");
-    await expect.poll(() => effectiveOpacity(page, "#resultados [data-fade]")).toEqual([1, 1, 1]);
+    // Solo la frase fija se revela con el scroll; no hay entradas, dibujos ni pasos que avancen.
+    await expect(page.locator('[data-reveal="scroll"]')).toHaveCount(1);
+    await expect(page.locator('.statement [data-reveal="scroll"]')).toHaveCount(1);
+    await expect(page.locator("[data-fade], [data-draw], [data-zoom], [data-count], .method")).toHaveCount(0);
+    for (const id of ["formacion", "programa", "metodologia", "resultados", "sobre-mi", "preguntas", "proximo-paso"]) {
+      const section = page.locator(`main section#${id}`);
+      // Antes de llegar, ya está en su estado final.
+      expect(await effectiveOpacity(page, `#${id} h2`), id).toEqual([1]);
+      await section.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      const running = await section.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length);
+      expect(running, id).toBe(0);
+    }
   });
 
   test("los robotitos de agentes se pasan la tarea, Critic la aprueba y la escena dura menos de 5 s", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    // Desde DEV-23 viven en la página del curso.
+    await page.goto("/curso/claude-code");
     const robots = page.locator("#resultados .robots");
     await expect(robots).toHaveCount(1);
     await expect(robots).toHaveAttribute("aria-hidden", "true");
@@ -180,22 +173,5 @@ test.describe("movimiento de la portada", () => {
     await expect
       .poll(() => robots.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length))
       .toBeGreaterThan(0);
-  });
-
-  test("las ilustraciones fuera de pantalla se dibujan al aparecer y quedan completas", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const art = page.locator("#metodologia .draw");
-    await expect(art).toHaveAttribute("data-draw", "armed");
-    await art.scrollIntoViewIfNeeded();
-    await expect(art).toHaveAttribute("data-draw", "drawn");
-    await expect
-      .poll(() => art.locator("path[fill='none']").first().evaluate((p) => getComputedStyle(p).strokeDashoffset), {
-        timeout: 5_000,
-      })
-      .toMatch(/^0(px)?$/);
-    await expect
-      .poll(() => effectiveOpacity(page, "#metodologia .draw svg text"), { timeout: 5_000 })
-      .toEqual(expect.arrayContaining([1]));
   });
 });

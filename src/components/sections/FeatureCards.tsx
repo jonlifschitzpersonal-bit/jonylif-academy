@@ -5,13 +5,12 @@ import type { Feature } from "@/content/academy";
 
 /**
  * Tres tarjetas editoriales con ilustración, título y texto. La de agentes muestra los robotitos animados (DEV-20).
- * `fade`: aparecen al entrar en pantalla (lo maneja HomeScroll en la portada).
  */
-export function FeatureCards({ items, fade = false }: { items: Feature[]; fade?: boolean }) {
+export function FeatureCards({ items }: { items: Feature[] }) {
   return (
     <ul className="cards">
-      {items.map((f, i) => (
-        <li key={f.title} className="card" data-fade={fade ? "" : undefined} style={fade ? { transitionDelay: `${i * 90}ms` } : undefined}>
+      {items.map((f) => (
+        <li key={f.title} className="card">
           {f.art === "agentes" ? <AgentRobots /> : f.art ? <Illustration name={f.art} framed /> : null}
           <h3>{keepShortWords(f.title)}</h3>
           <p className="muted">{f.text}</p>

@@ -1,6 +1,6 @@
 # ADR-0025: repensar la landing con Taste Skill y UI UX Pro Max (DEV-23)
 
-**Fecha:** 2026-12-17. **Estado:** etapa 1 (tres direcciones en el laboratorio) implementada; falta que el propietario elija. **Reemplaza:** ADR-0024 (Motion Design V2), que el propietario no aprobó.
+**Fecha:** 2026-12-17. **Estado:** implementada en la portada con la dirección A (etapa 2), en revisión en el PR. **Reemplaza:** ADR-0024 (Motion Design V2), que el propietario no aprobó.
 
 ## Contexto
 El propietario recorrió Motion Design V2 en la portada (PR #51, cerrado sin mergear) y dijo: «no me gusta nada, ni las ilustraciones ni nada». Lo único que le gusta es el hero y la frase fija que sigue. Pidió repensar toda la landing que viene después. Pidió además investigar dos skills de diseño, Taste Skill y UI UX Pro Max, y no hacer ilustraciones por ahora.
@@ -53,3 +53,44 @@ Código en `src/components/landing-lab/`, estilos en `src/styles/landing-lab.css
 ## Pendiente
 - Que el propietario elija una dirección, o una mezcla.
 - Después: pasarla a la portada; retirar Motion V2 (laboratorio `motion-v2`, escenas, `motion-v2.css` y GSAP si queda sin uso); actualizar las pruebas de producción; medir con `perf:lab`; `npm run check`.
+
+## Etapa 2: la dirección A en la portada (2026-12-17)
+**Decisiones del propietario:**
+- «Vamos con la A, la primera».
+- «Agentes» se repetía demasiado en el plan del curso. Se renombraron:
+  - los cuatro niveles: «Primeros pasos con Claude Code», «Trabajo en equipo y mejores resultados», «Resultados confiables y medibles», «Aplicaciones, automatización y proyecto final»;
+  - M04 «Coordina varios agentes» (pidió que ahí sí diga «agentes»);
+  - M06 «Haz que el trabajo se corrija solo»;
+  - M07 «Haz tu sistema más confiable»;
+  - M08 «Mide y mejora los resultados».
+
+  En el programa, «agentes» queda solo en M03 y M04. Los textos fuera del programa no cambian: el subtítulo del curso y la fila «Agentes» de resultados.
+- **Fuente de verdad de los títulos:**
+  - el sitio usa los nuevos (`src/content/academy.ts`);
+  - el «Temario visible» del programa académico y el roadmap R00 viven en el paquete de referencia y no se editan desde este repo. Hay que actualizarlos aparte;
+  - mientras tanto, `tests/unit/academy.test.ts` lista los cuatro renombres como excepciones explícitas y falla cuando el programa cambie, para borrarlas.
+
+**Qué cambia en el código:**
+- `src/app/page.tsx`: hero, brillo y frase fija como estaban, y después `HomeSections` (`src/components/home/`). Estilos en `src/styles/home.css`.
+- Orden nuevo de la portada: formación, programa, metodología, resultados, instructor, FAQ y cierre. «Conoce el programa» pasa a ser «Ver programa», con el mismo destino.
+- **Se retira:**
+  - el laboratorio de direcciones y el de Motion V2, con sus escenas, `motion-v2.css` y GSAP (desinstalado);
+  - `DrawIllustration` (ilustraciones que se dibujan) y `MethodSteps` (pasos que avanzan con el scroll), de ADR-0019 y ADR-0020;
+  - las entradas `data-fade` y el zoom de HomeScroll, y el contador de cifras de `Stats`.
+- **Queda:** HomeScroll con el brillo y la frase fija; los robotitos (ADR-0020) siguen en la página del curso.
+
+**Verificación:**
+- `perf:lab` contra la línea de base de DEV-22, en la portada:
+
+  | Medida | DEV-22 | Ahora |
+  |---|---|---|
+  | Puntaje de rendimiento en móvil | 98 | 100 |
+  | LCP en móvil | 927 ms | 779 ms |
+  | TBT en móvil | 164 ms | 43 ms |
+  | JS | 158,7 KiB | 153,2 KiB |
+
+  Detalle en `docs/progress/evidence/dev-23/perf.md`.
+- Revisor de Taste en 1440, 1024, 820, 768 y 390. Se corrigió la foto estirada en tableta. Quedan, por decisión:
+  - los números grandes 4 · 11 · 55, más grandes que el h1, que son el momento tipográfico de A;
+  - «no-visual», porque el propietario pidió no hacer ilustraciones;
+  - las franjas de fondo propio y los bordes, porque el sitio mide 144 px y Taste, 96.
