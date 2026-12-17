@@ -38,3 +38,10 @@ Cada kit indica qué archivos quedan bajo cada licencia. El campo `license` del 
 - **Decisión del propietario:** el aviso de copyright de la MIT dice «Copyright (c) 2026 jonylif academy».
 - Claude Code había recomendado poner el nombre del propietario, porque la marca no es una persona jurídica y el titular tiene que poder ejercer los derechos. El propietario eligió la marca. Conviene que lo confirme la misma revisión legal que se recomienda para los términos.
 - Ya está aplicado en la fuente de R03 1.0.0. Sigue pendiente el texto de los términos.
+
+## Agregado del 2026-12-17: texto de los términos aprobado
+
+- **Aprobación del propietario:** el texto que redactó Claude Code («esta perfecto el borrador»). Se guarda en la carpeta privada de recursos y va dentro de cada kit como `TERMINOS.md`; R03 1.0.0 ya lo lleva.
+- **Qué dice:** se puede usar y adaptar el kit, también en proyectos pagos para clientes, y entregar al cliente partes adaptadas dentro del proyecto; lo que la persona crea es suyo. No se puede redistribuir el kit (original o modificado), venderlo ni incluirlo en un producto propio, presentarlo como propio ni usar la marca. Para compartirlo, el enlace a la ficha. Sin garantías. Cada versión se rige por los términos que trae.
+- **Sin revisión legal:** se recomendó (S03_P08 §8) y no se hizo. El texto no nombra un canal de contacto: dice «pide permiso por escrito a jonylif academy». Conviene revisar las dos cosas antes de abrir producción.
+- Con esto, la licencia de R03 queda completa. Su único pendiente para el ZIP final es la fecha de publicación del CHANGELOG.
