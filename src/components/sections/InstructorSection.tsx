@@ -16,18 +16,24 @@ export function InstructorSection({
   title,
   bio,
   full = false,
+  fade = true,
+  countStats = false,
 }: {
   id: string;
   eyebrow: string;
   title: string;
   bio: readonly string[];
   full?: boolean;
+  /** Aparecer al entrar con HomeScroll (`data-fade`). El prototipo de DEV-22 usa su propia entrada. */
+  fade?: boolean;
+  /** Cifras que suben una vez al entrar (DEV-22): las anima InstructorScene. */
+  countStats?: boolean;
 }) {
   const { photo } = INSTRUCTOR;
   return (
     <EditorialSection id={id} eyebrow={eyebrow} title={title}>
       <div className="two instructor">
-        <figure className="portrait-photo" data-fade="">
+        <figure className="portrait-photo" data-fade={fade ? "" : undefined}>
           {/* Sin optimizador en el servidor, como el resto del sitio: la foto ya va en WebP de 13 KB y sin metadatos. */}
           <Image src={photo.src} width={520} height={520} alt={photo.alt} unoptimized />
           <figcaption>
@@ -41,7 +47,7 @@ export function InstructorSection({
               <ProfileText text={p} />
             </p>
           ))}
-          {full ? <Stats items={INSTRUCTOR.stats} label="Trayectoria como instructor" /> : null}
+          {full ? <Stats items={INSTRUCTOR.stats} label="Trayectoria como instructor" count={countStats} /> : null}
         </div>
       </div>
     </EditorialSection>
