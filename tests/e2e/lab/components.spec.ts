@@ -116,5 +116,5 @@ test.describe("laboratorio de componentes (next dev, solo local)", () => {
 test("el eyebrow del hero conserva el tamaño de eyebrow (no hereda el del texto del hero)", async ({ page }) => {
   await page.goto(LAB);
   const sizes = await page.locator(".eyebrow").evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize));
-  expect(new Set(sizes)).toEqual(new Set(["11px"]));
+  expect(new Set(sizes)).toEqual(new Set(["14px"]));
 });

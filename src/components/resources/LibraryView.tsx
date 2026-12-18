@@ -47,7 +47,7 @@ export function LibraryView({
       </section>
 
       {featured ? (
-        <EditorialSection id="empieza-aqui" tone="dark" eyebrow="01 / Empieza aquí" title={featured.title}>
+        <EditorialSection id="empieza-aqui" eyebrow="Empieza aquí" title={featured.title}>
           <div className="two">
             <div className="stack">
               <p>{featured.description}</p>

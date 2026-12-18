@@ -1,6 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Illustration } from "@/components/art/Illustration";
-import type { IllustrationName } from "@/components/art/illustrations";
 import { keepShortWords } from "@/content/typography";
 import { RevealText, revealLabel, type RevealSegment } from "@/components/motion/RevealText";
 import { ButtonLink } from "@/components/ui/Button";
@@ -13,9 +11,8 @@ type HeroLink = { href: `/${string}`; label: string };
  * Hero editorial: eyebrow, H1 único de la página, texto, CTA y arte.
  * En mobile el texto y los CTA van antes que la ilustración (orden del DOM).
  * El arte es decorativo salvo que se pase `artLabel`; nunca lleva texto esencial.
- * `illustration` usa una ilustración editorial del prototipo; `art`, cualquier otro nodo.
  * `badge` va entre el eyebrow y el H1; `children` (cifras, notas) va después de los CTA.
- * `media` es un bloque propio con su accesibilidad (p. ej. la terminal con sus controles): va sin envoltorio oculto.
+ * `media` es un bloque propio con su accesibilidad (p. ej. las ventanas del sistema): va sin envoltorio oculto.
  * `framed` es la versión de la portada: centrada, con `media` debajo y dentro de un marco (ADR-0027).
  * Entrada (DEV-19): eyebrow, título, texto, acciones y arte entran escalonados una vez; en reposo, todo visible.
  */
@@ -27,7 +24,6 @@ export function Hero({
   secondary,
   art,
   artLabel,
-  illustration,
   badge,
   media,
   titleReveal,
@@ -41,7 +37,6 @@ export function Hero({
   secondary?: HeroLink;
   art?: ReactNode;
   artLabel?: string;
-  illustration?: IllustrationName;
   badge?: string;
   media?: ReactNode;
   /** Título que se escribe letra por letra al cargar (DEV-20). Reemplaza a `title` en pantalla y en el nombre. */
@@ -94,12 +89,7 @@ export function Hero({
             {media}
           </div>
         ) : null}
-        {!media && illustration ? (
-          <div className="hero-media enter" style={enterDelay(600)}>
-            <Illustration name={illustration} label={artLabel} />
-          </div>
-        ) : null}
-        {!media && !illustration && art ? (
+        {!media && art ? (
           artLabel ? (
             <div className="art" role="img" aria-label={artLabel}>
               {art}

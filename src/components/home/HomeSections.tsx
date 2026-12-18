@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Illustration } from "@/components/art/Illustration";
+import { WindowScene } from "@/components/art/TerminalWindow";
+import { SCENES, type Hue } from "@/components/art/scenes";
 import { Accordion } from "@/components/ui/Accordion";
 import { ProfileText } from "@/components/ui/ProfileText";
 import {
@@ -29,9 +30,6 @@ const METHOD_STEPS = [
 ];
 
 const PROGRAM_SUMMARY = "4 niveles, 11 módulos, 53 clases esenciales y 2 opcionales previstas.";
-
-type Hue = "cyan" | "yellow" | "coral";
-const TRIO: readonly Hue[] = ["cyan", "yellow", "coral"];
 
 function Heading({ id, eyebrow, title, lead }: { id: string; eyebrow: string; title: ReactNode; lead?: string }) {
   return (
@@ -170,9 +168,9 @@ export function HomeSections({ faq }: { faq: FaqItem[] }) {
         }
       >
         <ul className="land-results">
-          {HOME_RESULTS.map((r, i) => (
-            <li key={r.title} data-hue={TRIO[i]}>
-              {r.art ? <Illustration name={r.art} /> : null}
+          {HOME_RESULTS.map((r) => (
+            <li key={r.title} data-hue={SCENES[r.scene].hue}>
+              <WindowScene scene={r.scene} decorative />
               <div className="land-results-text">
                 <h3>{r.title}</h3>
                 <p>{r.text}</p>

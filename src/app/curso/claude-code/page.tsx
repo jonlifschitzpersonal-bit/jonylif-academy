@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Illustration } from "@/components/art/Illustration";
+import { WindowScene } from "@/components/art/TerminalWindow";
 import { ProgramAccordion } from "@/components/course/ProgramAccordion";
-import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
+import { EditorialSection } from "@/components/sections/EditorialSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { FeatureCards } from "@/components/sections/FeatureCards";
 import { Hero } from "@/components/sections/Hero";
@@ -39,7 +39,6 @@ export const metadata: Metadata = {
 export default async function CoursePage() {
   await connection();
   const waitlistOpen = captureOpen("waitlist_course");
-  const eyebrow = sectionCounter(2);
   const hasResources = publicCatalog.resources.length > 0;
 
   return (
@@ -50,7 +49,7 @@ export default async function CoursePage() {
       </div>
 
       <Hero
-        eyebrow="01 / Primera formación"
+        eyebrow="Primera formación"
         badge={COURSE.status}
         title={
           <>
@@ -61,19 +60,19 @@ export default async function CoursePage() {
         }
         description={COURSE.subtitle}
         primary={{ href: `${COURSE.path}#${COURSE.programAnchor}`, label: "Ver programa" }}
-        illustration="portadaCurso"
+        media={<WindowScene scene="proyecto" />}
       >
         <Stats items={PLANNED_STATS} label="Programa previsto" />
         <p className="small muted">53 esenciales + 2 opcionales previstas. Requiere práctica con código, terminal y Git.</p>
       </Hero>
 
-      <EditorialSection id="resultados" eyebrow={eyebrow("Resultados")} title="Qué podrás construir">
+      <EditorialSection id="resultados" eyebrow="Resultados" title="Qué podrás construir">
         <FeatureCards items={COURSE_RESULTS} />
       </EditorialSection>
 
-      <EditorialSection id="proyecto" tone="dark" eyebrow={eyebrow("Proyecto")} title="Construye un sistema real">
+      <EditorialSection id="proyecto" eyebrow="Proyecto" title="Construye un sistema real">
         <div className="two">
-          <Illustration name="agentes" framed label="AI Product Studio: esquema del proyecto previsto" />
+          <WindowScene scene="agentes" title="AI Product Studio" label="AI Product Studio: esquema del proyecto previsto" />
           <div className="stack">
             <h3>Cuatro especialistas, un objetivo</h3>
             <p>Trabaja con decisiones compartidas, pruebas y correcciones verificables.</p>
@@ -86,22 +85,22 @@ export default async function CoursePage() {
 
       <EditorialSection
         id={COURSE.programAnchor}
-        eyebrow={eyebrow("Programa")}
+        eyebrow="Programa"
         title={
           <>
             Un camino claro. <em>Paso a paso.</em>
           </>
         }
+        lead="4 niveles, 11 módulos, 53 clases esenciales y 2 opcionales previstas."
       >
-        <p>4 niveles, 11 módulos, 53 clases esenciales y 2 opcionales previstas.</p>
         <ProgramAccordion />
       </EditorialSection>
 
-      <EditorialSection id="incluye" eyebrow={eyebrow("Metodología")} title="Qué incluye la formación">
+      <EditorialSection id="incluye" eyebrow="Metodología" title="Qué incluye la formación">
         <FeatureCards items={COURSE_INCLUDES} />
       </EditorialSection>
 
-      <EditorialSection id="requisitos" eyebrow={eyebrow("Requisitos")} title="¿Es para ti?">
+      <EditorialSection id="requisitos" eyebrow="Requisitos" title="¿Es para ti?">
         <div className="two">
           <div className="stack">
             <h3>Diseñadores, creadores y desarrolladores</h3>
@@ -120,25 +119,25 @@ export default async function CoursePage() {
 
       <InstructorSection
         id={INSTRUCTOR.anchor}
-        eyebrow={eyebrow("Instructor")}
+        eyebrow="Instructor"
         title={INSTRUCTOR.courseTitle}
         bio={INSTRUCTOR.courseBio}
       />
 
-      <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Resuelve tus dudas" items={faqFor(COURSE_FAQ, hasResources)} />
+      <FaqSection id="preguntas" eyebrow="FAQ" title="Resuelve tus dudas" items={faqFor(COURSE_FAQ, hasResources)} />
 
       <EditorialSection
         id="lista-de-espera"
-        tone="dark"
-        eyebrow={eyebrow("Lista de espera")}
+        framed
+        eyebrow="Lista de espera"
         title={
           <>
             Tu próximo paso empieza <em>aquí.</em>
           </>
         }
+        lead="Recibe información cuando abra la inscripción. No supone una compra ni reserva una plaza."
       >
-        <div className="two">
-          <p>Recibe información cuando abra la inscripción. No supone una compra ni reserva una plaza.</p>
+        <div className="closing">
           {waitlistOpen ? (
             <div className="panel">
               <p className="eyebrow">Paso siguiente</p>

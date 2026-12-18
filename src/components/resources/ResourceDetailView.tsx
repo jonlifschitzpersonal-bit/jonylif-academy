@@ -171,7 +171,7 @@ export function ResourceDetailView({
             ))}
           </ul>
         ) : null}
-        <div className="actions">
+        <div className="actions justify-center">
           <ButtonLink href={COURSE.path} variant="secondary">
             Conocer la formación
           </ButtonLink>

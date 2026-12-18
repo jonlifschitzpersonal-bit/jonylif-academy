@@ -65,15 +65,15 @@ test("fuentes de marca cargadas desde el propio origen", async ({ page }) => {
   const families = await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([
-      document.fonts.load('400 32px "Instrument Serif"'),
+      document.fonts.load('500 32px "Lexend"'),
       document.fonts.load('400 16px "Inter"'),
     ]);
     return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
   });
-  expect(families.join(",")).toMatch(/Instrument Serif/);
+  expect(families.join(",")).toMatch(/Lexend/);
   expect(families.join(",")).toMatch(/Inter/);
   const h1Font = await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(h1Font).toMatch(/Instrument Serif/);
+  expect(h1Font).toMatch(/Lexend/);
 });
 
 test("el header solo muestra destinos operativos: Formación, Recursos gratuitos y Sobre mí, sin CTA de lista de espera", async ({ page }) => {

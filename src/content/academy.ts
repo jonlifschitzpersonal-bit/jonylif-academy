@@ -4,7 +4,7 @@
  * Reglas: sin fechas, precio, plazas, testimonios ni disponibilidad. Las cifras son el programa PREVISTO.
  * Los textos marcados como «NUEVO» no están en el prototipo y requieren revisión del propietario.
  */
-import type { IllustrationName } from "@/components/art/illustrations";
+import type { SceneName } from "@/components/art/scenes";
 
 export const COURSE = {
   name: "Claude Code: De Cero a Experto",
@@ -22,24 +22,25 @@ export const PLANNED_STATS = [
   { value: "55", label: "Clases previstas" },
 ];
 
-export type Feature = { title: string; text: string; art?: IllustrationName; artLabel?: string };
+/** `scene`: la ventana oscura que acompaña. Es decorativa: el título y el texto dicen lo mismo. */
+export type Feature = { title: string; text: string; scene: SceneName };
 
 export const HOME_RESULTS: Feature[] = [
-  { title: "Aplicaciones", text: "Construye y prueba interfaces funcionales.", art: "reservas", artLabel: "Demo de reservas" },
-  { title: "Agentes", text: "Coordina especialistas con objetivos claros.", art: "agentes", artLabel: "Diagrama de agentes" },
-  { title: "Automatizaciones", text: "Organiza tareas y valida resultados.", art: "flujo", artLabel: "Flujo de proceso" },
+  { title: "Aplicaciones", text: "Construye y prueba interfaces funcionales.", scene: "aplicacion" },
+  { title: "Agentes", text: "Coordina especialistas con objetivos claros.", scene: "agentes" },
+  { title: "Automatizaciones", text: "Organiza tareas y valida resultados.", scene: "automatizacion" },
 ];
 
 export const COURSE_RESULTS: Feature[] = [
-  { title: "Aplicaciones", text: "Desarrollar y comprobar una aplicación.", art: "reservas", artLabel: "Aplicación de reservas" },
-  { title: "Agentes", text: "Coordinar Product Design, UX, UI y Critic.", art: "agentes", artLabel: "Equipo especializado" },
-  { title: "Automatizaciones", text: "Diseñar procesos con controles.", art: "flujo", artLabel: "Flujo automatizado" },
+  { title: "Aplicaciones", text: "Desarrollar y comprobar una aplicación.", scene: "aplicacion" },
+  { title: "Agentes", text: "Coordinar Product Design, UX, UI y Critic.", scene: "agentes" },
+  { title: "Automatizaciones", text: "Diseñar procesos con controles.", scene: "automatizacion" },
 ];
 
 export const COURSE_INCLUDES: Feature[] = [
-  { title: "Aprendizaje guiado", text: "Explicaciones progresivas previstas.", art: "clases", artLabel: "Clases" },
-  { title: "Práctica", text: "Laboratorios y archivos reutilizables.", art: "ejercicios", artLabel: "Ejercicios" },
-  { title: "Verificación", text: "Criterios para evaluar resultados.", art: "pruebas", artLabel: "Pruebas" },
+  { title: "Aprendizaje guiado", text: "Explicaciones progresivas previstas.", scene: "proyecto" },
+  { title: "Práctica", text: "Laboratorios y archivos reutilizables.", scene: "pedido" },
+  { title: "Verificación", text: "Criterios para evaluar resultados.", scene: "comprobacion" },
 ];
 
 export type ProgramModule = { id: string; title: string };

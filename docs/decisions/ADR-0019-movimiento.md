@@ -4,6 +4,8 @@
 - **Reemplazada en parte por:** [ADR-0020](ADR-0020-scroll-portada.md) (2026-12-16), en las reglas «Sin animaciones por scroll» y «Dentro de la marca», y en el ciclo automático de la metodología.
 - **Reemplazada en parte por:** [ADR-0024](ADR-0024-motion-v2.md) (2026-12-17), en «sin librerías nuevas» (se suma GSAP) y en «ni contadores» (las cifras del instructor suben una vez). Por ahora solo en el prototipo del laboratorio.
 
+> **Reemplazada en parte por [ADR-0027](ADR-0027-design-system-v2.md)** (2026-12-18): terminal animada del hero.
+
 ## Contexto
 El propietario ve el sitio «muy simple, muy estático» y pidió más dinamismo: efectos y animaciones. El handoff no define movimiento; solo exige respetar «reducir movimiento». Hoy el sitio tiene una sola transición, la de color de los botones.
 

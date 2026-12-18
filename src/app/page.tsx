@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { TrackView } from "@/components/analytics/TrackView";
+import { WindowCascade } from "@/components/art/TerminalWindow";
 import { HomeSections } from "@/components/home/HomeSections";
 import { HomeScroll } from "@/components/motion/HomeScroll";
 import { RevealText, type RevealSegment } from "@/components/motion/RevealText";
-import { TerminalSession } from "@/components/motion/TerminalSession";
 import { Hero } from "@/components/sections/Hero";
 import { COURSE, HOME_FAQ, faqFor } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
@@ -27,8 +27,8 @@ const STATEMENT: RevealSegment[] = [
 ];
 
 /**
- * Inicio. El hero (terminal, DEV-19), el brillo y la frase fija que se revela con el scroll (DEV-20, ADR-0020) son los
- * que el propietario aprobó, con los colores de ADR-0027. Lo que sigue son las secciones en tarjetas: formación,
+ * Inicio. El brillo y la frase fija que se revela con el scroll (DEV-20, ADR-0020) son los que el propietario aprobó,
+ * con los colores de ADR-0027; el hero lleva la cascada de ventanas. Lo que sigue son las secciones en tarjetas: formación,
  * programa, metodología, resultados, instructor, FAQ y cierre, sin nada que aparezca al bajar. La sección de recursos se omite mientras no haya recursos aprobados (DEV-06).
  */
 export default function HomePage() {
@@ -49,7 +49,7 @@ export default function HomePage() {
         titleReveal={HERO_TITLE}
         framed
         primary={{ href: COURSE.path, label: "Ver la formación" }}
-        media={<TerminalSession />}
+        media={<WindowCascade />}
       />
 
       <div className="statement">

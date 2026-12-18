@@ -176,11 +176,15 @@ export function HomeScroll() {
     const statement = document.querySelector<HTMLElement>(".statement");
     const statementText = statement?.querySelector<HTMLElement>(".statement-text") ?? null;
     const vh = () => window.innerHeight || 1;
-    /** Progreso de la escena en «pantallas», escalado para que la frase se fije en q≈0,69 como en el diseño. */
+    /**
+     * Progreso de la escena en «pantallas». Hasta que la frase se fija, va de 0 a 0,69 sea cual sea el alto del hero;
+     * desde ahí avanza una unidad por pantalla, así la frase siempre termina de revelarse antes de soltarse.
+     */
     const sceneQ = () => {
       if (!statement) return window.scrollY / vh();
       const top = statement.getBoundingClientRect().top + window.scrollY;
-      return (window.scrollY * 0.69) / Math.max(top, 1);
+      const y = window.scrollY;
+      return y < top ? (y * 0.69) / Math.max(top, 1) : 0.69 + (y - top) / vh();
     };
     const restBowl = (): Bowl => ({ tip: keyAt(KEYS.tip, 0), half: keyAt(KEYS.half, 0), soft: keyAt(KEYS.soft, 0) });
     const atmoVisible = () => !statement || statement.getBoundingClientRect().bottom > 0;

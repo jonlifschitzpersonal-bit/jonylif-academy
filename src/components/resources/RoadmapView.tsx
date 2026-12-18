@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EditorialSection, sectionCounter } from "@/components/sections/EditorialSection";
+import { EditorialSection } from "@/components/sections/EditorialSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { Hero } from "@/components/sections/Hero";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -32,7 +32,6 @@ export function RoadmapView({
   basePath: `/${string}`;
   requestForm?: ReactNode;
 }) {
-  const eyebrow = sectionCounter(2);
   // La respuesta describe la entrega real solo si el formulario está abierto (DEV-11): nunca promete lo que no hay.
   const faq = [
     ...FAQ_BASE,
@@ -62,7 +61,7 @@ export function RoadmapView({
         />
       </Hero>
 
-      <EditorialSection id="mapa" eyebrow={eyebrow("Mapa visible")} title="Tu recorrido de aprendizaje">
+      <EditorialSection id="mapa" eyebrow="Mapa visible" title="Tu recorrido de aprendizaje">
         <ol className="level-map">
           {PROGRAM.map((level) => (
             <li key={level.id} className="level-step">
@@ -79,16 +78,21 @@ export function RoadmapView({
         </ol>
       </EditorialSection>
 
-      <EditorialSection id="formatos" eyebrow={eyebrow("Qué incluye")} title="Dos formas de aprender">
-        <div className="stack">
+      <EditorialSection id="formatos" eyebrow="Qué incluye" title="Dos formas de aprender">
+        <div className="stack prose-block">
           <p>{resource.outcome}</p>
           <p className="muted">{resource.requirements}</p>
         </div>
       </EditorialSection>
 
-      <EditorialSection id="obtener" tone="dark" eyebrow={eyebrow("Obtener la guía")} title="Llévate el recorrido completo">
-        <div className="two">
-          <p>La lista de espera del curso es independiente de esta guía.</p>
+      <EditorialSection
+        id="obtener"
+        framed
+        eyebrow="Obtener la guía"
+        title="Llévate el recorrido completo"
+        lead="La lista de espera del curso es independiente de esta guía."
+      >
+        <div className="closing">
           {requestForm ?? (
             <div className="panel">
               <p className="eyebrow">Paso siguiente</p>
@@ -102,7 +106,7 @@ export function RoadmapView({
         </div>
       </EditorialSection>
 
-      <FaqSection id="preguntas" eyebrow={eyebrow("FAQ")} title="Antes de descargar" items={faq} />
+      <FaqSection id="preguntas" eyebrow="FAQ" title="Antes de descargar" items={faq} />
     </>
   );
 }

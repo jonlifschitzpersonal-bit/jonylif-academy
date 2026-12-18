@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ILLUSTRATIONS } from "@/components/art/illustrations";
-import { COURSE_FAQ, HOME_FAQ, PROGRAM, RESOURCES_FAQ_ID, faqFor } from "@/content/academy";
+import { SCENES } from "@/components/art/scenes";
+import { COURSE_FAQ, COURSE_INCLUDES, COURSE_RESULTS, HOME_FAQ, HOME_RESULTS, PROGRAM, RESOURCES_FAQ_ID, faqFor } from "@/content/academy";
 
 describe("programa del curso", () => {
   const modules = PROGRAM.flatMap((l) => l.modules);
@@ -34,20 +34,26 @@ describe("FAQ", () => {
   });
 });
 
-describe("ilustraciones", () => {
-  it("«clases» no muestra un botón de play: no hay vídeo autorizado (P02 §5.2)", () => {
-    expect(ILLUSTRATIONS.clases).not.toMatch(/<polygon/);
+describe("gráficos: ventanas oscuras (ADR-0027)", () => {
+  it("«proyecto» no muestra un botón de play: no hay vídeo autorizado (P02 §5.2)", () => {
+    expect(SCENES.proyecto.art).not.toMatch(/<polygon/);
   });
 
-  for (const [name, svg] of Object.entries(ILLUSTRATIONS)) {
-    it(`${name}: SVG estático, decorativo y sin fuentes del sistema`, () => {
-      expect(svg.startsWith('<svg aria-hidden="true" focusable="false"')).toBe(true);
-      expect(svg).toMatch(/viewBox="/);
-      expect(svg).not.toMatch(/<script|\son[a-z]+=|href=|<foreignObject|javascript:/i);
-      expect(svg).not.toMatch(/font-family/);
-      // Texto visible de la figura: sin años (no hay fechas confirmadas).
-      const visible = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(" ");
-      expect(visible).not.toMatch(/\b20\d\d\b/);
+  for (const [name, scene] of Object.entries(SCENES)) {
+    it(`${name}: dibujo estático, con descripción, sin texto ni colores sueltos`, () => {
+      const svg = scene.icon + scene.art;
+      expect(scene.label.length).toBeGreaterThan(20);
+      expect(svg).not.toMatch(/<script|\son[a-z]+=|href=|<foreignObject|javascript:|<style/i);
+      // Sin texto dentro del dibujo: nada que parezca un dato o una fecha, ni letras del sistema.
+      expect(svg).not.toMatch(/<text|font-family/);
+      // Los colores salen de las clases w-* (tokens).
+      expect(svg).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|style=/i);
     });
   }
+
+  it("tres ventanas juntas van siempre en orden cian, amarillo y coral", () => {
+    for (const list of [HOME_RESULTS, COURSE_RESULTS, COURSE_INCLUDES]) {
+      expect(list.map((f) => SCENES[f.scene].hue)).toEqual(["cyan", "yellow", "coral"]);
+    }
+  });
 });
