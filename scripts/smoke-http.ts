@@ -19,8 +19,8 @@ const checks: Check[] = [
   { path: "/ayuda", status: 200 },
   { path: "/robots.txt", status: 200 },
   { path: "/sitemap.xml", status: 200 },
-  { path: "/privacidad", status: 200 }, // v1 aprobada (ADR-0026)
-  { path: "/terminos", status: 200 }, // v1 aprobada (ADR-0026)
+  { path: "/privacidad", status: 200 }, // v1.1 aprobada (ADR-0026)
+  { path: "/terminos", status: 200 }, // v1.1 aprobada (ADR-0026)
   { path: "/no-existe", status: 404 },
   { path: "/recursos", status: 200 }, // R03 1.0.0 aprobado (DEV-17)
   { path: "/recursos/plantilla-agentes", status: 200 },

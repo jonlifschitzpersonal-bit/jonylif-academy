@@ -1,6 +1,8 @@
 # Términos de uso del sitio — versión 1 (borrador histórico)
 
 > **2026-12-17:** el propietario completó los datos y la v1 pasó a `src/content/legal.ts`, sin los marcadores ni las notas de revisión. Esa es la versión que se publica; este archivo queda como registro del borrador y de las notas para la revisión legal.
+>
+> **2026-12-18, versión 1.1:** el propietario aprobó sumar una frase en «Contenidos y marcas», para que los términos del sitio no contradigan la licencia que trae cada descarga (ADR-0023): «Los recursos gratuitos tienen su propia licencia, incluida en cada descarga. Para esos archivos vale esa licencia.» El resto no cambia. Sin revisión de un abogado.
 
 **Estado:** borrador para la apertura informativa (DEV-16, etapa 4a). **No es un texto legal vigente.** No se publica hasta que el propietario lo apruebe (gate Legal). Al aprobarse se copia tal cual a `src/content/legal.ts`.
 

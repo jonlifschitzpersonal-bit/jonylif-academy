@@ -85,11 +85,11 @@ const PRIVACIDAD_V1_1: LegalText = {
   ],
 };
 
-const TERMINOS_V1: LegalText = {
+const TERMINOS_V1_1: LegalText = {
   title: "Términos de uso",
   summary: "Las condiciones para usar el sitio de jonylif academy mientras la formación está en preparación.",
-  version: "1.0",
-  approvedAt: "17 de diciembre de 2026",
+  version: "1.1",
+  approvedAt: "18 de diciembre de 2026",
   sections: [
     {
       heading: "Quiénes somos",
@@ -113,6 +113,7 @@ const TERMINOS_V1: LegalText = {
       heading: "Contenidos y marcas",
       paragraphs: [
         "Los textos, el diseño, las imágenes y el retrato del instructor son de Jonathan Lifschitz. No los copies ni los publiques en otro lugar sin autorización. Puedes citar fragmentos breves indicando la fuente.",
+        "Los recursos gratuitos tienen su propia licencia, incluida en cada descarga. Para esos archivos vale esa licencia.",
         "Claude y Claude Code son marcas de Anthropic. jonylif academy es independiente y no está afiliada a Anthropic ni cuenta con su respaldo. Las demás marcas mencionadas pertenecen a sus dueños.",
       ],
     },
@@ -155,7 +156,7 @@ const TERMINOS_V1: LegalText = {
 
 export const LEGAL_TEXTS: Record<"privacidad" | "terminos", LegalText | null> = {
   privacidad: PRIVACIDAD_V1_1,
-  terminos: TERMINOS_V1,
+  terminos: TERMINOS_V1_1,
 };
 
 export function approvedLegalSlugs(): string[] {

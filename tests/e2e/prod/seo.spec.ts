@@ -51,7 +51,7 @@ test("ayuda: preguntas actuales y el contacto aprobado, sin formularios", async 
 
 for (const [path, title, version] of [
   ["/privacidad", "Aviso de privacidad", "Versión 1.1 · vigente desde el 18 de diciembre de 2026"],
-  ["/terminos", "Términos de uso", "Versión 1.0 · vigente desde el 17 de diciembre de 2026"],
+  ["/terminos", "Términos de uso", "Versión 1.1 · vigente desde el 18 de diciembre de 2026"],
 ] as const) {
   test(`${path}: versión aprobada, con versión, fecha y contacto`, async ({ page }) => {
     const res = await page.goto(path);
