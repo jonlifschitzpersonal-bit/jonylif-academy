@@ -6,24 +6,32 @@
 
 /*
  * Utilidades Tailwind mapeadas a los tokens (fuente de verdad: src/styles/tokens.css).
- * Usar estas clases (bg-ivory, text-copper-ink, font-serif…) en vez de hex o medidas arbitrarias.
+ * Usar estas clases (bg-canvas, text-ink-muted, font-display…) en vez de hex o medidas arbitrarias.
  */
 @theme inline {
-  --color-ivory: var(--ivory);
-  --color-stone: var(--stone);
-  --color-copper: var(--copper);
-  --color-burnt-copper: var(--burnt-copper);
-  --color-copper-ink: var(--copper-ink);
-  --color-warm-grey: var(--warm-grey);
-  --color-charcoal: var(--charcoal);
-  --color-paper: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-mist: var(--surface-mist);
+  --color-hairline: var(--hairline);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-prism-cyan: var(--prism-cyan);
+  --color-prism-yellow: var(--prism-yellow);
+  --color-prism-coral: var(--prism-coral);
+  --color-cyan-wash: var(--cyan-wash);
+  --color-cyan-deep: var(--cyan-deep);
+  --color-amber-wash: var(--amber-wash);
+  --color-amber-deep: var(--amber-deep);
+  --color-coral-wash: var(--coral-wash);
+  --color-coral-deep: var(--coral-deep);
   --color-error: var(--error);
   --color-success: var(--success);
   --color-disabled: var(--disabled);
   --color-fg: var(--text);
   --color-fg-muted: var(--text-secondary);
   --color-link: var(--link);
-  --font-serif: var(--font-display);
+  --font-display: var(--font-display);
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
   --radius-control: var(--radius-control);

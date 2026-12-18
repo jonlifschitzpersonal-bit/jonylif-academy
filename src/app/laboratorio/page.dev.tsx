@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { WindowCascade, WindowScene } from "@/components/art/TerminalWindow";
+import { SCENES, type SceneName } from "@/components/art/scenes";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Hero } from "@/components/sections/Hero";
@@ -28,14 +30,17 @@ const FAKE_NAV: NavItem[] = [
   { href: "/demo-cta", label: "CTA (demo)", enabledBy: "demo", enabled: true, kind: "cta" },
 ];
 
-const PALETTE = ["ivory", "stone", "copper", "burnt-copper", "copper-ink", "warm-grey", "charcoal", "paper", "error", "success", "disabled"];
+const PALETTE = [
+  ...["action", "ink-strong", "ink", "ink-muted", "canvas", "surface-soft", "surface-mist", "hairline"],
+  ...["prism-cyan", "prism-yellow", "prism-coral", "cyan-wash", "amber-wash", "coral-wash", "cyan-deep", "amber-deep", "coral-deep", "disabled"],
+];
 
 function Swatches() {
   return (
     <ul className="grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
       {PALETTE.map((name) => (
-        <li key={name} className="border border-stone p-3 text-sm">
-          <span className="mb-2 block h-12 border border-warm-grey" style={{ background: `var(--${name})` }} />
+        <li key={name} className="rounded-panel border border-hairline p-3 text-sm">
+          <span className="mb-2 block h-12 rounded-control border border-hairline" style={{ background: `var(--${name})` }} />
           {name}
         </li>
       ))}
@@ -52,9 +57,6 @@ function ButtonMatrix() {
         </ButtonLink>
         <ButtonLink href="/laboratorio" variant="secondary">
           Secundario
-        </ButtonLink>
-        <ButtonLink href="/laboratorio" variant="dark">
-          Dark
         </ButtonLink>
       </div>
       <div className="actions">
@@ -116,8 +118,8 @@ export default function LaboratorioPage() {
         secondary={{ href: "/laboratorio", label: "CTA secundario" }}
         art={
           <svg viewBox="0 0 620 495" xmlns="http://www.w3.org/2000/svg">
-            <rect x="17" y="17" width="586" height="445" fill="var(--paper)" stroke="var(--stone)" />
-            <path d="M80 380 L310 120 L540 380 Z" fill="none" stroke="var(--copper)" strokeWidth="2" />
+            <rect x="17" y="17" width="586" height="445" fill="var(--surface-mist)" stroke="var(--hairline)" />
+            <path d="M80 380 L310 120 L540 380 Z" fill="none" stroke="var(--prism-coral)" strokeWidth="2" />
           </svg>
         }
       />
@@ -137,8 +139,7 @@ export default function LaboratorioPage() {
           <Eyebrow>Tokens</Eyebrow>
           <h2 id="lab-tokens">Paleta y tipografía</h2>
           <Swatches />
-          <p className="font-serif text-4xl">Instrument Serif — Aprende a construir</p>
-          <p className="font-serif text-4xl italic">Instrument Serif itálica</p>
+          <p className="font-display text-4xl font-medium">Lexend — Aprende a construir</p>
           <p>Inter — Texto de interfaz con acentos: áéíóú ñ ¿¡</p>
           <p className="font-mono text-sm">JetBrains Mono — claude --version</p>
         </div>
@@ -146,7 +147,7 @@ export default function LaboratorioPage() {
 
       <Section labelledBy="lab-buttons">
         <div className="stack">
-          <h2 id="lab-buttons">Botones (claro)</h2>
+          <h2 id="lab-buttons">Botones</h2>
           <ButtonMatrix />
           <LoadingButtonDemo />
           <p>
@@ -155,17 +156,20 @@ export default function LaboratorioPage() {
         </div>
       </Section>
 
-      <Section tone="dark" labelledBy="lab-dark">
+      <Section labelledBy="lab-windows">
         <div className="stack">
-          <Eyebrow>Superficie oscura</Eyebrow>
-          <h2 id="lab-dark">
-            Botones sobre <em>oscuro</em>
-          </h2>
-          <ButtonMatrix />
-          <p>
-            Enlace de texto: <TextLink href="/laboratorio" tone="dark">ir al laboratorio</TextLink>
-          </p>
-          <Note>Nota sobre superficie oscura.</Note>
+          <Eyebrow>Gráficos</Eyebrow>
+          <h2 id="lab-windows">Ventanas y cascada</h2>
+          <ul className="cards">
+            {(Object.keys(SCENES) as SceneName[]).map((scene) => (
+              <li key={scene} className="card" data-hue={SCENES[scene].hue}>
+                <WindowScene scene={scene} />
+                <h3>{SCENES[scene].title}</h3>
+              </li>
+            ))}
+          </ul>
+          <WindowCascade />
+          <Note>Un color del trío por ventana, siempre en orden cian, amarillo y coral.</Note>
         </div>
       </Section>
 

@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "./useReducedMotion";
 
 /**
  * Escena de scroll de la portada (DEV-20, ADR-0020).
- * - Brillo de cobre: un canvas de 96×60 que el CSS estira a toda la ventana (el reescalado bilineal lo suaviza).
+ * - Brillo: un halo con el trío muy claro (cian, amarillo y coral) alrededor de un centro casi blanco. Un canvas de 96×60 que el CSS estira a toda la ventana (el reescalado bilineal lo suaviza).
  *   Cuelga de arriba como un cuenco; al bajar se hunde y se abre hasta inundar la pantalla, y ahí aparece la frase
  *   fija (.statement).
  * - Revelado letra por letra según el scroll de los textos con `data-reveal="scroll"` (RevealText).
@@ -60,7 +60,7 @@ const W = 96;
 const H = 60;
 const ROUND = 0.25;
 
-function drawBowl(ctx: CanvasRenderingContext2D, img: ImageData, b: Bowl, colors: { out: RGB; rim: RGB; core: RGB }) {
+function drawBowl(ctx: CanvasRenderingContext2D, img: ImageData, b: Bowl, stops: RGB[]) {
   const data = img.data;
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const { tip, half, soft } = b;
@@ -98,7 +98,10 @@ function drawBowl(ctx: CanvasRenderingContext2D, img: ImageData, b: Bowl, colors
         const sd = (inside ? -Math.sqrt(d2) : Math.sqrt(d2)) - ROUND;
         g = 1 - smooth((sd + soft) / (2 * soft));
       }
-      const c = g < 0.38 ? mix(colors.out, colors.rim, smooth(g / 0.38)) : mix(colors.rim, colors.core, smooth((g - 0.38) / 0.62));
+      // De afuera (0) al centro (1), repartido parejo entre los tonos.
+      const at = g * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(at));
+      const c = mix(stops[i]!, stops[i + 1]!, smooth(at - i));
       const o = (y * W + x) * 4;
       data[o] = c[0];
       data[o + 1] = c[1];
@@ -169,22 +172,26 @@ export function HomeScroll() {
     if (!canvas || !atmo || !ctx) return;
     const img = ctx.createImageData(W, H);
     const token = (name: string) => parseColor(getComputedStyle(document.documentElement).getPropertyValue(name));
-    const colors = { out: token("--ivory"), rim: token("--glow-rim"), core: token("--glow-core") };
+    const stops = ["--canvas", "--glow-cyan", "--glow-yellow", "--glow-coral", "--glow-core"].map(token);
     const statement = document.querySelector<HTMLElement>(".statement");
     const statementText = statement?.querySelector<HTMLElement>(".statement-text") ?? null;
     const vh = () => window.innerHeight || 1;
-    /** Progreso de la escena en «pantallas», escalado para que la frase se fije en q≈0,69 como en el diseño. */
+    /**
+     * Progreso de la escena en «pantallas». Hasta que la frase se fija, va de 0 a 0,69 sea cual sea el alto del hero;
+     * desde ahí avanza una unidad por pantalla, así la frase siempre termina de revelarse antes de soltarse.
+     */
     const sceneQ = () => {
       if (!statement) return window.scrollY / vh();
       const top = statement.getBoundingClientRect().top + window.scrollY;
-      return (window.scrollY * 0.69) / Math.max(top, 1);
+      const y = window.scrollY;
+      return y < top ? (y * 0.69) / Math.max(top, 1) : 0.69 + (y - top) / vh();
     };
     const restBowl = (): Bowl => ({ tip: keyAt(KEYS.tip, 0), half: keyAt(KEYS.half, 0), soft: keyAt(KEYS.soft, 0) });
     const atmoVisible = () => !statement || statement.getBoundingClientRect().bottom > 0;
 
     if (prefersReducedMotion()) {
       // Quieto: el brillo en reposo, una vez, y nada oculto. Se apaga al pasar la frase.
-      drawBowl(ctx, img, restBowl(), colors);
+      drawBowl(ctx, img, restBowl(), stops);
       const onScroll = () => {
         atmo.style.visibility = atmoVisible() ? "" : "hidden";
       };
@@ -199,13 +206,12 @@ export function HomeScroll() {
       const chars = [...el.querySelectorAll<HTMLElement>(".reveal-char")];
       const finals = chars.map((c) => parseColor(getComputedStyle(c).color));
       const inStatement = !!statement?.contains(el);
-      const dark = !!el.closest(".dark");
       const section = el.closest<HTMLElement>("section") ?? el;
       reveals.push({
         chars,
         finals,
-        ghost: inStatement ? token("--ivory") : dark ? token("--warm-grey") : token("--stone"),
-        accent: inStatement ? token("--copper-ink") : token("--copper"),
+        ghost: inStatement ? token("--canvas") : token("--hairline-strong"),
+        accent: token("--prism-coral"),
         spread: inStatement ? 0.16 : 0.35,
         progress: inStatement
           ? () => clamp((sceneQ() - 0.56) / 2.03)
@@ -246,7 +252,7 @@ export function HomeScroll() {
           ? tgt
           : { tip: cur.tip + (tgt.tip - cur.tip) * 0.12, half: cur.half + (tgt.half - cur.half) * 0.12, soft: cur.soft + (tgt.soft - cur.soft) * 0.12 };
       }
-      drawBowl(ctx, img, cur, colors);
+      drawBowl(ctx, img, cur, stops);
       if (!settled && atmoVisible() && !document.hidden) raf = requestAnimationFrame(frame);
       else running = false;
     };

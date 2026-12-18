@@ -18,7 +18,7 @@ Academia de IA en español para el prelanzamiento de «Claude Code: De Cero a Ex
 - No declarar terminado un ticket si falta una prueba o una aprobación. Los ADR son append-only: una decisión reemplazada se enlaza, no se borra.
 
 ## Reglas no negociables
-- Marca: Ivory, Copper Ink, Charcoal, Instrument Serif, Inter. Sin gradientes IA, robots, glows, testimonios inventados ni urgencia ficticia. Excepciones aprobadas por el propietario, solo para esas piezas: el brillo de cobre de la portada y los robotitos de agentes (ADR-0020). El prototipo define la jerarquía; no se copia como SPA con hash.
+- Marca (ADR-0027): fondo blanco, textos y botones en negro, y el trío cian, amarillo y coral solo en detalles, nunca como texto. Lexend en títulos, Inter en textos. Gráficos: ventanas oscuras de terminal (`src/components/art/`), sin texto inventado dentro. Sin secciones oscuras, robots, neón, testimonios inventados ni urgencia ficticia. Única excepción aprobada: el brillo de la portada. El documento de diseño de referencia no se sube al repo (licencia). El prototipo define la jerarquía; no se copia como SPA con hash.
 - Curso, roadmap y novedades tienen finalidades independientes. El opt-in de marketing es opcional y nunca viene premarcado. La lista de espera no genera compra ni cupo.
 - Todos los recursos son borradores. Nunca copiar al repo ni a `public/` los ZIP, PDF, catálogos internos, QA ni prototipos. El sitio consume solo `src/content/catalog.public.json`, generado por proyección fail-closed. Noindex no es autorización.
 - El backend es la fuente de verdad: prohibido simular éxito en producción. Nunca poner emails, secretos ni datos identificables en URLs, logs o analytics. Sin tokens reales en pruebas.
@@ -30,7 +30,7 @@ Academia de IA en español para el prelanzamiento de «Claude Code: De Cero a Ex
 `npm ci` · `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` · `npm run check:artifacts` y `npm run smoke` (requieren build) · `npm run test:e2e` · `npm run check` (todo).
 
 ## Diseño
-Tokens en `src/styles/tokens.css`, sin hex sueltos. Laboratorio de componentes solo en dev (`page.dev.tsx`). La navegación muestra únicamente destinos habilitados en `src/content/site-nav.ts`. Ver ADR-0006.
+Tokens en `src/styles/tokens.css`, sin hex sueltos. Laboratorio de componentes solo en dev (`page.dev.tsx`). La navegación muestra únicamente destinos habilitados en `src/content/site-nav.ts`. Ver ADR-0006 y ADR-0027.
 
 ## Al cerrar cada ticket
 Archivos cambiados, pruebas ejecutadas y no ejecutadas (PASS/FAIL/BLOCKED/NOT RUN), defectos, decisiones, impacto, gates pendientes y siguiente ticket.

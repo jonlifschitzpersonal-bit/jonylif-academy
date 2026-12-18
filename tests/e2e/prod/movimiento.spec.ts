@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /**
- * Movimiento de la portada sobre el build de producción: terminal del hero (DEV-19), brillo y frase fija (DEV-20,
- * ADR-0020). Desde DEV-23 (ADR-0025) las secciones que siguen a la frase están quietas: nada aparece ni se dibuja al
- * bajar. Los robotitos de agentes quedan en la página del curso.
+ * Movimiento de la portada sobre el build de producción: brillo y frase fija (DEV-20, ADR-0020). Desde DEV-23
+ * (ADR-0025) las secciones que siguen a la frase están quietas: nada aparece ni se dibuja al bajar. Los gráficos son
+ * ventanas quietas: reemplazan a la terminal animada y a los robotitos (DEV-24, ADR-0027).
  */
 
 const HERO_TITLE = "Aprende a construir con inteligencia artificial.";
@@ -27,7 +27,7 @@ test.describe("movimiento de la portada", () => {
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.locator("#hero-title")).toBeVisible();
-    for (const sel of [".enter", ".t-line", ".reveal-char"]) {
+    for (const sel of [".enter", ".window", ".reveal-char"]) {
       const values = await effectiveOpacity(page, sel);
       expect(values.length, sel).toBeGreaterThan(0);
       expect(values.every((v) => v === 1), `${sel}: ${values.join(",")}`).toBe(true);
@@ -48,12 +48,12 @@ test.describe("movimiento de la portada", () => {
     await context.close();
   });
 
-  test("sin JavaScript la sesión de la terminal se ve completa", async ({ browser }) => {
+  test("sin JavaScript las ventanas, la frase y los títulos se ven completos", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto("/");
-    await page.waitForTimeout(12_000);
-    for (const sel of [".t-line", ".reveal-char", "main h2"]) {
+    await page.waitForTimeout(3_000);
+    for (const sel of [".window", ".reveal-char", "main h2"]) {
       const values = await effectiveOpacity(page, sel);
       expect(values.length, sel).toBeGreaterThan(0);
       expect(values.every((v) => v === 1), `${sel}: ${values.join(",")}`).toBe(true);
@@ -61,31 +61,20 @@ test.describe("movimiento de la portada", () => {
     await context.close();
   });
 
-  test("la terminal se puede pausar, reanudar y repetir; su texto está entero para lectores de pantalla", async ({ page }) => {
+  test("la cascada del hero: tres ventanas quietas, en orden y con descripción para lectores de pantalla", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const term = page.locator(".term");
-    // La sesión está entera en el DOM desde el principio: la animación es solo visual.
-    await expect(term.locator("pre")).not.toHaveAttribute("aria-hidden", /.*/);
-    await expect(term.locator("pre")).toContainText("12 pruebas pasaron");
-
-    await term.getByRole("button", { name: "Pausar animación" }).click();
-    await expect(term).toHaveAttribute("data-paused", "true");
-    await expect(term.getByRole("button", { name: "Reanudar animación" })).toHaveAttribute("aria-pressed", "true");
-    // Solo animaciones CSS: la transición de color del botón (hover) no forma parte de la sesión.
-    const states = await term.evaluate((el) =>
-      el
-        .getAnimations({ subtree: true })
-        .filter((a) => a instanceof CSSAnimation)
-        .map((a) => a.playState),
-    );
-    expect(states.length).toBeGreaterThan(0);
-    expect(states.every((s) => s !== "running")).toBe(true);
-
-    await term.getByRole("button", { name: "Reanudar animación" }).click();
-    await expect(term.getByRole("button", { name: "Repetir animación" })).toBeVisible({ timeout: 15_000 });
-    await term.getByRole("button", { name: "Repetir animación" }).click();
-    await expect(term.getByRole("button", { name: "Pausar animación" })).toBeVisible();
+    const windows = page.locator(".cascade .window");
+    await expect(windows).toHaveCount(3);
+    await expect(windows.locator(".window-bar")).toHaveText(["Abre un proyecto", "Pide una lectura", "Comprueba la respuesta"]);
+    await expect(page.locator(".cascade").getByRole("img", { name: /.{20,}/ })).toHaveCount(3);
+    const moving = await page.locator(".cascade").evaluate((el) => el.getAnimations({ subtree: true }).length);
+    expect(moving).toBe(0);
+    // En celular van una debajo de la otra, sin taparse.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const boxes = await windows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ top: r.top, bottom: r.bottom })));
+    expect(boxes[1]!.top).toBeGreaterThanOrEqual(boxes[0]!.bottom);
+    expect(boxes[2]!.top).toBeGreaterThanOrEqual(boxes[1]!.bottom);
   });
 
   test("el título del hero conserva su nombre y la frase fija se lee entera", async ({ page }) => {
@@ -144,34 +133,14 @@ test.describe("movimiento de la portada", () => {
     }
   });
 
-  test("los robotitos de agentes se pasan la tarea, Critic la aprueba y la escena dura menos de 5 s", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    // Desde DEV-23 viven en la página del curso.
+  test("las ventanas del curso acompañan sin repetir el texto: decorativas y quietas", async ({ page }) => {
     await page.goto("/curso/claude-code");
-    const robots = page.locator("#resultados .robots");
-    await expect(robots).toHaveCount(1);
-    await expect(robots).toHaveAttribute("aria-hidden", "true");
-    // La tarjeta conserva su texto: la escena es decorativa.
-    await expect(page.locator("#resultados .card").filter({ has: page.locator(".robots") })).toContainText(/agentes/i);
-    await robots.scrollIntoViewIfNeeded();
-    await expect(robots.locator("svg")).toHaveClass(/play/);
-    const longest = await robots.evaluate((el) =>
-      Math.max(
-        ...el.getAnimations({ subtree: true }).map((a) => {
-          const t = a.effect!.getComputedTiming();
-          return Number(t.delay) + Number(t.activeDuration);
-        }),
-      ),
-    );
-    expect(longest).toBeLessThan(5000);
-    await expect.poll(() => effectiveOpacity(page, "#resultados .robots-check"), { timeout: 7_000 }).toEqual([1]);
-    await expect
-      .poll(() => robots.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length))
-      .toBe(0);
-    // Al pasar el mouse, se repite.
-    await robots.hover();
-    await expect
-      .poll(() => robots.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length))
-      .toBeGreaterThan(0);
+    for (const id of ["resultados", "incluye"]) {
+      const windows = page.locator(`#${id} .card .window`);
+      await expect(windows, id).toHaveCount(3);
+      for (const w of await windows.all()) await expect(w).toHaveAttribute("aria-hidden", "true");
+      const moving = await page.locator(`#${id}`).evaluate((el) => el.getAnimations({ subtree: true }).length);
+      expect(moving, id).toBe(0);
+    }
   });
 });

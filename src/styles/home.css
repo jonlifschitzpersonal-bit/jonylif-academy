@@ -1,72 +1,185 @@
 /*
- * Portada después del hero y la frase fija (DEV-23, ADR-0025): dirección A, «índice editorial». Solo tokens de
- * tokens.css. Reglas de Taste Skill: una sección por pantalla (alto mínimo 100svh, 2 si el contenido lo pide), h2
- * arriba, bordes iguales con `.wrap`, separación por cambio de fondo y sin líneas entre secciones, nada aparece con
- * el scroll, un solo estilo de botón y una sola escala de títulos.
+ * Portada después del hero y la frase fija (ADR-0027; reemplaza la dirección A de ADR-0025). Secciones blancas
+ * separadas por aire, cada idea en una tarjeta, y un solo marco con textura al final. Nada aparece con el scroll.
  */
 @layer components {
-  /* ---------- Pantalla ---------- */
   .land-screen {
-    --land-pad-top: 120px;
-    --land-pad-bottom: 96px;
-    min-height: 100svh;
-    padding-block: var(--land-pad-top) var(--land-pad-bottom);
+    padding-block: calc(var(--space-section) / 2);
     background: var(--bg);
     color: var(--text);
   }
 
-  .land-screen[data-screens="2"] {
-    min-height: 200svh;
-  }
-
-  .land-screen[data-tone="paper"] {
-    --bg: var(--paper);
+  .land-screen:first-of-type {
+    padding-top: var(--space-section);
   }
 
   .land-wrap {
     display: grid;
     align-content: start;
-    gap: clamp(var(--space-8), 3.4vw, var(--space-12));
+    gap: clamp(var(--space-8), 3.6vw, 56px);
   }
 
   .land-head {
     display: grid;
+    justify-items: center;
     gap: var(--space-4);
-  }
-
-  .land-head h2 {
-    margin: 0;
-    max-width: 18ch;
-    text-wrap: balance;
-  }
-
-  .land-head em {
-    color: var(--link);
-  }
-
-  /* Una sola escala de h3 (Taste: heading-scale). */
-  .land-screen h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(26px, 2.4vw, 36px);
-    line-height: 1.1;
-  }
-
-  /* Palabras grandes que no son títulos: tipografía como momento, sin romper la escala de títulos. */
-  .land-word {
-    margin: 0;
-    font-family: var(--font-display);
-    line-height: 1;
-    color: var(--text);
+    text-align: center;
   }
 
   .land-lead {
     margin: 0;
-    max-width: 46ch;
-    font-size: clamp(18px, 1.6vw, 22px);
-    line-height: 1.5;
+    max-width: 56ch;
+    font-size: var(--type-lead);
+    line-height: 1.625;
     color: var(--text-secondary);
+  }
+
+  .land-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .land-status {
+    margin: 0;
+    font-size: var(--type-small);
+    color: var(--text-secondary);
+  }
+
+  .land-screen :where(ol, ul, dl) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ---------- Formación: cifras en tarjetas ---------- */
+  .land-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .land-numbers > div {
+    display: grid;
+    gap: var(--space-1);
+    padding: 32px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-panel);
+  }
+
+  /* El valor va primero a la vista; en el HTML, la etiqueta (dt) antes que el valor (dd). */
+  .land-numbers dd,
+  .land-figures dd {
+    order: -1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--type-figure);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--heading);
+  }
+
+  .land-numbers dt {
+    color: var(--text-secondary);
+  }
+
+  /* ---------- Programa: una tarjeta por nivel ---------- */
+  .land-levels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .land-levels > li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: 32px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-panel);
+  }
+
+  .land-modules {
+    display: grid;
+  }
+
+  .land-modules > li {
+    display: flex;
+    gap: var(--space-4);
+    padding-block: 10px;
+    border-top: 1px solid var(--hairline-soft);
+    font-size: 15px;
+  }
+
+  .land-mono {
+    font-family: var(--font-code);
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 24px;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- Metodología: cuatro pasos ---------- */
+  .land-method {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .land-method > li {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-6);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-panel);
+  }
+
+  .land-method .step-number {
+    margin-bottom: var(--space-4);
+  }
+
+  .land-method p,
+  .land-results-text p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+
+  /* ---------- Resultados: una tarjeta por color del trío ---------- */
+  .land-results {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .land-results > li {
+    display: grid;
+    align-content: start;
+    border: 1px solid var(--hue-edge);
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+  }
+
+  .land-results .scene {
+    border-bottom: 1px solid var(--hue-edge);
+  }
+
+  .land-results-text {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-6);
+  }
+
+  /* ---------- Instructor ---------- */
+  .land-instructor {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--space-8), 5vw, 72px);
+    align-items: center;
   }
 
   .land-text {
@@ -80,174 +193,17 @@
     margin: 0;
   }
 
-  .land-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-8);
-  }
-
-  .land-status {
-    margin: 0;
-    font-size: var(--type-small);
-    color: var(--text-secondary);
-  }
-
-  .land-mono {
-    font-family: var(--font-code);
-    font-size: 13px;
-    letter-spacing: 0.02em;
-    color: var(--link);
-  }
-
   .land-role {
     font-weight: 600;
-  }
-
-  .land-btn {
-    transition:
-      background var(--dur-micro) var(--ease-out),
-      color var(--dur-micro) var(--ease-out),
-      border-color var(--dur-micro) var(--ease-out),
-      transform var(--dur-micro) var(--ease-out);
-  }
-
-  .land-btn:active {
-    transform: translateY(1px);
-  }
-
-  /* ---------- Formación: números grandes ---------- */
-  .land-numbers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-8);
-    margin: 0;
-  }
-
-  .land-numbers > div {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  /* El valor va primero a la vista; en el HTML, la etiqueta (dt) antes que el valor (dd). */
-  .land-numbers dd {
-    order: -1;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(96px, 14vw, 220px);
-    line-height: 0.9;
-    color: var(--ivory);
-  }
-
-  .land-numbers > div:nth-child(2) dd {
-    color: var(--copper);
-  }
-
-  .land-numbers dt {
-    font-size: clamp(16px, 1.4vw, 20px);
-    color: var(--stone);
-  }
-
-  /* ---------- Programa como índice ---------- */
-  .land-index {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-  }
-
-  .land-index > li {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: var(--space-8);
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-decorative);
-  }
-
-  .land-index-num {
-    font-family: var(--font-display);
-    font-size: clamp(64px, 8vw, 120px);
-    line-height: 0.9;
-    color: var(--link);
-  }
-
-  .land-modules {
-    list-style: none;
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-2);
-    font-size: 17px;
-  }
-
-  /* ---------- Metodología en cuatro columnas ---------- */
-  .land-method {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-8);
-  }
-
-  .land-method li {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--border-decorative);
-  }
-
-  .land-method .land-word {
-    font-size: clamp(40px, 4.2vw, 64px);
-  }
-
-  .land-method p:not(.land-word) {
-    margin: 0;
-    font-size: clamp(17px, 1.4vw, 20px);
-    color: var(--text-secondary);
-  }
-
-  /* ---------- Resultados en filas ---------- */
-  .land-results {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-  }
-
-  .land-results li {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-    gap: var(--space-8);
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-decorative);
-  }
-
-  .land-results .land-word {
-    font-size: clamp(48px, 6.4vw, 104px);
-  }
-
-  .land-results p:not(.land-word) {
-    margin: 0;
-    font-size: clamp(18px, 1.6vw, 22px);
-    color: var(--text-secondary);
-  }
-
-  /* ---------- Instructor ---------- */
-  .land-instructor {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-16);
-    align-items: start;
+    color: var(--heading);
   }
 
   .land-figures {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
-    margin: 0;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--hairline);
   }
 
   .land-figures > div {
@@ -257,11 +213,7 @@
   }
 
   .land-figures dd {
-    order: -1;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(36px, 3.6vw, 52px);
-    line-height: 1;
+    font-size: clamp(28px, 2.6vw, 36px);
   }
 
   .land-figures dt {
@@ -270,10 +222,13 @@
   }
 
   .land-photo {
-    background: var(--portrait-bg);
+    background: var(--surface-mist);
+    border: 1px solid var(--hairline);
     border-radius: var(--radius-panel);
     overflow: hidden;
     aspect-ratio: 1;
+    /* La foto no pasa de su tamaño real (520 px): estirada se pixela. */
+    max-width: 520px;
   }
 
   .land-photo img {
@@ -283,76 +238,122 @@
     object-fit: cover;
   }
 
-  /* ---------- FAQ y cierre ---------- */
+  /* ---------- Preguntas ---------- */
   .land-faq .accordion {
+    width: 100%;
+    max-width: 768px;
+    margin-inline: auto;
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* ---------- Cierre: marco con textura y panel translúcido ---------- */
+  .land-close {
+    margin-top: calc(var(--space-section) / 2);
+    padding-block: clamp(40px, 7vw, 104px);
+    background: transparent;
+  }
+
+  .land-close .land-wrap {
+    gap: var(--space-8);
+  }
+
+  .land-close .land-wrap > .land-panel {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
+    width: 100%;
     max-width: 880px;
+    margin-inline: auto;
+    padding: clamp(32px, 5.5vw, 72px) clamp(20px, 4vw, 48px);
+    background: rgb(255 255 255 / 0.7);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-tile);
   }
 
   .land-close-actions {
     display: grid;
     gap: var(--space-4);
-    justify-items: start;
+    justify-items: center;
   }
 
   /* ---------- Tableta y móvil ---------- */
   @media (max-width: 1023.98px) {
     .land-method {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: var(--space-8);
     }
 
     .land-instructor {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* En una columna, la foto no pasa de su tamaño real (520 px): estirada se pixela. */
     .land-photo {
-      max-width: 520px;
+      width: 100%;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .land-levels,
+    .land-results {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .land-results > li {
+      width: 100%;
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    .land-levels > li,
+    .land-numbers > div {
+      padding: 20px;
+    }
+
+    .land-row .btn,
+    .land-close-actions,
+    .land-close-actions .btn {
+      width: 100%;
+    }
+
+    .land-levels,
+    .land-results,
+    .land-method,
+    .land-numbers {
+      gap: var(--space-4);
     }
   }
 
   @media (max-width: 639.98px) {
-    .land-screen {
-      --land-pad-top: 96px;
-      --land-pad-bottom: 64px;
-      min-height: auto;
-    }
-
-    .land-screen[data-screens="2"] {
-      min-height: auto;
-    }
-
-    .land-wrap {
-      gap: var(--space-8);
-    }
-
-    .land-method,
-    .land-results li,
-    .land-index > li {
+    .land-method {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .land-index > li {
+    /* Las cifras bajan de línea solo si no entran (espaciado de texto ampliado a 320 px, WCAG 1.4.12). */
+    .land-figures,
+    .land-numbers {
+      display: flex;
+      flex-wrap: wrap;
       gap: var(--space-3);
     }
 
-    .land-numbers,
-    .land-figures {
-      gap: var(--space-4);
+    .land-figures > div,
+    .land-numbers > div {
+      flex: 1 1 0;
+      min-width: min-content;
     }
 
-    /* Las cifras del instructor bajan de línea solo si no entran (espaciado de texto ampliado a 320 px, WCAG 1.4.12). */
-    .land-figures {
-      display: flex;
-      flex-wrap: wrap;
+    .land-numbers > div {
+      padding: 16px;
     }
 
-    .land-figures > div {
-      flex: 1 0 auto;
+    .land-numbers dt {
+      max-width: 9ch;
+      font-size: var(--type-small);
+      line-height: 1.4;
     }
 
-    .land-close-actions .btn {
-      width: 100%;
+    .land-numbers dd {
+      font-size: 36px;
     }
   }
 }

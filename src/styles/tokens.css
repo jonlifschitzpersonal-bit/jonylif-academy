@@ -1,66 +1,88 @@
 /*
- * Tokens de jonylif academy. Fuente de verdad visual (ADR-0006).
- * Base: S01 P07 brand-tokens.css v1.0. Capa S04 P03 (handoff assets/ui.css):
- * radios 4px, contenedor 1248px, colores funcionales. No dispersar hex fuera de este archivo.
+ * Tokens de jonylif academy. Fuente de verdad visual (ADR-0027, reemplaza los valores de ADR-0006).
+ * Sistema: lienzo blanco, tarjetas con borde fino, acciones negras en píldora y un trío cian, amarillo y coral que
+ * aparece solo en detalles. Títulos en Lexend, texto en Inter, código en JetBrains Mono.
+ * No dispersar hex fuera de este archivo.
  */
 :root {
-  /* Paleta de marca */
-  --ivory: #f5f1ea;
-  --stone: #d6cfc4;
-  --copper: #c98a66;
-  --burnt-copper: #a65b36;
-  --copper-ink: #98502e;
-  --warm-grey: #6f6258;
-  --charcoal: #25231f;
-  --white: #ffffff;
+  /* Texto y acciones */
+  --action: #000000;
+  --on-action: #ffffff;
+  --ink-strong: #151515;
+  --on-ink-strong: #f9faf5;
+  --ink: #3a3b3c;
+  --ink-muted: #646567;
 
-  /* Extensiones funcionales S04 */
-  --paper: #fbf8f3;
-  --error: #9b302c;
-  --success: #32654d;
-  --disabled: #e4ded5;
-  --disabled-text: #665e55;
-  --portrait-bg: #eae3d9;
-  --dark-surface: #332f2a;
-  --dark-border: #514a43;
+  /* Superficies y líneas */
+  --canvas: #ffffff;
+  --surface-soft: #f5f5f5;
+  --surface-mist: #f4f7f7;
+  --surface-row: #fbfbfb;
+  --hairline: #e5e5e5;
+  --hairline-soft: #f0f0f0;
+  --hairline-strong: #dbdbdb;
 
-  /* Brillo de cobre de la portada (DEV-20, ADR-0020; excepción de marca aprobada por el propietario) */
-  --glow-core: #ddb8a1;
-  --glow-rim: #ecd9c8;
+  /* Trío de acento: puntos, íconos, líneas y bordes. Nunca texto: no llega a 4,5:1 sobre blanco. */
+  --prism-cyan: #00bbcb;
+  --prism-cyan-bright: #01d7e4;
+  --prism-yellow: #eaa700;
+  --prism-coral: #f34a60;
+  /* Lavados (fondos chicos) y sus textos. */
+  --cyan-wash: #eeffff;
+  --cyan-deep: #006772;
+  --cyan-edge: #b9edf1;
+  --amber-wash: #fff7e0;
+  --amber-deep: #7a4200;
+  --amber-edge: #f6dc9a;
+  --coral-wash: #ffeeee;
+  --coral-deep: #8e0b29;
+  --coral-edge: #fbc4cb;
+  /* Degradado del trío: solo líneas de 1 a 3 px (bordes y barras), nunca detrás de texto. */
+  --prism-gradient: linear-gradient(85deg, #01d7e4, #f3c306, #f37a03, #f43531, #f00e5c);
 
-  /* Roles semánticos (tema claro) */
-  --bg: var(--ivory);
-  --surface: var(--stone);
-  --text: var(--charcoal);
-  --text-secondary: var(--warm-grey);
-  --link: var(--copper-ink);
-  --accent-graphic: var(--copper);
-  --cta-bg: var(--charcoal);
-  --cta-text: var(--ivory);
-  --cta-hover-bg: var(--copper-ink);
-  --cta-hover-text: var(--white);
-  --border-decorative: var(--stone);
-  --border-functional: var(--warm-grey);
-  --focus: var(--copper-ink);
+  /* Brillo de la portada (DEV-20, ADR-0020; excepción del propietario que sigue vigente en ADR-0027). */
+  --glow-cyan: #d9f7f9;
+  --glow-yellow: #fff2cc;
+  --glow-coral: #ffe0e3;
+  --glow-core: #fffbfa;
+
+  --error: var(--coral-deep);
+  --success: var(--cyan-deep);
+  --disabled: #ececec;
+  --disabled-text: #646567;
+
+  /* Roles semánticos */
+  --bg: var(--canvas);
+  --surface: var(--surface-soft);
+  --heading: var(--ink-strong);
+  --text: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --link: var(--ink-strong);
+  --cta-bg: var(--action);
+  --cta-text: var(--on-action);
+  --cta-hover-bg: var(--ink);
+  --border-decorative: var(--hairline-soft);
+  --border-functional: #8a8b8d;
+  --focus: var(--ink-strong);
 
   /* Tipografía: las variables --font-*-face las define next/font en <html> */
-  --font-display: var(--font-instrument-serif-face), Georgia, serif;
+  --font-display: var(--font-lexend-face), system-ui, sans-serif;
   --font-body: var(--font-inter-face), system-ui, -apple-system, sans-serif;
   --font-code: var(--font-jetbrains-mono-face), ui-monospace, monospace;
-  --type-h1: clamp(44px, 5.7vw, 82px);
-  --type-h2: clamp(34px, 4.2vw, 61px);
-  --type-h3: 1.18rem;
+  --weight-body: 380;
+  --type-h1: clamp(36px, 4.6vw, 62px);
+  --type-h2: clamp(30px, 3.5vw, 48px);
+  --type-h3: 20px;
+  --type-figure: 48px;
+  --type-lead: 18px;
   --type-body: 1rem;
   --type-small: 0.875rem;
-  --type-eyebrow: 11px;
-  /* Interlineado y tracking calibrados para Instrument Serif real (S01 P06/P07: 1.05–1.12).
-     El -0.04em del prototipo compensaba la fuente de reemplazo; ver ADR-0006. */
-  --leading-display: 1.05;
-  --leading-h2: 1.1;
-  --tracking-display: -0.01em;
-  --leading-body: 1.65;
+  --type-eyebrow: 14px;
+  --leading-display: 1.08;
+  --leading-h2: 1.14;
+  --leading-body: 1.625;
 
-  /* Espaciado (escala 4/8/12/16/24/32/48/64) y layout */
+  /* Espaciado (base 4) y layout */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -69,14 +91,33 @@
   --space-8: 32px;
   --space-12: 48px;
   --space-16: 64px;
-  --space-section: clamp(52px, 7vw, 112px);
+  --space-section: 128px;
   --content-max: 1248px;
-  --gutter: 48px;
+  --frame-max: 1408px;
+  --frame-inset: 16px;
+  --gutter: 32px;
   --reading-max: 65ch;
-  --radius-control: 4px;
-  --radius-panel: 4px;
+  --header-height: 88px;
   --target-min: 44px;
   --control-height: 48px;
+
+  /* Esquinas */
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-tile: 14px;
+  --radius-panel: 18px;
+  --radius-band: 24px;
+  --radius-full: 9999px;
+
+  /* Elevación: lo normal es sin sombra y con una línea. */
+  --shadow-1: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 16px -8px rgb(0 0 0 / 0.1);
+  --shadow-3: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 0 0 / 0.16);
+  --shadow-4: 0 24px 64px -32px rgb(0 0 0 / 0.2);
+  /* Grano de papel, dentro del CSS: como archivo aparte llegaba tarde y demoraba la portada en celular. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E");
+  --shadow-window: 0 16px 40px -20px rgb(0 0 0 / 0.4);
+  --shadow-cta: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 20px -10px rgb(0 0 0 / 0.45);
 
   /* Movimiento (DEV-19, ADR-0019). Con «reducir movimiento» base.css anula animaciones y transiciones. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -84,8 +125,6 @@
   --dur-fast: 160ms;
   --dur-base: 280ms;
   --dur-enter: 720ms;
-  /* Motion Design V2 (DEV-22, ADR-0024): microinteracción, cambio de componente, revelado editorial y escalonado.
-     motion/tokens.ts los lee para GSAP: no hay duraciones sueltas en el JS. */
   --dur-micro: 180ms;
   --dur-component: 320ms;
   --dur-reveal: 600ms;
@@ -94,32 +133,23 @@
 
 @media (max-width: 1023px) {
   :root {
-    --gutter: 32px;
+    --space-section: 96px;
   }
 }
 @media (max-width: 767px) {
   :root {
+    --space-section: 72px;
     --gutter: 20px;
+    --frame-inset: 8px;
+    --header-height: 72px;
+    --type-h1: clamp(31px, 8.6vw, 42px);
+    --type-h2: clamp(27px, 7vw, 34px);
+    --type-figure: 40px;
+    --type-lead: 17px;
   }
 }
 @media (max-width: 359px) {
   :root {
     --gutter: 16px;
   }
-}
-
-/* Superficie oscura: se aplica por contenedor, no por página */
-.dark {
-  --bg: var(--charcoal);
-  --surface: var(--dark-surface);
-  --text: var(--ivory);
-  --text-secondary: var(--stone);
-  --link: var(--copper);
-  --cta-bg: var(--copper);
-  --cta-text: var(--charcoal);
-  --cta-hover-bg: var(--ivory);
-  --cta-hover-text: var(--charcoal);
-  --border-decorative: var(--dark-border);
-  --border-functional: var(--stone);
-  --focus: var(--copper);
 }

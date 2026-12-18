@@ -84,7 +84,9 @@ test.describe("inicio", () => {
       "Todo empieza con una idea.",
     ]);
     const eyebrows = await page.locator("main section.land-screen .land-head > .eyebrow").allInnerTexts();
-    expect(eyebrows.map((e) => e.slice(0, 2))).toEqual(["02", "03", "04", "05", "06", "07", "08"]);
+    // Un antetítulo por sección, sin numerar: lo acompaña un punto de color (ADR-0027).
+    expect(eyebrows).toHaveLength(7);
+    for (const e of eyebrows) expect(e).toMatch(/^[^\d/]+$/);
     await page.getByRole("link", { name: "Ver la formación" }).first().click();
     await expect(page).toHaveURL(/\/curso\/claude-code$/);
     await expect(page.locator("h1")).toHaveText("Claude Code: De Cero a Experto");
@@ -141,21 +143,24 @@ test.describe("inicio", () => {
     );
   });
 
-  test("en escritorio cada sección ocupa pantallas enteras, con su título arriba", async ({ page }) => {
+  test("en escritorio las secciones se separan con aire parejo, con su título arriba (ADR-0027)", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     const sections = await page.locator("main section.land-screen").evaluateAll((els) =>
       els.map((el) => ({
         id: el.id,
-        height: el.getBoundingClientRect().height,
-        titleTop: el.querySelector("h2")!.getBoundingClientRect().top - el.getBoundingClientRect().top,
+        top: el.getBoundingClientRect().top,
+        bottom: el.getBoundingClientRect().bottom,
+        titleTop: el.querySelector("h2")!.getBoundingClientRect().top,
+        last: Math.max(...[...el.querySelectorAll("h2, h3, p, li, a, img, dd, summary")].map((n) => n.getBoundingClientRect().bottom)),
       })),
     );
     expect(sections).toHaveLength(7);
-    for (const s of sections) {
-      const screens = s.height / 900;
-      expect(Math.abs(screens - Math.round(screens)), `${s.id}: ${s.height}px`).toBeLessThan(0.01);
-      expect(s.titleTop, s.id).toBeLessThan(200);
+    for (const [i, s] of sections.entries()) {
+      // El cierre lleva su título dentro de un panel enmarcado: tiene el margen del marco y el del panel.
+      expect(s.titleTop - s.top, s.id).toBeLessThan(s.id === "proximo-paso" ? 240 : 200);
+      const next = sections[i + 1];
+      if (next) expect(next.titleTop - s.last, `aire entre ${s.id} y ${next.id}`).toBeGreaterThanOrEqual(128);
     }
   });
 

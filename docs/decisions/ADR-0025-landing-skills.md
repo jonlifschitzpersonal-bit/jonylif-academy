@@ -2,6 +2,8 @@
 
 **Fecha:** 2026-12-17. **Estado:** aprobada por el propietario como versión final el 2026-12-17 (dirección A, PR #52). **Reemplaza:** ADR-0024 (Motion Design V2), que el propietario no aprobó.
 
+> **Reemplazada en parte por [ADR-0027](ADR-0027-design-system-v2.md)** (2026-12-18): secciones de pantalla entera y antetítulos numerados.
+
 ## Contexto
 El propietario recorrió Motion Design V2 en la portada (PR #51, cerrado sin mergear) y dijo: «no me gusta nada, ni las ilustraciones ni nada». Lo único que le gusta es el hero y la frase fija que sigue. Pidió repensar toda la landing que viene después. Pidió además investigar dos skills de diseño, Taste Skill y UI UX Pro Max, y no hacer ilustraciones por ahora.
 

@@ -33,7 +33,10 @@ const COPY: Record<AddressPurpose, Copy> = {
   },
 };
 
-const C = { ivory: "#F5F1EA", stone: "#D6CFC4", copperInk: "#98502E", charcoal: "#25231F", muted: "#6F6258" };
+const C = { canvas: "#ffffff", hairline: "#e5e5e5", action: "#000000", strong: "#151515", ink: "#3a3b3c", muted: "#646567" };
+/** Los correos no cargan letras: se ve Lexend o Inter solo si la persona las tiene instaladas; si no, Arial. */
+const FONT = "Inter,Arial,Helvetica,sans-serif";
+const FONT_TITLE = "Lexend,Inter,Arial,Helvetica,sans-serif";
 
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -72,23 +75,23 @@ export function verificationEmail(opts: {
   ].join("\n");
 
   const p = (s: string, extra = "") =>
-    `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:${C.charcoal};${extra}">${s}</p>`;
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${C.ink};${extra}">${s}</p>`;
   const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.subject)}</title></head>
-<body style="margin:0;padding:0;background:${C.ivory};">
-<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:Arial,Helvetica,sans-serif;">
-<p style="margin:0 0 24px;font-size:14px;letter-spacing:.04em;color:${C.muted};">jonylif academy</p>
-<h1 style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.15;color:${C.charcoal};">Confirma tu <em style="color:${C.copperInk};">correo.</em></h1>
+<body style="margin:0;padding:0;background:${C.canvas};">
+<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:${FONT};">
+<p style="margin:0 0 24px;font-size:14px;font-weight:600;color:${C.strong};">jonylif academy</p>
+<h1 style="margin:0 0 24px;font-family:${FONT_TITLE};font-weight:500;font-size:30px;line-height:1.2;color:${C.strong};">Confirma tu <em style="font-style:normal;">correo.</em></h1>
 ${p(esc(c.intro))}
 ${p("Para confirmar, abre el enlace y pulsa «Confirmar mi correo».")}
-<p style="margin:0 0 24px;"><a href="${esc(opts.link)}" style="display:inline-block;padding:14px 22px;background:${C.charcoal};color:${C.ivory};text-decoration:none;font-size:16px;border-radius:2px;">Abrir el enlace de confirmación</a></p>
-${p(`Si el botón no funciona, copia esta dirección en tu navegador:<br><span style="word-break:break-all;color:${C.copperInk};">${esc(opts.link)}</span>`, "font-size:14px;")}
+<p style="margin:0 0 24px;"><a href="${esc(opts.link)}" style="display:inline-block;padding:12px 24px;background:${C.action};color:${C.canvas};text-decoration:none;font-size:16px;font-weight:600;line-height:24px;border-radius:24px;">Abrir el enlace de confirmación</a></p>
+${p(`Si el botón no funciona, copia esta dirección en tu navegador:<br><span style="word-break:break-all;color:${C.strong};">${esc(opts.link)}</span>`, "font-size:14px;")}
 ${p(esc(c.after))}
-${p(`El enlace vence en ${opts.ttlMinutes} minutos y sirve una sola vez. Si vence, <a href="${esc(recover)}" style="color:${C.copperInk};">pide otro enlace</a>.`)}
-<hr style="border:0;border-top:1px solid ${C.stone};margin:24px 0;">
+${p(`El enlace vence en ${opts.ttlMinutes} minutos y sirve una sola vez. Si vence, <a href="${esc(recover)}" style="color:${C.strong};">pide otro enlace</a>.`)}
+<hr style="border:0;border-top:1px solid ${C.hairline};margin:24px 0;">
 ${p(esc(c.scope), `font-size:14px;color:${C.muted};`)}
 ${p(esc(ignore), `font-size:14px;color:${C.muted};`)}
-${p(`<a href="${esc(help)}" style="color:${C.copperInk};">Ayuda</a>`, "font-size:14px;")}
+${p(`<a href="${esc(help)}" style="color:${C.strong};">Ayuda</a>`, "font-size:14px;")}
 </div>
 </body></html>`;
 
@@ -141,23 +144,23 @@ export function marketingConfirmationEmail(opts: {
   ].join("\n");
 
   const p = (s: string, extra = "") =>
-    `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:${C.charcoal};${extra}">${s}</p>`;
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${C.ink};${extra}">${s}</p>`;
   const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:${C.ivory};">
-<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:Arial,Helvetica,sans-serif;">
-<p style="margin:0 0 24px;font-size:14px;letter-spacing:.04em;color:${C.muted};">jonylif academy</p>
-<h1 style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.15;color:${C.charcoal};">¿Quieres recibir <em style="color:${C.copperInk};">novedades?</em></h1>
+<body style="margin:0;padding:0;background:${C.canvas};">
+<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:${FONT};">
+<p style="margin:0 0 24px;font-size:14px;font-weight:600;color:${C.strong};">jonylif academy</p>
+<h1 style="margin:0 0 24px;font-family:${FONT_TITLE};font-weight:500;font-size:30px;line-height:1.2;color:${C.strong};">¿Quieres recibir <em style="font-style:normal;">novedades?</em></h1>
 ${p(esc(intro))}
 ${p("Para confirmarlo, abre el enlace y pulsa «Sí, quiero recibir novedades».")}
-<p style="margin:0 0 24px;"><a href="${esc(opts.link)}" style="display:inline-block;padding:14px 22px;background:${C.charcoal};color:${C.ivory};text-decoration:none;font-size:16px;border-radius:2px;">Abrir el enlace de confirmación</a></p>
-${p(`Si el botón no funciona, copia esta dirección en tu navegador:<br><span style="word-break:break-all;color:${C.copperInk};">${esc(opts.link)}</span>`, "font-size:14px;")}
+<p style="margin:0 0 24px;"><a href="${esc(opts.link)}" style="display:inline-block;padding:12px 24px;background:${C.action};color:${C.canvas};text-decoration:none;font-size:16px;font-weight:600;line-height:24px;border-radius:24px;">Abrir el enlace de confirmación</a></p>
+${p(`Si el botón no funciona, copia esta dirección en tu navegador:<br><span style="word-break:break-all;color:${C.strong};">${esc(opts.link)}</span>`, "font-size:14px;")}
 ${p(esc(expiry))}
-<hr style="border:0;border-top:1px solid ${C.stone};margin:24px 0;">
+<hr style="border:0;border-top:1px solid ${C.hairline};margin:24px 0;">
 ${p(esc(scope), `font-size:14px;color:${C.muted};`)}
 ${p(esc(ignore), `font-size:14px;color:${C.muted};`)}
-${p(`Si prefieres no recibirlas, o más adelante quieres darte de baja, <a href="${esc(opts.unsubscribeLink)}" style="color:${C.copperInk};">date de baja aquí</a>.`, "font-size:14px;")}
-${p(`<a href="${esc(help)}" style="color:${C.copperInk};">Ayuda</a>`, "font-size:14px;")}
+${p(`Si prefieres no recibirlas, o más adelante quieres darte de baja, <a href="${esc(opts.unsubscribeLink)}" style="color:${C.strong};">date de baja aquí</a>.`, "font-size:14px;")}
+${p(`<a href="${esc(help)}" style="color:${C.strong};">Ayuda</a>`, "font-size:14px;")}
 </div>
 </body></html>`;
 

@@ -2,43 +2,35 @@ import { keepShortWords } from "@/content/typography";
 import type { ReactNode } from "react";
 
 /**
- * Sección editorial: eyebrow numerado, H2 y contenido. `id` sirve de ancla (p. ej. #programa) y el H2
- * etiqueta la región. `tone="dark"` invierte los roles de color.
+ * Sección de página: antetítulo con punto de color, H2 centrado, bajada opcional y contenido. `id` sirve de ancla
+ * (p. ej. #programa) y el H2 etiqueta la región. `framed` la pone en el marco con textura: solo para el cierre.
  */
 export function EditorialSection({
   id,
   eyebrow,
   title,
-  tone = "light",
-  titleLabel,
+  lead,
+  framed = false,
   children,
 }: {
   id: string;
   eyebrow: string;
   title: ReactNode;
-  tone?: "light" | "dark";
-  /** Texto del título cuando `title` va partido en letras (RevealText, que queda oculto para lectores). */
-  titleLabel?: string;
+  lead?: ReactNode;
+  framed?: boolean;
   children?: ReactNode;
 }) {
   const titleId = `${id}-titulo`;
   return (
-    <section id={id} aria-labelledby={titleId} className={tone === "dark" ? "section dark" : "section"}>
+    <section id={id} aria-labelledby={titleId} className={framed ? "section frame" : "section"}>
       <div className="wrap stack">
-        <div className="stack">
+        <div className="section-head">
           <p className="eyebrow">{eyebrow}</p>
-          <h2 id={titleId} aria-label={titleLabel}>
-            {typeof title === "string" ? keepShortWords(title) : title}
-          </h2>
+          <h2 id={titleId}>{typeof title === "string" ? keepShortWords(title) : title}</h2>
+          {lead ? <p className="section-lead">{lead}</p> : null}
         </div>
         {children}
       </div>
     </section>
   );
-}
-
-/** Numera los eyebrows en el orden en que se renderizan las secciones («02 / Resultados»). */
-export function sectionCounter(start: number) {
-  let n = start;
-  return (label: string) => `${String(n++).padStart(2, "0")} / ${label}`;
 }

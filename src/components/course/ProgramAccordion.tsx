@@ -30,7 +30,7 @@ export function ProgramAccordion() {
 
   return (
     <div className="stack">
-      <div className="actions">
+      <div className="actions curriculum">
         <ProgramToggle targetId="programa-niveles" />
       </div>
       <div id="programa-niveles" className="curriculum">

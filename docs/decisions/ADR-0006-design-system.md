@@ -2,6 +2,8 @@
 
 - **Fecha:** 2026-12-14 · **Aprobador:** pendiente de revisión del propietario (gate Visual) · **Estado:** implementada
 
+> **Reemplazada en parte por [ADR-0027](ADR-0027-design-system-v2.md)** (2026-12-18): paleta, fuentes, radios y superficies oscuras.
+
 ## Decisiones
 1. **Tokens.** `src/styles/tokens.css` es la fuente de verdad: los tokens S01 P07 más la capa S04 P03 de `assets/ui.css` (radios de 4px, contenedor de 1248px, gutters 48/32/20/16, colores funcionales Paper, Error, Success y Disabled). Cuando S01 y S04 difieren, como en los radios (S01: 6px y 8px; S04: 4px), manda S04, que es posterior y coincide con `component-contracts.md`. Tailwind 4 mapea los tokens con `@theme inline` (`bg-ivory`, `text-copper-ink`, `font-serif`…). El CSS propio vive en `@layer base` y `@layer components` para que las utilidades puedan sobrescribirlo.
 2. **Fuentes.** Instrument Serif (400 normal e itálica), Inter y JetBrains Mono, todas con licencia SIL OFL 1.1, cargadas con `next/font/google`. Se descargan en el **build** y se sirven desde el propio dominio, así que el visitante no hace pedidos a Google (el E2E lo verifica). Efecto: el build necesita red hacia Google Fonts. Procedencia: Google Fonts, el mismo origen que referencian S01 P06 y P07.

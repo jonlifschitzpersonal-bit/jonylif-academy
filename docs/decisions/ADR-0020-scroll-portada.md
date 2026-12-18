@@ -4,6 +4,8 @@
 - **Reemplaza en parte a:** [ADR-0019](ADR-0019-movimiento.md), en las reglas «Sin animaciones por scroll» y «Dentro de la marca». El resto de ADR-0019 sigue vigente.
 - **Reemplazada en parte por:** [ADR-0024](ADR-0024-motion-v2.md) (2026-12-17), en «Sin librerías nuevas» (se suma GSAP). Las excepciones de marca del brillo y de los robotitos siguen vigentes y valen también para los robotitos de la demo de agentes.
 
+> **Reemplazada en parte por [ADR-0027](ADR-0027-design-system-v2.md)** (2026-12-18): colores del brillo y robotitos.
+
 ## Contexto
 Con el movimiento de DEV-19 ya en staging, el propietario pidió ir más lejos: «todo animado, scroll con animaciones», y que «cuando hablamos de agentes aparezcan como robotitos animados». Como referencia de estilo pegó la descripción de una landing de otra marca: un brillo en forma de cuenco que se hunde con el scroll y una frase fija que se revela letra por letra.
 
