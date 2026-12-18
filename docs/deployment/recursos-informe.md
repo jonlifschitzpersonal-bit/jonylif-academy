@@ -6,10 +6,11 @@
 
 | | Staging | Producción |
 |---|---|---|
-| Recursos publicados | 1: R03 1.0.0 (2026-12-18, release `e882cc3f8e9b`) | 0 |
-| Descarga directa (`DOWNLOADS_ENABLED`) | Prendida | Apagada |
+| Recursos publicados | 1: R03 1.0.0 (2026-12-18) | 1: R03 1.0.0 (2026-12-18) |
+| Release | `2f7bd91886d9` | `2f7bd91886d9` |
+| Descarga directa (`DOWNLOADS_ENABLED`) | Prendida | Prendida |
 | Entrega protegida de R00 (`ROADMAP_DELIVERY_ENABLED`) | Apagada | Apagada |
-| Biblioteca (`/recursos`) | Publicada, detrás de Access | 404 |
+| Biblioteca (`/recursos`) | Publicada, detrás de Access | Publicada |
 
 **R03 1.0.0 está aprobado** (A5, propietario, 2026-12-18) y en el catálogo público del repo. La tabla muestra lo que está arriba en cada entorno, y se actualiza con cada release. Nada se publica de forma implícita.
 
@@ -21,7 +22,7 @@ Salvo R03, todos están en borrador (`status: draft`, `publishable: false`), con
 |---|---|---|---|---|---|
 | R00 | Roadmap (guía PDF + HTML) | `2027-draft` | Protegida por correo (ADR-0013); el mapa esencial es libre | licencia, revisión de alumno, infraestructura de publicación, ejercicio probado en Claude Code, fuentes de marca, logo, enlaces finales | BLOCKED |
 | R02 | Starter kit de Claude Code (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, compatibilidad en SO reales, permisos efectivos | BLOCKED |
-| R03 | Plantilla de agentes (ZIP, 17982 bytes) | 1.0.0, SHA-256 `b539ea9d574c32d6bedd4c7fa67fbee5b4ee1afd95c79a1fef77ce6c90500e7b` | Directa | Ninguno. Licencia y términos: ADR-0023. Claude Code autenticado: PASS el 2026-12-17 (2.1.351, tres casos). Producción lleva su OK aparte | APROBADO (A5, 2026-12-18) |
+| R03 | Plantilla de agentes (ZIP, 17982 bytes) | 1.0.0, SHA-256 `b539ea9d574c32d6bedd4c7fa67fbee5b4ee1afd95c79a1fef77ce6c90500e7b` | Directa | Ninguno. Licencia y términos: ADR-0023. Claude Code autenticado: PASS el 2026-12-17 (2.1.351, tres casos). OK de producción: propietario, 2026-12-18 | PUBLICADO (2026-12-18) |
 | R04 | Kit de equipos de agentes (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
 | R05 | Kit de contexto y tokens (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado, calidad y consumo de tokens reales | BLOCKED |
 | R06 | Kit de agente Critic (ZIP) | 0.1.0 | Directa | licencia, infraestructura de publicación, Claude Code autenticado | BLOCKED |
@@ -38,6 +39,15 @@ Salvo R03, todos están en borrador (`status: draft`, `publishable: false`), con
 - **Staging real:** 403 sin credencial en todas las rutas, también en la descarga. Vigía correcto y sin errores.
 - **Sin cambios:** los 24 sitios, el panel, los servicios y producción, que sigue en `80e7312e07de` con `/recursos` en 404.
 - **No probado:** la descarga desde un navegador con sesión de Access. La hace el propietario.
+
+## Producción, 2026-12-18 (R03 1.0.0)
+
+- **OK del propietario** («si esta ok»), con la descarga prendida y los Términos 1.1 (PR #62). Release `2f7bd91886d9`, probada antes en staging.
+- **Archivo:** en la carpeta privada de producción, separada de la de staging, con los mismos permisos. SHA-256 comprobado en el VPS.
+- **Incidente:** la primera prueba pública de la descarga dio 403. Una regla de seguridad que el propietario ya tenía en Cloudflare bloquea los archivos comprimidos en todo el dominio. Staging no lo mostró porque su smoke corre dentro del VPS. Se apagó la descarga (la ficha decía «todavía no están disponibles») hasta que el propietario aprobó una excepción solo para `/descargas/` de la academia. El resto de la regla sigue igual: 18 de 19 sondas dan lo mismo que antes, y la otra es la ruta habilitada.
+- **Smoke público, después de la excepción:** 0 fallos. Descarga con el SHA-256 aprobado por línea de comandos y con un clic en Chromium, Firefox y WebKit (tamaño iPhone). Otra versión, otro archivo, los borradores, R00 y la lista de espera dan 404. Sin copia en la caché de Cloudflare.
+- **Sin cambios:** los 24 sitios, el panel y los servicios. Captación, novedades, R00 y analítica siguen apagadas.
+- **No probado:** Safari en un iPhone o una Mac reales.
 
 ## Controles RS
 

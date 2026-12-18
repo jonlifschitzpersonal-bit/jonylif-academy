@@ -13,7 +13,7 @@
 | Esquema, roles y permisos | Migraciones del repo (`db/migrations`) | Se aplican desde el commit de la copia |
 | App | Release del workflow: commit, lockfile, SHA-256 y manifiesto. Quedan la actual y la anterior en el VPS, y los paquetes en la carpeta de operaciones local | `current` a la anterior |
 | Configuración (`*.env`, unidades, túnel) | Copia `*.antes-<cambio>` en el VPS antes de cada cambio, y copia del túnel en la carpeta de operaciones | Volver a la copia y reiniciar |
-| Archivos de recursos (R00 y kits, DEV-17) | No se copian desde el VPS: no son datos. Cada archivo aprobado vive en la carpeta privada de recursos (fuera del repo) y su SHA-256 está en `approvals.json`. Hoy está R03 1.0.0, solo en staging | Volver a copiar el archivo aprobado a `DELIVERY_FILES_DIR` y comprobar el SHA-256 ([runbook de recursos](recursos-runbook.md)) |
+| Archivos de recursos (R00 y kits, DEV-17) | No se copian desde el VPS: no son datos. Cada archivo aprobado vive en la carpeta privada de recursos (fuera del repo) y su SHA-256 está en `approvals.json`. Hoy está R03 1.0.0, en staging y en producción | Volver a copiar el archivo aprobado a `DELIVERY_FILES_DIR` y comprobar el SHA-256 ([runbook de recursos](recursos-runbook.md)) |
 | Secretos | Inventario de **referencias** (qué clave existe, dónde vive y cómo rotarla), sin valores | Rotar en el proveedor y reescribir el env |
 
 ## 2. Cómo se usa
