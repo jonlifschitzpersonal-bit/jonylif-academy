@@ -6,10 +6,10 @@
 
 | | Staging | Producción |
 |---|---|---|
-| Recursos publicados | 0 | 0 |
-| Descarga directa (`DOWNLOADS_ENABLED`) | Apagada | Apagada |
+| Recursos publicados | 1: R03 1.0.0 (2026-12-18, release `e882cc3f8e9b`) | 0 |
+| Descarga directa (`DOWNLOADS_ENABLED`) | Prendida | Apagada |
 | Entrega protegida de R00 (`ROADMAP_DELIVERY_ENABLED`) | Apagada | Apagada |
-| Biblioteca (`/recursos`) | 404: sin recursos publicados no hay biblioteca | 404 |
+| Biblioteca (`/recursos`) | Publicada, detrás de Access | 404 |
 
 **R03 1.0.0 está aprobado** (A5, propietario, 2026-12-18) y en el catálogo público del repo. La tabla muestra lo que está arriba en cada entorno, y se actualiza con cada release. Nada se publica de forma implícita.
 
@@ -31,11 +31,19 @@ Salvo R03, todos están en borrador (`status: draft`, `publishable: false`), con
 
 **Pruebas que ya existen:** el catálogo registra pruebas locales del 2026-12-14 (entre 10 y 21 por kit, en Linux). Son pruebas sintéticas del kit y **no** reemplazan las pruebas reales (S05_P05 §11). La revisión de alumno ya no se pide para los kits (decisión del propietario, 2026-12-17, ADR-0022); R00 la conserva.
 
+## Staging, 2026-12-18 (R03 1.0.0)
+
+- **Archivo:** en la carpeta privada de staging, dueño `root`. El servicio lo lee y no lo puede escribir. SHA-256 comprobado en el VPS.
+- **Smoke en el VPS:** se hizo con la misma release y los mismos archivos, en un proceso temporal, interno y sin secretos, porque staging exige Access. La ficha ofrece la descarga y los bytes traen el SHA-256 aprobado. Otra versión, otro archivo, una ficha inventada, R00 y la lista de espera dan 404. El aviso de privacidad es el 1.1.
+- **Staging real:** 403 sin credencial en todas las rutas, también en la descarga. Vigía correcto y sin errores.
+- **Sin cambios:** los 24 sitios, el panel, los servicios y producción, que sigue en `80e7312e07de` con `/recursos` en 404.
+- **No probado:** la descarga desde un navegador con sesión de Access. La hace el propietario.
+
 ## Controles RS
 
 | ID | Estado | Evidencia |
 |---|---|---|
 | RS-01 | PASS para R03 · BLOCKED para los demás | R03 cumple los requisitos del runbook §2; los demás tienen los gates de la tabla |
 | RS-02 | PASS | Las aprobaciones de descarga llevan el nombre y el SHA-256 de cada archivo. Un archivo distinto deja el recurso afuera y rompe el build si se edita a mano. Se descarga solo lo que está en el catálogo verificado. Pruebas: un borrador canario con su archivo en la carpeta da 404, y un archivo alterado no se entrega. Con R03: descarga local con el SHA-256 aprobado, y 404 para otra versión, otro archivo y las fichas en borrador |
-| RS-03 | PASS (mecanismo, local) · NA (publicación) | R00 nunca tiene descarga directa (prueba). Kits sin correo. Retiro de una versión: la misma URL da 404 aunque el archivo siga en la carpeta (prueba). Respuestas `private, no-cache`, sin caché compartida |
+| RS-03 | PASS | R00 nunca tiene descarga directa (prueba). Kits sin correo. Retiro de una versión: la misma URL da 404 aunque el archivo siga en la carpeta (prueba). Respuestas `private, no-cache`, sin caché compartida |
 | RS-04 | PASS | Este informe |
