@@ -5,6 +5,8 @@ const PAGES = [
   { path: "/", name: "inicio", status: 200 },
   { path: "/curso/claude-code", name: "curso", status: 200 },
   { path: "/ayuda", name: "ayuda", status: 200 },
+  { path: "/privacidad", name: "privacidad", status: 200 },
+  { path: "/terminos", name: "terminos", status: 200 },
   { path: "/no-existe", name: "404", status: 404 },
 ] as const;
 

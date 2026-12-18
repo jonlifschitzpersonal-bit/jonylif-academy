@@ -23,8 +23,12 @@ const ALLOWED_EMAIL_DOMAINS = [
   /(?:^|\.)localhost$/i,
   /^anthropic\.com$/i, // línea de coautoría de los commits (noreply)
 ];
-/** Direcciones de ejemplo que forman parte del texto del sitio (mensaje de formato del correo). */
-const ALLOWED_ADDRESSES = new Set(["nombre@dominio.com"]);
+/** Direcciones admitidas: la de ejemplo del mensaje de formato del correo y el contacto público del sitio. */
+const ALLOWED_ADDRESSES = new Set([
+  "nombre@dominio.com",
+  // Contacto público del sitio, aprobado por el propietario el 2026-12-17 (src/content/contact.ts, DEV-16).
+  "jonlifschitz@gmail.com",
+]);
 /**
  * Marcador para una línea con un valor sintético que parece real (p. ej. una URL de prueba con contraseña inventada).
  * Debe ir en la misma línea y queda a la vista en la revisión.

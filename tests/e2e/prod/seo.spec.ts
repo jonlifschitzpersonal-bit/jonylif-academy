@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { PUBLIC_CONTACT_EMAIL } from "../../../src/content/contact";
 
 /** DEV-07: ayuda, legales, 404, metadata, robots y sitemap contra el build de producción. */
-const PUBLIC_PAGES = ["/", "/curso/claude-code", "/ayuda"];
+const PUBLIC_PAGES = ["/", "/curso/claude-code", "/ayuda", "/privacidad", "/terminos"];
 
 test("cada página publicada tiene título y descripción propios, en español, sin canonical ni OG mientras no hay indexación", async ({
   page,
@@ -37,22 +38,28 @@ test("robots.txt bloquea todo y no anuncia sitemap; sitemap.xml no lista ninguna
   expect(await sitemap.text()).not.toMatch(/<url>/);
 });
 
-test("ayuda: preguntas actuales, sin contacto inventado ni formularios", async ({ page }) => {
+test("ayuda: preguntas actuales y el contacto aprobado, sin formularios", async ({ page }) => {
   const res = await page.goto("/ayuda");
   expect(res?.status()).toBe(200);
   await expect(page.locator("h1")).toHaveText("Encuentra el siguiente paso.");
   await expect(page.locator(".accordion summary")).toHaveCount(3);
-  await expect(page.getByText("Todavía no hay un canal de contacto publicado.")).toBeVisible();
-  await expect(page.locator('a[href^="mailto:"], form, input')).toHaveCount(0);
+  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute("href", `mailto:${PUBLIC_CONTACT_EMAIL}`);
+  await expect(page.locator("form, input")).toHaveCount(0);
   await page.locator(".accordion summary").first().press("Enter");
   await expect(page.getByText("No hay fecha de inscripción confirmada.")).toBeVisible();
 });
 
-for (const path of ["/privacidad", "/terminos"]) {
-  test(`${path}: 404 real mientras no haya texto aprobado`, async ({ request }) => {
-    const res = await request.get(path);
-    expect(res.status()).toBe(404);
-    expect(await res.text()).not.toMatch(/maqueta|política de privacidad vigente/i);
+for (const [path, title] of [
+  ["/privacidad", "Aviso de privacidad"],
+  ["/terminos", "Términos de uso"],
+] as const) {
+  test(`${path}: v1 aprobada, con versión, fecha y contacto`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveText(title);
+    await expect(page.getByText("Versión 1.0 · vigente desde el 17 de diciembre de 2026")).toBeVisible();
+    await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute("href", `mailto:${PUBLIC_CONTACT_EMAIL}`);
+    await expect(page.locator("main")).not.toContainText(/REVISIÓN LEGAL|borrador|maqueta/i);
   });
 }
 
@@ -71,9 +78,10 @@ for (const path of ["/recursos/kit-que-no-existe", "/recursos"]) {
   });
 }
 
-test("el footer enlaza Ayuda y no muestra legales sin aprobar", async ({ page }) => {
+test("el footer enlaza Ayuda y los legales aprobados", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");
   await expect(footer.getByRole("link", { name: "Ayuda" })).toHaveAttribute("href", "/ayuda");
-  await expect(footer.getByRole("link", { name: /Privacidad|Términos/ })).toHaveCount(0);
+  await expect(footer.getByRole("link", { name: "Privacidad" })).toHaveAttribute("href", "/privacidad");
+  await expect(footer.getByRole("link", { name: "Términos" })).toHaveAttribute("href", "/terminos");
 });

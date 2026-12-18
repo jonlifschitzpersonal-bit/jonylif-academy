@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { helpItems } from "@/content/help";
-import { LEGAL_TEXTS, approvedLegalSlugs } from "@/content/legal";
+import { PUBLIC_CONTACT_EMAIL } from "@/content/contact";
+import { LEGAL_TEXTS, approvedLegalSlugs, privacyCovers } from "@/content/legal";
+import { privacyHref } from "@/server/privacy";
 import { indexableRoutes, robotsRules, sitemapUrls } from "@/domain/seo";
 import { publicResource } from "../fixtures/catalog";
 
@@ -40,9 +42,20 @@ describe("sitemap y robots", () => {
 });
 
 describe("legales y ayuda", () => {
-  it("ningún texto legal está aprobado todavía (gate Legal)", () => {
-    expect(LEGAL_TEXTS).toEqual({ privacidad: null, terminos: null });
-    expect(approvedLegalSlugs()).toEqual([]);
+  it("v1 de privacidad y términos aprobadas (ADR-0026), con el contacto público y sin notas de revisión", () => {
+    expect(approvedLegalSlugs()).toEqual(["privacidad", "terminos"]);
+    for (const text of Object.values(LEGAL_TEXTS)) {
+      const body = JSON.stringify(text);
+      expect(body).toContain(PUBLIC_CONTACT_EMAIL);
+      expect(body).not.toMatch(/REVISIÓN LEGAL|\[[A-ZÁÉÍÓÚ ]+\]|borrador|maqueta/i);
+    }
+  });
+
+  it("la privacidad v1 cubre solo el sitio: no habilita formularios ni analítica", () => {
+    expect(privacyCovers("sitio")).toBe(true);
+    expect(privacyCovers("captacion")).toBe(false);
+    expect(privacyCovers("analitica")).toBe(false);
+    expect(privacyHref()).toBeUndefined();
   });
 
   it("la ayuda no ofrece acciones que todavía no existen", () => {

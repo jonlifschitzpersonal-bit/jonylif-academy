@@ -15,11 +15,11 @@ Estados: PASS · FAIL · BLOCKED (depende de un permiso, una persona o un recurs
 | Gate | Estado | Qué falta | De quién depende |
 |---|---|---|---|
 | **Visual** | **PASS** (2026-12-17) | Nada. El propietario recorrió en staging la release `e61f28c9316a` (DEV-19, DEV-20, DEV-21 y DEV-23, con el retrato real): «está perfecto». El logo y las fuentes están verificados en DEV-04 | — |
-| **Accesibilidad** | Pendiente | Automático: PASS (QA-01 a QA-06, contraste, teclado, foco, reflow y movimiento reducido). **QA-11, lector de pantalla: BLOCKED** | Una persona con lector de pantalla (guion en `docs/qa/`) |
+| **Accesibilidad** | Riesgo aceptado para el sitio informativo (2026-12-17) · pendiente para la lista de espera | Automático: PASS (QA-01 a QA-06, contraste, teclado, foco, reflow y movimiento reducido). **QA-11, lector de pantalla: BLOCKED**; requisito de la etapa 4b | Una persona con lector de pantalla (guion en `docs/qa/`) |
 | **Compatibilidad** | Pendiente | 3 motores y emulación: PASS. **QA-07, Safari comercial, iPhone y Android físicos: NOT RUN** | Propietario, con sus dispositivos |
-| **UX** | Pendiente | **QA-15, sesiones con usuarios: BLOCKED** por decisión del propietario | Propietario: hacerlas o aceptar el riesgo por escrito |
-| **Curso** | Pendiente | El texto no promete fechas, precio ni cupos (ADR-0007). Falta que el propietario apruebe programa, alcance y condiciones para producción | Propietario |
-| **Legal y privacidad** | Pendiente | Privacidad y términos responden 404 hasta tener texto aprobado. Faltan el contacto real, los proveedores (Supabase, Resend y Cloudflare), la conservación de datos (incluidos los 28 días de copias, ADR-0021) y el tratamiento | Propietario y quien haga la revisión legal |
+| **UX** | Riesgo aceptado para el sitio informativo (2026-12-17) · pendiente para la lista de espera | **QA-15, sesiones con usuarios: BLOCKED**; requisito de la etapa 4b | Propietario |
+| **Curso** | **PASS** (2026-12-17) | El propietario aprobó la hoja del curso ([apertura-informativa §2](apertura-informativa.md)) | — |
+| **Legal y privacidad** | v1 para el sitio informativo (2026-12-17) · pendiente para la lista de espera | Privacidad y términos v1 con el contacto real y los proveedores del sitio informativo (Cloudflare y Hostinger); la v1 de privacidad declara que cubre solo el sitio, así que no habilita formularios ni analítica (ADR-0026). Para la 4b falta la v2: Supabase y Resend, la conservación de datos (incluidos los 28 días de copias, ADR-0021), el borrado y la supresión | Propietario; revisión de un abogado opcional, no hecha |
 | **Infraestructura** | Staging PASS; producción cerrada PASS (etapa 3: base, servicio, copias, vigía y ensayos) | Al abrir (A4): comprobar el `robots.txt` combinado de Cloudflare y la app (decisión del propietario: queda prendido); D3 ya corregido | Desarrollo, en la publicación |
 | **Publicación** | Pendiente | Proyección pública revisada (catálogo vacío: PASS); rollback ensayado en staging y en producción cerrada (PASS); autorización A4 | Propietario |
 

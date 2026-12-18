@@ -1,3 +1,5 @@
+import { LEGAL_TEXTS } from "./legal";
+
 /**
  * Navegación del sitio. Regla del handoff: ocultar la navegación y los CTA que no tienen destino operativo.
  * Un ítem solo se muestra cuando su ruta existe y su gate lo permite; se activa en el ticket que la implementa.
@@ -29,8 +31,8 @@ export const FOOTER_NAV: readonly NavItem[] = [
   { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: true },
   { href: "/recursos", label: "Recursos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
   { href: "/ayuda", label: "Ayuda", enabledBy: "DEV-07", enabled: true },
-  { href: "/privacidad", label: "Privacidad", enabledBy: "DEV-07 + gate Legal", enabled: false },
-  { href: "/terminos", label: "Términos", enabledBy: "DEV-07 + gate Legal", enabled: false },
+  { href: "/privacidad", label: "Privacidad", enabledBy: "DEV-07 + gate Legal", enabled: LEGAL_TEXTS.privacidad !== null },
+  { href: "/terminos", label: "Términos", enabledBy: "DEV-07 + gate Legal", enabled: LEGAL_TEXTS.terminos !== null },
 ];
 
 export function enabledItems(items: readonly NavItem[]): NavItem[] {

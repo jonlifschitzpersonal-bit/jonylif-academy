@@ -60,7 +60,7 @@ describe("AN-02 · apagado por defecto", () => {
     expect(queries).toEqual([]);
   });
 
-  it("en producción, sin aviso de privacidad aprobado, sigue cerrado", async () => {
+  it("en producción, sin un aviso de privacidad que cubra la analítica (la v1 no la cubre), sigue cerrado", async () => {
     const { d, queries } = deps({ ...ON, APP_ENV: "production", APP_ORIGIN: "https://academia.example", EMAIL_MODE: "fake" });
     expect((await handleClientEvent(req({ v: 1, name: "home_view", page: "home" }, { origin: "https://academia.example" }), d)).status).toBe(503);
     expect(queries).toEqual([]);
