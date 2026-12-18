@@ -32,6 +32,19 @@ El puntaje sigue en 100. En la portada en celular, lo más grande de la pantalla
 ## Pruebas que cambiaron
 Siete, porque cambió lo pedido. Están una por una en el ADR-0027.
 
+## Staging (2026-12-18)
+Aprobado por el propietario («si»), junto con el merge del PR #64. Release `0b0cea50baaa`; producción no se tocó (sigue en `2f7bd91886d9`).
+
+| Paso | Resultado |
+|---|---|
+| Paquete del workflow, verificado en local | SHA-256 OK; manifiesto con 2361 archivos, 0 distintos; 47 marcadores privados y 0 hallazgos |
+| Copia previa de la base de staging | PASS |
+| Cambio y arranque | 2 s; 403 sin credencial; vigía OK; 0 errores |
+| Comprobación con los archivos del servidor, en un proceso temporal | PASS: páginas, textos, letra nueva, sin colores anteriores, descarga de R03 con el mismo SHA-256 y 404 en lo no publicado |
+| Línea base | Las 24 webs del VPS con los mismos códigos; los mismos servicios activos; 0 unidades fallidas |
+
+Se borró del servidor `e882cc3f8e9b`. Se conservan `2f7bd91886d9` (para volver atrás en staging) y `80e7312e07de` (para volver atrás en producción).
+
 ## Gates pendientes
-- Que el propietario revise el resto de las páginas.
-- Merge, staging y producción, cada uno con su OK.
+- Que el propietario recorra staging.
+- Producción, con su OK para esta versión.
