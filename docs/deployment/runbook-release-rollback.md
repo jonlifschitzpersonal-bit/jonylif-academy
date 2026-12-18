@@ -14,10 +14,10 @@
 
 ## 2. Entornos
 
-| | Staging | Producción (etapa 3, cerrada) |
+| | Staging | Producción (abierta desde la A4, 2026-12-17) |
 |---|---|---|
 | Hostname | `staging-academia.jonathanlif.com.ar` (hasta el 2026-12-16 fue `academia`) | `academia.jonathanlif.com.ar` |
-| Entrada | Túnel + app de Access «Academia staging» (solo el propietario) | Túnel + app de Access «Academia producción», con su propia audiencia (solo el propietario). Sin Access recién con A4 |
+| Entrada | Túnel + app de Access «Academia staging» (solo el propietario) | Túnel, **sin Access** desde la A4 (2026-12-17). La app «Academia producción» se borró; su configuración quedó guardada en la carpeta de operación para recrearla |
 | Servicio | `jonylif-academy-staging`, `127.0.0.1:3000` | `jonylif-academy-production`, `127.0.0.1:3001` |
 | Configuración | `/etc/jonylif-academy/staging.env` | `/etc/jonylif-academy/production.env` |
 | Base | Supabase Free de staging (`sa-east-1`) | Supabase Free propio (`sa-east-1`), con usuarios `academy_production`, `academy_backup_production` y `academy_reporting_production` |
@@ -128,3 +128,23 @@ Aprobado por el propietario («Si»). Producción pasó de `82ab4b33d46c` a `e61
 
 La release anterior (`82ab4b33d46c`) sigue en disco para volver atrás con el mismo cambio de enlace (§4).
 
+## 10. Apertura informativa (A4, 2026-12-17)
+
+Autorizada por el propietario («hacelo y subí todo y hacé todo»). Release `80e7312e07de` (legales v1 y contacto, PR #58).
+
+| Paso | Resultado |
+|---|---|
+| Release del workflow, verificada en local | SHA-256 del paquete OK; manifiesto con 2361 archivos, 0 distintos; 53 marcadores y 0 hallazgos |
+| Staging | Copia previa, cambio en 2 s, 403 sin credencial en todas las rutas, vigía OK, 0 errores, las 24 webs iguales |
+| Producción cerrada | Copia previa, cambio en 3,1 s, flags sin cambios |
+| Apertura, paso 1 (app) | `MAINTENANCE_MODE=false`, `ACCESS_ENFORCED=false`, `INDEXING_ENABLED=true`; vigía con `WEB_EXPECT=200`. Arranque en 1 s; 200 en inicio, curso, ayuda, privacidad y términos; 404 en lo apagado; `index, follow` y `canonical` correctos; sitemap con 5 URLs. Access de Cloudflare siguió protegiendo durante este paso |
+| Apertura, paso 2 (Cloudflare) | Borrada la app de Access «Academia producción» (configuración guardada). Quedan «Academia staging» y el panel |
+| Smoke público (RL-10) | 200 y 404 esperados desde internet; sin cookies; CSP, HSTS, `nosniff` y `Referrer-Policy` presentes; staging sigue en 302 a Access; las 24 webs del VPS iguales; 0 unidades fallidas |
+| Vigía | Nuevo chequeo `publico`: pide `https://academia.jonathanlif.com.ar/` de punta a punta (Cloudflare y túnel) y avisa por Telegram como los demás |
+
+**Observación:** Cloudflare Web Analytics está prendida para toda la zona `jonathanlif.com.ar` con una regla única (`host: *`), y el plan gratuito no admite una segunda regla para excluir la academia. Su script se inyecta en el HTML, pero la CSP de la app lo bloquea, así que no se junta nada y el aviso de privacidad sigue siendo correcto. Queda un error en la consola. Arreglo propuesto: responder con `Cache-Control: no-transform` en las páginas de la academia, para que Cloudflare no modifique el HTML. Va en la próxima release, después de probarlo en staging.
+
+**Volver atrás:**
+- **Cerrar sin perder nada:** `MAINTENANCE_MODE=true` en `/etc/jonylif-academy/production.env` y reiniciar el servicio. El sitio responde con la página de mantenimiento.
+- **Volver a la configuración cerrada completa:** restaurar `production.env.antes-a4` y el vigía `.antes-a4`, reiniciar y recrear la app de Access con la configuración guardada. La audiencia nueva va en `ACCESS_AUD`.
+- **Versión anterior:** `e61f28c9316a` sigue en disco (§4).

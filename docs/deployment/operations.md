@@ -16,7 +16,7 @@
 |---|---|---|---|
 | Base que no responde, cola atrasada (más de 15 min), envíos trabados o fallidos, cuota de correo al 80 % | `ops:status` (rol de reporte, solo contadores), corrido por el vigía cada 5 min | Aviso a Telegram al segundo fallo seguido, recordatorio cada 6 h y aviso al recuperarse. Ensayado: base inaccesible y correo rechazado | Igual, con su propio rol (`academy_reporting_production`) y su propio vigía; los mensajes dicen «producción» |
 | Copia diaria fallida o ausente | Vigía: la unidad de copias falló, o no hay un `backup.run` en las últimas 26 h | Aviso a Telegram (mismas reglas) | Igual; copia a las 06:45 UTC |
-| Servicio caído o reiniciándose | systemd (`Restart=on-failure`) y el vigía: servicio activo y 403 sin credencial | Aviso a Telegram (mismas reglas) | Igual: el vigía pide 403 sin credencial en `127.0.0.1:3001` mientras esté cerrada. Al abrir (A4) cambia a 200, y el monitor de sitios del VPS (que hoy no la mira) suma el hostname |
+| Servicio caído o reiniciándose | systemd (`Restart=on-failure`) y el vigía: servicio activo y 403 sin credencial | Aviso a Telegram (mismas reglas) | Abierta desde la A4 (2026-12-17): el vigía pide 200 en `127.0.0.1:3001` y, con el chequeo nuevo `publico`, 200 en `https://academia.jonathanlif.com.ar/` de punta a punta. El monitor de sitios del VPS no la mira, porque arma su lista con los dominios de Hestia y no se tocó |
 | CPU, RAM, swap, OOM y carga del host | Alarma de presión del VPS (cada 5 min) | Activo, para todo el VPS | Sin cambios: ya nombra al culpable |
 | Disco e inodos | Alarma de presión del VPS | Activo | Sin cambios |
 | Certificado | Cloudflare (borde) y el monitor de sitios (origen) | Activo | Sin cambios |

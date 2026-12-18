@@ -1,6 +1,6 @@
 # Apertura informativa (DEV-16, etapa 4a)
 
-**Plan aprobado por el propietario el 2026-12-17** («si»). Primera apertura de producción: solo el inicio, el curso y la ayuda, como sitio informativo. **Todo lo demás sigue apagado.** La lista de espera se abre después, en la etapa 4b.
+**Plan aprobado por el propietario el 2026-12-17** («si»). **Abierta el 2026-12-17** con la release `80e7312e07de` (A4: «hacelo y subí todo y hacé todo»; detalle en el [runbook §10](runbook-release-rollback.md)). Primera apertura de producción: solo el inicio, el curso y la ayuda, como sitio informativo. **Todo lo demás sigue apagado.** La lista de espera se abre después, en la etapa 4b.
 
 | Sigue apagado en la 4a | Flag o estado |
 |---|---|
@@ -9,7 +9,7 @@
 | Novedades | `MARKETING_ENABLED=false` |
 | Analítica | `ANALYTICS_ENABLED=false` |
 | Biblioteca y descargas | catálogo vacío, `DOWNLOADS_ENABLED=false` |
-| Indexación | se decide en la A4 (ver §5) |
+| ~~Indexación~~ | **prendida en la A4**: `INDEXING_ENABLED=true` |
 
 ## 1. Gates y en qué quedan
 
@@ -18,11 +18,11 @@
 | Visual | **PASS** (2026-12-17) | Nada. El propietario recorrió la release `e61f28c9316a` en staging («está perfecto»); retrato aprobado en DEV-21; logo y fuentes verificados en DEV-04 |
 | Curso | **PASS** (2026-12-17) | Nada. El propietario aprobó la hoja de §2 («Si»): Product Design, UX, UI y Critic y el proyecto AI Product Studio siguen valiendo, y los costos de herramientas quedan como están. Las cifras del instructor se revisan el día de la apertura |
 | Legal | v1 lista (2026-12-17) | Datos del propietario: Jonathan Lifschitz, Buenos Aires, con su correo personal como contacto público. Registros del servidor: 7 días (journald del VPS). La v1 está en `src/content/legal.ts`, sin las notas de revisión, y queda vigente al mergear su PR con el OK del propietario. La revisión de un abogado no se hizo |
-| Compatibilidad | Pendiente | QA-07 corto con los dispositivos del propietario (§3) |
+| Compatibilidad | **Riesgo aceptado para la 4a** (2026-12-17) | QA-07 no se ejecutó: el propietario autorizó abrir sin revisar («confío»). Se hace antes de la 4b |
 | Accesibilidad | **Riesgo aceptado para la 4a** (2026-12-17) | QA-11 antes de la 4b |
 | UX | **Riesgo aceptado para la 4a** (2026-12-17) | QA-15 antes de la 4b |
 | Infraestructura | PASS (producción cerrada) | Nada. Producción cerrada pasó a `e61f28c9316a` el 2026-12-17 con el OK del propietario: copia previa de la base, manifiesto con 2360 archivos y 0 distintos, arranque en 3,6 s, 403 sin credencial en todas las rutas y mantenimiento y flags sin cambios. Las 24 webs del VPS y los servicios, iguales antes y después |
-| Publicación | Pendiente | A4 (§5) |
+| Publicación | **PASS** (A4, 2026-12-17) | — |
 
 ## 2. Hoja del curso (gate Curso)
 
@@ -77,3 +77,8 @@ Recomendación aprobada en el plan. **El propietario confirmó el texto tal cual
    - Revisar el `robots.txt` gestionado de Cloudflare (RL-08).
 7. Apertura: se apaga el mantenimiento y se saca Access del hostname de producción. Lo hace desarrollo con el OK del propietario en ese momento.
 8. Después de abrir: smoke autorizado (RL-10), cookies reales que pone Cloudflare (aviso de privacidad, «Cookies») y vigía en verde.
+
+## 6. Resultado de la A4 (2026-12-17)
+- Decisiones que el propietario delegó («hacé todo»): indexación **prendida** desde el primer día; el `robots.txt` gestionado de Cloudflare queda prendido. Se combina bien con el de la app: búsqueda sí, entrenamiento de IA no, y sitemap anunciado.
+- Cookies reales: ninguna en el sitio público. El aviso de privacidad no cambia.
+- Pendiente: QA-07 con dispositivos; el error de consola por el script de Web Analytics de Cloudflare (bloqueado por la CSP; arreglo propuesto en el runbook §10); las cifras del instructor, al día; y la etapa 4b (lista de espera).
