@@ -16,6 +16,7 @@ type HeroLink = { href: `/${string}`; label: string };
  * `illustration` usa una ilustración editorial del prototipo; `art`, cualquier otro nodo.
  * `badge` va entre el eyebrow y el H1; `children` (cifras, notas) va después de los CTA.
  * `media` es un bloque propio con su accesibilidad (p. ej. la terminal con sus controles): va sin envoltorio oculto.
+ * `framed` es la versión de la portada: centrada, con `media` debajo y dentro de un marco (ADR-0027).
  * Entrada (DEV-19): eyebrow, título, texto, acciones y arte entran escalonados una vez; en reposo, todo visible.
  */
 export function Hero({
@@ -30,6 +31,7 @@ export function Hero({
   badge,
   media,
   titleReveal,
+  framed = false,
   children,
 }: {
   eyebrow: string;
@@ -44,11 +46,12 @@ export function Hero({
   media?: ReactNode;
   /** Título que se escribe letra por letra al cargar (DEV-20). Reemplaza a `title` en pantalla y en el nombre. */
   titleReveal?: RevealSegment[];
+  framed?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <section className="section hero" aria-labelledby="hero-title">
-      <div className="wrap two">
+    <section className={framed ? "section hero frame" : "section hero"} aria-labelledby="hero-title">
+      <div className={framed ? "wrap hero-center" : "wrap two"}>
         <div className="stack">
           <p className="eyebrow enter" style={enterDelay(0)}>
             {eyebrow}

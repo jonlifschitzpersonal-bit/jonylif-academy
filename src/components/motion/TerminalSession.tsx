@@ -9,7 +9,7 @@ import { useReducedMotion } from "./useReducedMotion";
  * - Dura más de 5 s, así que tiene pausa (WCAG 2.2.2) y, al terminar, «Repetir».
  * - El texto de la sesión está entero en el DOM desde el principio (la animación es solo visual), así que los lectores
  *   de pantalla lo leen completo; los símbolos decorativos ($, >, ●, ✓) van ocultos.
- * - Superficie oscura (.dark): el anillo de foco usa el cobre claro, con contraste sobre el fondo.
+ * - Ventana blanca con tres puntos grises (ADR-0027).
  */
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
@@ -81,7 +81,7 @@ export function TerminalSession() {
   const reduced = useReducedMotion();
 
   return (
-    <figure className="term dark" data-paused={paused ? "true" : undefined}>
+    <figure className="term" data-paused={paused ? "true" : undefined}>
       <div className="term-bar" aria-hidden="true">
         <span className="term-dot" />
         <span className="term-dot" />

@@ -1,16 +1,14 @@
-import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Lexend } from "next/font/google";
 
 /**
- * Fuentes de marca (ADR-0006). Las tres tienen licencia SIL Open Font License 1.1 y vienen de Google Fonts.
+ * Fuentes de marca (ADR-0027). Las tres tienen licencia SIL Open Font License 1.1 y vienen de Google Fonts.
  * next/font las descarga en el build y las sirve desde el propio dominio:
- * el navegador del visitante no hace pedidos a Google.
+ * el navegador del visitante no hace pedidos a Google. Lexend e Inter son variables (Inter se usa en peso 380).
  */
-export const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  style: ["normal", "italic"],
+export const lexend = Lexend({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-instrument-serif-face",
+  variable: "--font-lexend-face",
 });
 
 export const inter = Inter({
@@ -25,4 +23,4 @@ export const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono-face",
 });
 
-export const fontVariables = [instrumentSerif.variable, inter.variable, jetbrainsMono.variable].join(" ");
+export const fontVariables = [lexend.variable, inter.variable, jetbrainsMono.variable].join(" ");

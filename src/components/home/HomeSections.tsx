@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { Illustration } from "@/components/art/Illustration";
 import { Accordion } from "@/components/ui/Accordion";
 import { ProfileText } from "@/components/ui/ProfileText";
 import {
@@ -15,12 +16,9 @@ import {
 import { keepShortWords } from "@/content/typography";
 
 /**
- * La portada después del hero y la frase fija (DEV-23, ADR-0025): la dirección A, «índice editorial», que eligió el
- * propietario. Todo es tipografía: números grandes, el programa como índice, la metodología en cuatro columnas y los
- * resultados en filas; la única imagen es la foto del instructor.
- * Reglas tomadas de Taste Skill: una sección por pantalla con su h2 primero y arriba, bordes iguales (`.wrap`),
- * separación solo por cambio de fondo, nada aparece al hacer scroll, un solo estilo de botón y una escala de títulos,
- * sin pie bajo las imágenes. Textos: solo los aprobados.
+ * La portada después del hero y la frase fija (ADR-0027, reemplaza la dirección A de ADR-0025): mismos textos y mismo
+ * orden, en tarjetas. Secciones blancas separadas por aire; el punto del antetítulo rota cian, amarillo y coral; nada
+ * aparece al hacer scroll; el único marco con textura es el cierre. Textos: solo los aprobados.
  */
 
 const METHOD_STEPS = [
@@ -32,70 +30,74 @@ const METHOD_STEPS = [
 
 const PROGRAM_SUMMARY = "4 niveles, 11 módulos, 53 clases esenciales y 2 opcionales previstas.";
 
-type Tone = "ivory" | "paper" | "dark";
+type Hue = "cyan" | "yellow" | "coral";
+const TRIO: readonly Hue[] = ["cyan", "yellow", "coral"];
 
-/** Una pantalla: h2 primero, contenido arriba, alto mínimo de una (o dos) pantallas en escritorio. */
+function Heading({ id, eyebrow, title, lead }: { id: string; eyebrow: string; title: ReactNode; lead?: string }) {
+  return (
+    <header className="land-head">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 id={id}>{typeof title === "string" ? keepShortWords(title) : title}</h2>
+      {lead ? <p className="land-lead">{lead}</p> : null}
+    </header>
+  );
+}
+
 function Screen({
   id,
-  tone = "ivory",
+  hue,
   eyebrow,
   title,
-  screens = 1,
+  lead,
   className,
   children,
 }: {
   id: string;
-  tone?: Tone;
+  hue: Hue;
   eyebrow: string;
   title: ReactNode;
-  screens?: 1 | 2;
+  lead?: string;
   className?: string;
   children: ReactNode;
 }) {
   const hid = `${id}-titulo`;
   return (
-    <section
-      id={id}
-      aria-labelledby={hid}
-      className={["land-screen", tone === "dark" ? "dark" : "", className ?? ""].join(" ").trim()}
-      data-tone={tone}
-      data-screens={screens}
-    >
+    <section id={id} aria-labelledby={hid} className={["land-screen", className].filter(Boolean).join(" ")} data-hue={hue}>
       <div className="wrap land-wrap">
-        <header className="land-head">
-          <p className="eyebrow">{eyebrow}</p>
-          <h2 id={hid}>{typeof title === "string" ? keepShortWords(title) : title}</h2>
-        </header>
+        <Heading id={hid} eyebrow={eyebrow} title={title} {...(lead ? { lead } : {})} />
         {children}
       </div>
     </section>
   );
 }
 
-function CtaLink({ href, label, tone = "light" }: { href: string; label: string; tone?: "light" | "dark" }) {
+function CtaLink({ href, label }: { href: string; label: string }) {
   return (
-    <a className={tone === "dark" ? "btn btn-dark land-btn" : "btn land-btn"} href={href}>
-      {label} <span aria-hidden="true">→</span>
+    <a className="btn" href={href}>
+      {label}{" "}
+      <span className="btn-icon" aria-hidden="true">
+        →
+      </span>
     </a>
   );
 }
 
-export function HomeSections({ eyebrow, faq }: { eyebrow: (label: string) => string; faq: FaqItem[] }) {
+export function HomeSections({ faq }: { faq: FaqItem[] }) {
   const { photo } = INSTRUCTOR;
   return (
     <>
       <Screen
         id="formacion"
-        tone="dark"
-        eyebrow={eyebrow("Primera formación")}
+        hue="cyan"
+        eyebrow="Primera formación"
         title={
           <>
             {COURSE.nameLead} <br />
             <em>{COURSE.nameAccent}</em>
           </>
         }
+        lead={COURSE.subtitle}
       >
-        <p className="land-lead">{COURSE.subtitle}</p>
         <dl className="land-numbers" aria-label="Programa previsto">
           {PLANNED_STATS.map((s) => (
             <div key={s.label}>
@@ -105,54 +107,52 @@ export function HomeSections({ eyebrow, faq }: { eyebrow: (label: string) => str
           ))}
         </dl>
         <div className="land-row">
-          <CtaLink href={`${COURSE.path}#${COURSE.programAnchor}`} label="Ver programa" tone="dark" />
+          <CtaLink href={`${COURSE.path}#${COURSE.programAnchor}`} label="Ver programa" />
           <p className="land-status">{COURSE.status}</p>
         </div>
       </Screen>
 
       <Screen
         id="programa"
-        eyebrow={eyebrow("Programa")}
-        screens={2}
+        hue="yellow"
+        eyebrow="Programa"
         title={
           <>
             Un camino claro. <em>Paso a paso.</em>
           </>
         }
+        lead={PROGRAM_SUMMARY}
       >
-        <p className="land-lead">{PROGRAM_SUMMARY}</p>
-        <ol className="land-index">
+        <ol className="land-levels">
           {PROGRAM.map((level, i) => (
             <li key={level.id}>
-              <span className="land-index-num" aria-hidden="true">
+              <span className="step-number" aria-hidden="true">
                 {level.number}
               </span>
-              <div>
-                <h3>
-                  <span className="sr-only">Nivel {level.number}: </span>
-                  {level.title}
-                </h3>
-                <ol className="land-modules" start={levelStart(i)}>
-                  {level.modules.map((m) => (
-                    <li key={m.id}>
-                      <span className="land-mono">{m.id}</span> {m.title}
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              <h3>
+                <span className="sr-only">Nivel {level.number}: </span>
+                {level.title}
+              </h3>
+              <ol className="land-modules" start={levelStart(i)}>
+                {level.modules.map((m) => (
+                  <li key={m.id}>
+                    <span className="land-mono">{m.id}</span> {m.title}
+                  </li>
+                ))}
+              </ol>
             </li>
           ))}
         </ol>
       </Screen>
 
-      <Screen id="metodologia" tone="paper" eyebrow={eyebrow("Metodología")} title="Aprende. Practica. Comprueba. Construye.">
+      <Screen id="metodologia" hue="coral" eyebrow="Metodología" title="Aprende. Practica. Comprueba. Construye.">
         <ol className="land-method">
           {METHOD_STEPS.map((s, i) => (
             <li key={s.title}>
-              <span className="land-mono" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
+              <span className="step-number" aria-hidden="true">
+                {i + 1}
               </span>
-              <p className="land-word">{s.title}</p>
+              <h3>{s.title}</h3>
               <p>{s.text}</p>
             </li>
           ))}
@@ -161,7 +161,8 @@ export function HomeSections({ eyebrow, faq }: { eyebrow: (label: string) => str
 
       <Screen
         id="resultados"
-        eyebrow={eyebrow("Resultados")}
+        hue="cyan"
+        eyebrow="Resultados"
         title={
           <>
             De las ideas a <em>proyectos reales.</em>
@@ -169,17 +170,23 @@ export function HomeSections({ eyebrow, faq }: { eyebrow: (label: string) => str
         }
       >
         <ul className="land-results">
-          {HOME_RESULTS.map((r) => (
-            <li key={r.title}>
-              <p className="land-word">{r.title}</p>
-              <p>{r.text}</p>
+          {HOME_RESULTS.map((r, i) => (
+            <li key={r.title} data-hue={TRIO[i]}>
+              {r.art ? <Illustration name={r.art} /> : null}
+              <div className="land-results-text">
+                <h3>{r.title}</h3>
+                <p>{r.text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </Screen>
 
-      <Screen id={INSTRUCTOR.anchor} tone="paper" eyebrow={eyebrow("Instructor")} title={INSTRUCTOR.homeTitle}>
+      <Screen id={INSTRUCTOR.anchor} hue="yellow" eyebrow="Instructor" title={INSTRUCTOR.homeTitle}>
         <div className="land-instructor">
+          <div className="land-photo">
+            <Image src={photo.src} width={520} height={520} alt={photo.alt} loading="lazy" unoptimized />
+          </div>
           <div className="land-text">
             <p className="land-role">
               {INSTRUCTOR.name} · {INSTRUCTOR.role}
@@ -198,31 +205,32 @@ export function HomeSections({ eyebrow, faq }: { eyebrow: (label: string) => str
               ))}
             </dl>
           </div>
-          <div className="land-photo">
-            <Image src={photo.src} width={520} height={520} alt={photo.alt} loading="lazy" unoptimized />
-          </div>
         </div>
       </Screen>
 
-      <Screen id="preguntas" eyebrow={eyebrow("FAQ")} title="Preguntas frecuentes" className="land-faq">
+      <Screen id="preguntas" hue="coral" eyebrow="FAQ" title="Preguntas frecuentes" className="land-faq">
         <Accordion items={faq.map((q) => ({ id: q.id, title: q.question, content: <p>{q.answer}</p> }))} />
       </Screen>
 
-      <Screen
-        id="proximo-paso"
-        tone="dark"
-        eyebrow={eyebrow("Próximo paso")}
-        title={
-          <>
-            Todo empieza con <em>una idea.</em>
-          </>
-        }
-      >
-        <div className="land-close-actions">
-          <CtaLink href={COURSE.path} label="Ver la formación" tone="dark" />
-          <p className="land-status">{COURSE.status}</p>
+      <section id="proximo-paso" aria-labelledby="proximo-paso-titulo" className="land-screen land-close frame" data-hue="cyan">
+        <div className="wrap land-wrap">
+          <div className="land-panel">
+            <Heading
+              id="proximo-paso-titulo"
+              eyebrow="Próximo paso"
+              title={
+                <>
+                  Todo empieza con <em>una idea.</em>
+                </>
+              }
+            />
+            <div className="land-close-actions">
+              <CtaLink href={COURSE.path} label="Ver la formación" />
+              <p className="land-status">{COURSE.status}</p>
+            </div>
+          </div>
         </div>
-      </Screen>
+      </section>
     </>
   );
 }

@@ -4,7 +4,6 @@ import { HomeSections } from "@/components/home/HomeSections";
 import { HomeScroll } from "@/components/motion/HomeScroll";
 import { RevealText, type RevealSegment } from "@/components/motion/RevealText";
 import { TerminalSession } from "@/components/motion/TerminalSession";
-import { sectionCounter } from "@/components/sections/EditorialSection";
 import { Hero } from "@/components/sections/Hero";
 import { COURSE, HOME_FAQ, faqFor } from "@/content/academy";
 import { publicCatalog } from "@/content/public-catalog";
@@ -28,10 +27,9 @@ const STATEMENT: RevealSegment[] = [
 ];
 
 /**
- * Inicio. El hero (terminal, DEV-19), el brillo de cobre y la frase fija que se revela con el scroll (DEV-20,
- * ADR-0020) son los que el propietario aprobó. Lo que sigue es la dirección A de DEV-23 (ADR-0025): formación con
- * números grandes, programa como índice, metodología, resultados, instructor, FAQ y cierre, sin ilustraciones y sin
- * nada que aparezca al bajar. La sección de recursos se omite mientras no haya recursos aprobados (DEV-06).
+ * Inicio. El hero (terminal, DEV-19), el brillo y la frase fija que se revela con el scroll (DEV-20, ADR-0020) son los
+ * que el propietario aprobó, con los colores de ADR-0027. Lo que sigue son las secciones en tarjetas: formación,
+ * programa, metodología, resultados, instructor, FAQ y cierre, sin nada que aparezca al bajar. La sección de recursos se omite mientras no haya recursos aprobados (DEV-06).
  */
 export default function HomePage() {
   const hasResources = publicCatalog.resources.length > 0;
@@ -49,6 +47,7 @@ export default function HomePage() {
         }
         description="Desde tus primeros pasos hasta crear aplicaciones, agentes y automatizaciones. Aprende mediante proyectos y en español."
         titleReveal={HERO_TITLE}
+        framed
         primary={{ href: COURSE.path, label: "Ver la formación" }}
         media={<TerminalSession />}
       />
@@ -61,7 +60,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <HomeSections eyebrow={sectionCounter(2)} faq={faqFor(HOME_FAQ, hasResources)} />
+      <HomeSections faq={faqFor(HOME_FAQ, hasResources)} />
     </div>
   );
 }
