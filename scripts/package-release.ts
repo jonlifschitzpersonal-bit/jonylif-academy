@@ -12,6 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { STATIC_FORBIDDEN, listFiles, markersFromPrivateCatalog, scanArtifacts } from "./lib/artifact-scan.ts";
+import { privateCatalogPath } from "./lib/private-paths.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const standalone = join(root, ".next", "standalone");
@@ -94,9 +95,7 @@ console.log(`Procesos del servidor: ${workerFiles.size} archivos; paquetes: ${[.
 const files = listFiles(out).map((f) => relative(out, f).replaceAll("\\", "/"));
 const problems = files.filter((f) => /(^|\/)\.env/.test(f) || f.endsWith(".map"));
 const markers = [...STATIC_FORBIDDEN];
-const privatePath =
-  process.env.PRIVATE_CATALOG_PATH ??
-  join(root, "..", "jonylif-academy", "04_diseno_ux_ui", "S04_P05_handoff_v0.1.0", "private", "catalog.internal.json");
+const privatePath = privateCatalogPath();
 if (existsSync(privatePath)) {
   const published = new Set(
     (JSON.parse(readFileSync(join(root, "src", "content", "catalog.public.json"), "utf8")).resources as { id: string }[]).map((r) => r.id),

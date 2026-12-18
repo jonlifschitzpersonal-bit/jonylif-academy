@@ -2,7 +2,7 @@
 
 **Fuente:** S05_P05 §11 y RS-01 a RS-04; ADR-0005, ADR-0013 y ADR-0022. **Fecha:** 2026-12-16.
 
-**Estado:** el mecanismo existe (etapa 1). Ningún recurso está aprobado. Este runbook no autoriza publicar nada: cada recurso lleva la aprobación del propietario por **ID, versión y checksum** (A5), y una release propia.
+**Estado:** el mecanismo existe (etapa 1). R03 1.0.0 es el primer recurso aprobado (2026-12-18). Este runbook no autoriza publicar nada: cada recurso lleva la aprobación del propietario por **ID, versión y checksum** (A5), y una release propia.
 
 ## 1. Reglas
 
@@ -46,8 +46,8 @@ Cada uno de estos puntos lleva su evidencia en el registro privado (§6). Si fal
    ```
 
    Va **sin** correos ni datos personales: el repo es público.
-4. **Proyectar:** `PRIVATE_CATALOG_PATH=… PRIVATE_ASSETS_DIR=… npm run catalog:project`. Revisar el diff de `catalog.public.json` (solo campos del allowlist) y de `public/covers/`. Correr `catalog:check`.
-5. **Ajustar las pruebas que fijan el catálogo vacío** (`tests/catalog/public-catalog.test.ts`: PUB-01) para que reflejen la aprobación nueva. Esto refleja una publicación aprobada; no oculta un fallo.
+4. **Proyectar:** `npm run catalog:project`. Toma solo la carpeta privada de recursos (`scripts/lib/private-paths.ts`); `PRIVATE_CATALOG_PATH` y `PRIVATE_ASSETS_DIR` la reemplazan. Antes, mirar la portada: las del handoff dicen «Edición en revisión». Revisar el diff de `catalog.public.json` (solo campos del allowlist) y de `public/covers/`. Correr `catalog:check`.
+5. **Ajustar las pruebas que fijan lo publicado** (`tests/catalog/public-catalog.test.ts`: PUB-01, `tests/e2e/prod/recursos.spec.ts` y `scripts/smoke-http.ts`) para que reflejen la aprobación nueva. Esto refleja una publicación aprobada; no oculta un fallo.
 6. **`npm run check`** completo. `check:artifacts` con el catálogo privado disponible: los demás recursos siguen como marcadores y tienen que dar 0 hallazgos.
 7. **PR y merge** con CI verde.
 8. **Archivos en el servidor**, primero en staging: copiar cada archivo a `<DELIVERY_FILES_DIR>/<id>/<versión>/<archivo>` (dueño `root`, legible por el usuario del servicio, sin escritura para él) y comprobar el SHA-256 **en el VPS**.

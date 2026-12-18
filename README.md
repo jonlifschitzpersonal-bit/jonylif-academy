@@ -51,7 +51,7 @@ Los tokens están en `src/styles/tokens.css` (fuente de verdad) y Tailwind los u
 
 ## Catálogo de recursos (DEV-03)
 
-El sitio solo lee `src/content/catalog.public.json` a través de `@/content/public-catalog`, que lo verifica contra `src/content/approvals.json`. La proyección lee el catálogo **privado** desde `PRIVATE_CATALOG_PATH` (por defecto, el paquete hermano `../jonylif-academy/…/private/catalog.internal.json`) y publica un recurso solo si está aprobado, es publicable, tiene licencia, no tiene gates pendientes y tiene aprobación humana para esa versión. Hoy hay **0 recursos publicados**. Detalle en `docs/decisions/ADR-0005-proyeccion-catalogo.md`.
+El sitio solo lee `src/content/catalog.public.json` a través de `@/content/public-catalog`, que lo verifica contra `src/content/approvals.json`. La proyección lee el catálogo **privado** desde `PRIVATE_CATALOG_PATH` (por defecto, la carpeta privada de recursos y, si no está, el paquete hermano: `scripts/lib/private-paths.ts`) y publica un recurso solo si está aprobado, es publicable, tiene licencia, no tiene gates pendientes y tiene aprobación humana para esa versión. Hoy hay **1 recurso publicado**: R03 1.0.0. Detalle en `docs/decisions/ADR-0005-proyeccion-catalogo.md`.
 
 Antes de usar `npm run dev` conviene exportar `NEXT_TELEMETRY_DISABLED=1` (o correr una vez `npx next telemetry disable`) para no enviar telemetría.
 

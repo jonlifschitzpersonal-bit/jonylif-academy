@@ -1,4 +1,21 @@
 {
   "schema_version": 1,
-  "approvals": []
+  "approvals": [
+    {
+      "id": "R03",
+      "version": "1.0.0",
+      "scopes": [
+        "listing",
+        "download"
+      ],
+      "files": [
+        {
+          "file": "R03_plantilla_para_crear_agentes_v1.0.0.zip",
+          "sha256": "b539ea9d574c32d6bedd4c7fa67fbee5b4ee1afd95c79a1fef77ce6c90500e7b"
+        }
+      ],
+      "approved_by": "propietario",
+      "approved_at": "2026-12-18"
+    }
+  ]
 }

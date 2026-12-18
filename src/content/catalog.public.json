@@ -1,4 +1,35 @@
 {
   "schema_version": 1,
-  "resources": []
+  "resources": [
+    {
+      "id": "R03",
+      "slug": "plantilla-agentes",
+      "title": "Plantilla para crear agentes de IA",
+      "description": "Define objetivos, límites y resultados verificables.",
+      "outcome": "Contrato editable, subagente y tres casos de prueba.",
+      "requirements": "Editor; Python 3 opcional; Claude Code para ejecución real.",
+      "topic": "Agentes",
+      "level": "inicial",
+      "modules": [
+        "M03"
+      ],
+      "version": "1.0.0",
+      "license": "MIT para el código · Términos de uso de jonylif academy para guías y plantillas",
+      "tested_at": "2026-12-17",
+      "tested_versions": [
+        "Claude Code 2.1.351"
+      ],
+      "tutorial_url": null,
+      "cover": "/covers/R03.svg",
+      "related": [],
+      "downloads": [
+        {
+          "format": "zip",
+          "href": "/descargas/plantilla-agentes/1.0.0/R03_plantilla_para_crear_agentes_v1.0.0.zip",
+          "bytes": 17982,
+          "sha256": "b539ea9d574c32d6bedd4c7fa67fbee5b4ee1afd95c79a1fef77ce6c90500e7b"
+        }
+      ]
+    }
+  ]
 }

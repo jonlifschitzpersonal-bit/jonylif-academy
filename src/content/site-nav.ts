@@ -1,4 +1,8 @@
 import { LEGAL_TEXTS } from "./legal";
+import { publicCatalog } from "./public-catalog";
+
+/** La biblioteca solo tiene destino con algún recurso aprobado; sin ninguno, `/recursos` es 404. */
+const HAS_RESOURCES = publicCatalog.resources.length > 0;
 
 /**
  * Navegación del sitio. Regla del handoff: ocultar la navegación y los CTA que no tienen destino operativo.
@@ -15,7 +19,7 @@ export type NavItem = {
 
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: true },
-  { href: "/recursos", label: "Recursos gratuitos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
+  { href: "/recursos", label: "Recursos gratuitos", enabledBy: "DEV-06 + recursos aprobados", enabled: HAS_RESOURCES },
   // Ancla de la sección del instructor en el inicio. Con monograma provisional hasta el retrato (gate Visual).
   { href: "/#sobre-mi", label: "Sobre mí", enabledBy: "DEV-05", enabled: true },
   {
@@ -29,7 +33,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 
 export const FOOTER_NAV: readonly NavItem[] = [
   { href: "/curso/claude-code", label: "Formación", enabledBy: "DEV-05", enabled: true },
-  { href: "/recursos", label: "Recursos", enabledBy: "DEV-06 + recursos aprobados", enabled: false },
+  { href: "/recursos", label: "Recursos", enabledBy: "DEV-06 + recursos aprobados", enabled: HAS_RESOURCES },
   { href: "/ayuda", label: "Ayuda", enabledBy: "DEV-07", enabled: true },
   { href: "/privacidad", label: "Privacidad", enabledBy: "DEV-07 + gate Legal", enabled: LEGAL_TEXTS.privacidad !== null },
   { href: "/terminos", label: "Términos", enabledBy: "DEV-07 + gate Legal", enabled: LEGAL_TEXTS.terminos !== null },

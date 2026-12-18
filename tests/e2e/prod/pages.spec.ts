@@ -159,10 +159,9 @@ test.describe("inicio", () => {
     }
   });
 
-  test("sin recursos aprobados: sin bloque de recursos ni pregunta sobre recursos", async ({ page }) => {
+  test("con un recurso publicado: aparece la pregunta sobre recursos y curso", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText(/recursos gratuitos/i)).toHaveCount(0);
-    await expect(page.getByText("¿Qué diferencia hay entre los recursos y el curso?")).toHaveCount(0);
+    await expect(page.getByText("¿Qué diferencia hay entre los recursos y el curso?")).toHaveCount(1);
   });
 
   test("«Sobre mí» desde otra ruta lleva a la sección del instructor", async ({ page }) => {

@@ -7,25 +7,22 @@
  *   npm run catalog:project            # escribe la proyección
  *   npm run catalog:project -- --check # no escribe; falla si el archivo versionado difiere
  *
- * Ruta del catálogo privado: PRIVATE_CATALOG_PATH o, por defecto, el paquete hermano.
+ * Ruta del catálogo privado: ver lib/private-paths.ts (PRIVATE_CATALOG_PATH o las carpetas hermanas).
  * El script nunca copia el catálogo privado ni imprime sus rutas físicas de archivos.
  *
  * Portadas (DEV-17, ADR-0022): copia a public/covers/ SOLO las de recursos publicados, desde PRIVATE_ASSETS_DIR (por
- * defecto, assets/ del handoff), y borra de ahí cualquier otra. Con --check, falla si public/covers/ no coincide.
+ * defecto, ver lib/private-paths.ts), y borra de ahí cualquier otra. Con --check, falla si public/covers/ no coincide.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { serializeDeliveryManifest } from "../src/domain/catalog/delivery.ts";
+import { privateAssetsDir, privateCatalogPath } from "./lib/private-paths.ts";
 import { projectCatalog, serializePublicCatalog, ProjectionError } from "../src/domain/catalog/projection.ts";
 
 const root = new URL("../", import.meta.url);
-const defaultPrivate = fileURLToPath(
-  new URL("../jonylif-academy/04_diseno_ux_ui/S04_P05_handoff_v0.1.0/private/catalog.internal.json", root),
-);
-const privatePath = process.env.PRIVATE_CATALOG_PATH ?? defaultPrivate;
-const assetsDir =
-  process.env.PRIVATE_ASSETS_DIR ?? fileURLToPath(new URL("../jonylif-academy/04_diseno_ux_ui/S04_P05_handoff_v0.1.0/assets/", root));
+const privatePath = privateCatalogPath();
+const assetsDir = privateAssetsDir();
 const publicDir = fileURLToPath(new URL("public/", root));
 const coversDir = join(publicDir, "covers");
 const approvalsPath = fileURLToPath(new URL("src/content/approvals.json", root));

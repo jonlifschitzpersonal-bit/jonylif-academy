@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import { privateCatalogPath } from "../../scripts/lib/private-paths.ts";
+import publicCatalog from "../../src/content/catalog.public.json" with { type: "json" };
 
 /** Anchos exigidos por el handoff (component-contracts.md, P02 §4.2). */
 export const WIDTHS = [320, 360, 390, 768, 1024, 1440] as const;
@@ -61,12 +62,11 @@ export function shotPath(name: string) {
  * Solo en local: en CI no hay catálogo privado y los tests que lo usan se omiten.
  */
 export function privateDrafts(): { slug: string; title: string }[] | null {
-  const path =
-    process.env.PRIVATE_CATALOG_PATH ??
-    resolve(process.cwd(), "../jonylif-academy/04_diseno_ux_ui/S04_P05_handoff_v0.1.0/private/catalog.internal.json");
+  const path = privateCatalogPath();
   if (!existsSync(path)) return null;
-  const data = JSON.parse(readFileSync(path, "utf8")) as { resources?: { slug: string; title: string }[] };
-  return (data.resources ?? []).map((r) => ({ slug: r.slug, title: r.title }));
+  const data = JSON.parse(readFileSync(path, "utf8")) as { resources?: { id: string; slug: string; title: string }[] };
+  const published = new Set(publicCatalog.resources.map((r) => r.id));
+  return (data.resources ?? []).filter((r) => !published.has(r.id)).map((r) => ({ slug: r.slug, title: r.title }));
 }
 
 /**

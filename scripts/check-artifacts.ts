@@ -8,15 +8,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { STATIC_FORBIDDEN, listFiles, markersFromPrivateCatalog, scanArtifacts } from "./lib/artifact-scan.ts";
+import { privateCatalogPath } from "./lib/private-paths.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const nextDir = fileURLToPath(new URL("../.next", import.meta.url));
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
-const privatePath =
-  process.env.PRIVATE_CATALOG_PATH ??
-  fileURLToPath(
-    new URL("../../jonylif-academy/04_diseno_ux_ui/S04_P05_handoff_v0.1.0/private/catalog.internal.json", import.meta.url),
-  );
+const privatePath = privateCatalogPath();
 
 if (!existsSync(nextDir)) {
   console.error("No existe .next: ejecutá npm run build antes de revisar artefactos.");

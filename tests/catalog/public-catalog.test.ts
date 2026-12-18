@@ -6,30 +6,44 @@ import { verifyPublicCatalog } from "@/domain/catalog/verify";
 import { publicCatalog } from "@/content/public-catalog";
 import committedApprovals from "@/content/approvals.json";
 import committedCatalog from "@/content/catalog.public.json";
+import { privateCatalogPath } from "../../scripts/lib/private-paths.ts";
 import { approvals } from "../fixtures/catalog.ts";
 
-const privatePath =
-  process.env.PRIVATE_CATALOG_PATH ??
-  fileURLToPath(
-    new URL("../../../jonylif-academy/04_diseno_ux_ui/S04_P05_handoff_v0.1.0/private/catalog.internal.json", import.meta.url),
-  );
+const privatePath = privateCatalogPath();
 const hasPrivate = existsSync(privatePath);
 
 describe("PUB-01 · catálogo público versionado", () => {
-  it("contiene exactamente cero recursos y coincide con la proyección inicial del handoff", () => {
-    expect(committedCatalog).toEqual({ schema_version: 1, resources: [] });
-    expect(publicCatalog.resources).toHaveLength(0);
+  // Aprobación A5 del propietario, 2026-12-18. Si el archivo cambia, hace falta una versión y una aprobación nuevas.
+  const R03_FILE = "R03_plantilla_para_crear_agentes_v1.0.0.zip";
+  const R03_SHA256 = "b539ea9d574c32d6bedd4c7fa67fbee5b4ee1afd95c79a1fef77ce6c90500e7b";
+
+  it("contiene solo R03 1.0.0, con su descarga aprobada y sin relacionados en borrador", () => {
+    expect(committedCatalog.resources.map((r) => `${r.id}@${r.version}`)).toEqual(["R03@1.0.0"]);
+    const r03 = publicCatalog.resources[0];
+    expect(r03?.related).toEqual([]);
+    expect(r03?.downloads).toEqual([
+      { format: "zip", href: `/descargas/plantilla-agentes/1.0.0/${R03_FILE}`, bytes: 17982, sha256: R03_SHA256 },
+    ]);
   });
 
-  it("no hay aprobaciones humanas registradas", () => {
-    expect(committedApprovals.approvals).toEqual([]);
+  it("la única aprobación registrada es la de R03 1.0.0, por archivo y SHA-256 y sin datos personales", () => {
+    expect(committedApprovals.approvals).toEqual([
+      {
+        id: "R03",
+        version: "1.0.0",
+        scopes: ["listing", "download"],
+        files: [{ file: R03_FILE, sha256: R03_SHA256 }],
+        approved_by: "propietario",
+        approved_at: "2026-12-18",
+      },
+    ]);
   });
 
-  it.skipIf(!hasPrivate)("el catálogo privado real proyecta 0 publicados y 7 excluidos, igual al archivo versionado", () => {
+  it.skipIf(!hasPrivate)("el catálogo privado real proyecta R03 y excluye los otros 6, igual al archivo versionado", () => {
     const priv = JSON.parse(readFileSync(privatePath, "utf8"));
     const result = projectCatalog(priv, committedApprovals);
-    expect(result.catalog.resources).toHaveLength(0);
-    expect(result.excluded.map((e) => e.id).sort()).toEqual(["R00", "R02", "R03", "R04", "R05", "R06", "R09"]);
+    expect(result.catalog.resources.map((r) => r.id)).toEqual(["R03"]);
+    expect(result.excluded.map((e) => e.id).sort()).toEqual(["R00", "R02", "R04", "R05", "R06", "R09"]);
     const committedText = readFileSync(fileURLToPath(new URL("../../src/content/catalog.public.json", import.meta.url)), "utf8");
     expect(serializePublicCatalog(result.catalog)).toBe(committedText.replace(/\r\n/g, "\n"));
   });

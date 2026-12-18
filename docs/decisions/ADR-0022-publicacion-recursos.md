@@ -79,3 +79,10 @@
 - **R00 no cambia:** es una guía con entrega protegida, no un kit. Conserva su gate de revisión de alumno hasta que el propietario decida otra cosa.
 - **Riesgo aceptado:** nadie del público prueba antes si el kit se entiende sin ayuda. Las pruebas reales comprueban que funciona, no que sea claro. Lo que reporten los primeros usuarios entra como una versión nueva.
 - **Aplicado:** se quitó `learner_validation` de los seis kits en el catálogo privado de la carpeta de recursos (el del handoff es de solo lectura y no se toca). El runbook y el informe de recursos están actualizados.
+
+## Actualización del 2026-12-18: primer recurso publicado
+
+- **R03 1.0.0 aprobado** por el propietario (A5, «si apruebo»), por ID, versión y SHA-256. Alcance: ficha y descarga. Producción lleva su OK aparte.
+- **Navegación:** «Recursos gratuitos» (encabezado) y «Recursos» (pie) se prenden solos cuando el catálogo público tiene algún recurso, igual que los enlaces legales. Antes era un cambio a mano.
+- **Ruta del catálogo privado:** una sola definición (`scripts/lib/private-paths.ts`) para la proyección, los escaneos y las pruebas. Por defecto usa la carpeta privada de recursos, no el handoff, que conserva R03 como borrador 0.1.0.
+- **Aviso de privacidad 1.1:** menciona las descargas sin registro. Sigue cubriendo solo el sitio informativo.
