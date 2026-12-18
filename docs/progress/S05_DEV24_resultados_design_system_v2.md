@@ -13,7 +13,7 @@
 | Prueba | Resultado |
 |---|---|
 | `npm run check` en `f653171` | PASS: 334 unitarias, 117 de base, build, artefactos, los cuatro smokes, 297 de navegador (3 omitidas) y 1050 en los otros navegadores (32 omitidas) |
-| Después de incluir el grano en el CSS | PASS: lint, tipos, 334 unitarias, build, artefactos, smoke HTTP y 196 de navegador del build de producción. El resto de la batería corre en el CI del PR |
+| Después de incluir el grano en el CSS | PASS: lint, tipos, 334 unitarias, build, artefactos, smoke HTTP y 196 de navegador del build de producción. El CI del PR #64 corrió el resto, también en PASS. Los otros navegadores (Firefox, WebKit y celulares simulados) NO se repitieron después de este último cambio |
 | Contraste de cada texto sobre cada fondo, incluidos el brillo y los marcos | PASS: mínimo 4,7 |
 | Rendimiento ([detalle](evidence/dev-24/perf.md)) | 100 en las cuatro páginas, en celular y escritorio |
 | Correos | Revisados en HTML, sin enviar ninguno |
