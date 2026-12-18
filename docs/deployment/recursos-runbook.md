@@ -58,7 +58,7 @@ Cada uno de estos puntos lleva su evidencia en el registro privado (§6). Si fal
     - una versión u otro archivo inventados dan 404;
     - los borradores siguen en 404 (ficha y `/descargas`);
     - el sitemap incluye la ficha solo con la indexación prendida.
-11. **Producción:** solo con A4 (producción abierta) y la aprobación A5 de ese recurso. Repetir los pasos 8 a 10.
+11. **Producción:** solo con A4 (producción abierta) y la aprobación A5 de ese recurso. Repetir los pasos 8 a 10, con el smoke **desde internet**: la descarga pasa por Cloudflare, y una regla del dominio puede bloquearla aunque el servidor responda bien (pasó con R03). `/descargas/` ya tiene su excepción para la academia.
 12. **Informe:** actualizar el [informe de recursos](recursos-informe.md) (RS-04) y el registro privado con la release y la fecha.
 
 ## 4. Retirar una versión (RS-03)
@@ -75,6 +75,7 @@ Cada uno de estos puntos lleva su evidencia en el registro privado (§6). Si fal
 |---|---|---|
 | La ficha dice «todavía no están disponibles» con el recurso aprobado | Flag apagado, falta el archivo en la carpeta o el tamaño no coincide | Revisar el env y el archivo; comprobar el SHA-256 en el VPS |
 | La descarga vuelve a la ficha con «No pudimos entregar el archivo» | El checksum no coincide, el archivo no se puede leer o desapareció | El registro dice `download.file_error` con `code`. Volver a copiar el archivo aprobado; no regenerarlo con la misma versión |
+| La descarga da 403 desde internet y 200 dentro del VPS | Una regla de seguridad de Cloudflare bloquea la ruta o la extensión | Apagar `DOWNLOADS_ENABLED`. Cambiar la regla solo con el OK del propietario, con la excepción más chica posible y guardando antes la regla completa |
 | `catalog:project` excluye el recurso por «archivos no coinciden» | El ZIP cambió después de aprobarse | Una versión nueva y una aprobación nueva. Nunca editar el checksum aprobado para que coincida |
 | El build falla con «distintos de los aprobados» | Alguien editó a mano `catalog.public.json` o el manifiesto | Volver a proyectar desde el catálogo privado |
 
