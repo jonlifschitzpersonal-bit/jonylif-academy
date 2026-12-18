@@ -76,11 +76,11 @@ test("fuentes de marca cargadas desde el propio origen", async ({ page }) => {
   expect(h1Font).toMatch(/Instrument Serif/);
 });
 
-test("el header solo muestra destinos operativos: Formación y Sobre mí, sin CTA de lista de espera", async ({ page }) => {
+test("el header solo muestra destinos operativos: Formación, Recursos gratuitos y Sobre mí, sin CTA de lista de espera", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Principal" });
-  await expect(nav.getByRole("link")).toHaveText(["Formación", "Sobre mí"]);
+  await expect(nav.getByRole("link")).toHaveText(["Formación", "Recursos gratuitos", "Sobre mí"]);
   await expect(page.getByRole("link", { name: /lista de espera/i })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /recursos/i })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Recursos gratuitos" })).toHaveAttribute("href", "/recursos");
 });

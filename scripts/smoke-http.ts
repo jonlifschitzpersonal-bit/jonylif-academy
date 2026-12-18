@@ -6,6 +6,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import publicCatalog from "../src/content/catalog.public.json" with { type: "json" };
 
 const port = Number(process.env.SMOKE_PORT ?? 3100);
 const base = `http://127.0.0.1:${port}`;
@@ -21,7 +22,8 @@ const checks: Check[] = [
   { path: "/privacidad", status: 200 }, // v1 aprobada (ADR-0026)
   { path: "/terminos", status: 200 }, // v1 aprobada (ADR-0026)
   { path: "/no-existe", status: 404 },
-  { path: "/recursos", status: 404 }, // sin recursos aprobados no hay biblioteca
+  { path: "/recursos", status: 200 }, // R03 1.0.0 aprobado (DEV-17)
+  { path: "/recursos/plantilla-agentes", status: 200 },
   { path: "/recursos/roadmap", status: 404 }, // R00 en borrador
   { path: "/recursos/borrador-inexistente", status: 404 },
   { path: "/laboratorio", status: 404 }, // el laboratorio solo existe en next dev
@@ -34,6 +36,8 @@ const checks: Check[] = [
   { path: "/recursos/roadmap/guia", status: 404 },
   { path: "/recursos/roadmap/descarga", status: 404 },
   { path: "/descargas/kit-sintetico/1.0.0/R90_kit_sintetico_v1.0.0.zip", status: 404 }, // sin aprobación; descargas apagadas (DEV-17)
+  // Aprobado, pero con las descargas apagadas por defecto no se entrega nada.
+  { path: "/descargas/plantilla-agentes/1.0.0/R03_plantilla_para_crear_agentes_v1.0.0.zip", status: 404 },
   { path: "/descargas/roadmap/1.0.0/roadmap.pdf", status: 404 }, // R00 nunca tiene descarga directa
 ];
 
@@ -81,14 +85,16 @@ try {
     if (!ok) failed++;
     console.log(`${ok ? "PASS" : "FAIL"} GET ${c.path} -> ${res.status} (esperado ${c.status}), x-robots-tag="${robots}"`);
   }
-  // Una ficha inexistente recibe el 404 armado de antemano, no uno armado al pedirlo: este último cuelga WebKit al
-  // salir con el fundido entre páginas (defecto D1 de DEV-17). `x-nextjs-prerender` es la marca de Next para eso.
+  // Una ficha inexistente da 404 sin armar ninguna ficha. Sin recursos publicados es el 404 armado de antemano
+  // (`x-nextjs-prerender`); con alguno, Next lo arma al pedirlo (ADR-0022 §3). Salir de este último colgaba WebKit
+  // (defecto D1 de DEV-17): lo cuida la prueba de 404 de tests/e2e/prod/seo.spec.ts, también en WebKit.
   {
     const res = await fetch(base + "/recursos/borrador-inexistente", { redirect: "manual" });
     const marks = (res.headers.get("x-nextjs-prerender") ?? "").split(",").map((v) => v.trim());
-    const ok = res.status === 404 && marks.includes("1");
+    const prerendered = marks.includes("1");
+    const ok = res.status === 404 && (prerendered || publicCatalog.resources.length > 0);
     if (!ok) failed++;
-    console.log(`${ok ? "PASS" : "FAIL"} 404 armado de antemano en /recursos/<slug> (x-nextjs-prerender="${res.headers.get("x-nextjs-prerender")}")`);
+    console.log(`${ok ? "PASS" : "FAIL"} 404 de una ficha inexistente (${res.status}, armado de antemano: ${prerendered ? "sí" : "no"})`);
   }
   // Captación y analítica apagadas: las API no aceptan nada aunque los pedidos vengan bien formados (DEV-09/10).
   const posts: { path: string; headers: Record<string, string>; body: unknown }[] = [

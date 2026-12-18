@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { INSTRUCTOR } from "@/content/academy";
 import { LEGAL_TEXTS } from "@/content/legal";
+import { publicCatalog } from "@/content/public-catalog";
 import { FOOTER_NAV, PRIMARY_NAV, enabledItems } from "@/content/site-nav";
 
 const HOME_SECTIONS = resolve(process.cwd(), "src/components/home/HomeSections.tsx");
@@ -14,9 +15,9 @@ function pageFor(path: string) {
 }
 
 describe("navegación: solo destinos operativos", () => {
-  it("habilitados hoy: Formación y Sobre mí en el header; Formación, Ayuda y los legales aprobados en el footer", () => {
-    expect(enabledItems(PRIMARY_NAV).map((i) => i.label)).toEqual(["Formación", "Sobre mí"]);
-    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación", "Ayuda", "Privacidad", "Términos"]);
+  it("habilitados hoy: Formación, Recursos y Sobre mí en el header; Formación, Recursos, Ayuda y los legales en el footer", () => {
+    expect(enabledItems(PRIMARY_NAV).map((i) => i.label)).toEqual(["Formación", "Recursos gratuitos", "Sobre mí"]);
+    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación", "Recursos", "Ayuda", "Privacidad", "Términos"]);
   });
 
   it("un enlace legal solo se habilita con su texto aprobado", () => {
@@ -47,10 +48,11 @@ describe("navegación: solo destinos operativos", () => {
     expect(cta?.enabled).toBe(false);
   });
 
-  it("recursos y lista de espera siguen deshabilitados hasta su gate", () => {
+  it("la biblioteca se enlaza solo si hay algún recurso aprobado; la lista de espera sigue deshabilitada", () => {
+    const library = [...PRIMARY_NAV, ...FOOTER_NAV].filter((i) => i.href === "/recursos");
+    expect(library).toHaveLength(2);
+    for (const item of library) expect(item.enabled).toBe(publicCatalog.resources.length > 0);
     const labels = [...enabledItems(PRIMARY_NAV), ...enabledItems(FOOTER_NAV)].map((i) => i.label);
-    for (const l of ["Recursos gratuitos", "Recursos", "Lista de espera"]) {
-      expect(labels).not.toContain(l);
-    }
+    expect(labels).not.toContain("Lista de espera");
   });
 });

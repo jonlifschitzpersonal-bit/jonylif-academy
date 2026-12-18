@@ -7,7 +7,7 @@ import { PUBLIC_CONTACT_EMAIL } from "./contact";
 export type LegalSection = { heading: string; paragraphs: string[] };
 /**
  * Qué tratamiento cubre el aviso de privacidad. Una función que trata datos exige que el aviso aprobado la cubra:
- * la v1 cubre solo el sitio informativo, así que no habilita formularios ni analítica (ADR-0026).
+ * la v1.1 cubre solo el sitio informativo con descargas sin registro, así que no habilita formularios ni analítica (ADR-0026).
  */
 export type PrivacyScope = "sitio" | "captacion" | "analitica";
 export type LegalText = {
@@ -19,11 +19,11 @@ export type LegalText = {
   covers?: readonly PrivacyScope[];
 };
 
-const PRIVACIDAD_V1: LegalText = {
+const PRIVACIDAD_V1_1: LegalText = {
   title: "Aviso de privacidad",
   summary: "Qué datos se tratan al visitar jonylif academy, para qué y cómo ejercer tus derechos.",
-  version: "1.0",
-  approvedAt: "17 de diciembre de 2026",
+  version: "1.1",
+  approvedAt: "18 de diciembre de 2026",
   covers: ["sitio"],
   sections: [
     {
@@ -35,7 +35,7 @@ const PRIVACIDAD_V1: LegalText = {
     {
       heading: "Qué datos tratamos",
       paragraphs: [
-        "Por ahora el sitio solo informa sobre una formación en preparación. No tiene formularios ni cuentas, no te pide tu nombre ni tu correo y no usa analítica, publicidad ni píxeles de seguimiento.",
+        "El sitio informa sobre una formación en preparación y ofrece recursos gratuitos para descargar, sin pedir tu correo. No tiene formularios ni cuentas, no te pide tu nombre ni tu correo y no usa analítica, publicidad ni píxeles de seguimiento.",
         "Al visitarlo, tu navegador envía datos técnicos que cualquier sitio web necesita para responder: la dirección IP, la fecha y la hora, la página pedida, el navegador y el sistema operativo. Esos datos los procesa Cloudflare, el proveedor de red y seguridad del sitio, para entregarte la página y protegerla de ataques.",
         "El servidor del sitio no guarda tu dirección IP. Solo registra errores y tiempos de respuesta, sin datos que te identifiquen. Esos registros se borran automáticamente a los 7 días.",
       ],
@@ -154,7 +154,7 @@ const TERMINOS_V1: LegalText = {
 };
 
 export const LEGAL_TEXTS: Record<"privacidad" | "terminos", LegalText | null> = {
-  privacidad: PRIVACIDAD_V1,
+  privacidad: PRIVACIDAD_V1_1,
   terminos: TERMINOS_V1,
 };
 

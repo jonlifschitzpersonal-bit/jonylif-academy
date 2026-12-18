@@ -49,29 +49,29 @@ test("ayuda: preguntas actuales y el contacto aprobado, sin formularios", async 
   await expect(page.getByText("No hay fecha de inscripción confirmada.")).toBeVisible();
 });
 
-for (const [path, title] of [
-  ["/privacidad", "Aviso de privacidad"],
-  ["/terminos", "Términos de uso"],
+for (const [path, title, version] of [
+  ["/privacidad", "Aviso de privacidad", "Versión 1.1 · vigente desde el 18 de diciembre de 2026"],
+  ["/terminos", "Términos de uso", "Versión 1.0 · vigente desde el 17 de diciembre de 2026"],
 ] as const) {
-  test(`${path}: v1 aprobada, con versión, fecha y contacto`, async ({ page }) => {
+  test(`${path}: versión aprobada, con versión, fecha y contacto`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText(title);
-    await expect(page.getByText("Versión 1.0 · vigente desde el 17 de diciembre de 2026")).toBeVisible();
+    await expect(page.getByText(version)).toBeVisible();
     await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute("href", `mailto:${PUBLIC_CONTACT_EMAIL}`);
     await expect(page.locator("main")).not.toContainText(/REVISIÓN LEGAL|borrador|maqueta/i);
   });
 }
 
-// Los dos tipos de 404: el armado de antemano (ficha inexistente) y el armado al pedirlo (`/recursos` sin recursos,
-// que Next entrega como documento de error y se arma en el navegador). Salir de este último con el fundido entre
+// Los dos tipos de 404: el armado de antemano (ficha inexistente) y el armado al pedirlo (`/recursos/roadmap`
+// sin R00, que Next entrega como documento de error y se arma en el navegador). Salir de este último con el fundido entre
 // páginas colgaba WebKit (defecto D1 de DEV-17); por eso los botones del 404 navegan con carga completa.
-for (const path of ["/recursos/kit-que-no-existe", "/recursos"]) {
-  test(`404 ${path}: vuelve al inicio o a la formación; sin recursos mientras no haya publicados`, async ({ page }) => {
+for (const path of ["/recursos/kit-que-no-existe", "/recursos/roadmap"]) {
+  test(`404 ${path}: vuelve al inicio, a la formación o a los recursos publicados`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);
     const actions = page.locator("main .actions a");
-    await expect(actions).toHaveText(["Volver al inicio", "Conocer la formación"]);
+    await expect(actions).toHaveText(["Volver al inicio", "Conocer la formación", "Explorar recursos"]);
     await actions.nth(1).click();
     await expect(page).toHaveURL(/\/curso\/claude-code$/);
     await expect(page.locator("h1")).toBeVisible();
