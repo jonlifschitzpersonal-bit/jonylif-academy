@@ -114,6 +114,8 @@
   --shadow-2: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 16px -8px rgb(0 0 0 / 0.1);
   --shadow-3: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 0 0 / 0.16);
   --shadow-4: 0 24px 64px -32px rgb(0 0 0 / 0.2);
+  /* Grano de papel, dentro del CSS: como archivo aparte llegaba tarde y demoraba la portada en celular. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E");
   --shadow-window: 0 16px 40px -20px rgb(0 0 0 / 0.4);
   --shadow-cta: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 20px -10px rgb(0 0 0 / 0.45);
 

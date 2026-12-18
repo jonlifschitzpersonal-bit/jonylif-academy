@@ -154,7 +154,7 @@
     z-index: -1;
     border-radius: inherit;
     background:
-      url("/texture/grano.svg"),
+      var(--grain),
       radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--prism-cyan-bright) 22%, transparent), transparent 70%),
       radial-gradient(45% 55% at 62% 112%, color-mix(in srgb, var(--prism-yellow) 22%, transparent), transparent 72%),
       radial-gradient(55% 75% at 102% 88%, color-mix(in srgb, var(--prism-coral) 20%, transparent), transparent 70%),
@@ -1313,7 +1313,7 @@
   }
 
   .home-stage .hero.frame::before {
-    background: url("/texture/grano.svg");
+    background: var(--grain);
   }
 
   /* Título en dos líneas («Aprende a construir con / inteligencia artificial.») desde tableta. */
