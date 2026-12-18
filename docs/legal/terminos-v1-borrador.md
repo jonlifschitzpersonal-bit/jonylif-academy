@@ -1,4 +1,6 @@
-# Términos de uso del sitio — versión 1 (BORRADOR, sin aprobar)
+# Términos de uso del sitio — versión 1 (borrador histórico)
+
+> **2026-12-17:** el propietario completó los datos y la v1 pasó a `src/content/legal.ts`, sin los marcadores ni las notas de revisión. Esa es la versión que se publica; este archivo queda como registro del borrador y de las notas para la revisión legal.
 
 **Estado:** borrador para la apertura informativa (DEV-16, etapa 4a). **No es un texto legal vigente.** No se publica hasta que el propietario lo apruebe (gate Legal). Al aprobarse se copia tal cual a `src/content/legal.ts`.
 

@@ -1,11 +1,13 @@
 import type { FaqItem } from "./academy";
 import { RECOVERY_PATH } from "./capture";
+import { PUBLIC_CONTACT_EMAIL } from "./contact";
 
 /**
  * Contenido de /ayuda. Cada pregunta indica cuándo aplica: las de recuperación de enlaces llegan con los
  * flujos de verificación (DEV-10) y no se muestran antes, para no ofrecer acciones que no existen.
  */
-export const HELP_CONTACT: string | null = null; // dirección de soporte aprobada (ninguna por ahora)
+/** Contacto aprobado por el propietario el 2026-12-17 (DEV-16, etapa 4a). */
+export const HELP_CONTACT: string | null = PUBLIC_CONTACT_EMAIL;
 
 export type HelpItem = FaqItem & { link?: { href: `/${string}`; label: string } };
 

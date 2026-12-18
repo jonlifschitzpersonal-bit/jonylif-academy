@@ -14,9 +14,9 @@ function pageFor(path: string) {
 }
 
 describe("navegación: solo destinos operativos", () => {
-  it("habilitados hoy: Formación y Sobre mí en el header; Formación y Ayuda en el footer", () => {
+  it("habilitados hoy: Formación y Sobre mí en el header; Formación, Ayuda y los legales aprobados en el footer", () => {
     expect(enabledItems(PRIMARY_NAV).map((i) => i.label)).toEqual(["Formación", "Sobre mí"]);
-    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación", "Ayuda"]);
+    expect(enabledItems(FOOTER_NAV).map((i) => i.label)).toEqual(["Formación", "Ayuda", "Privacidad", "Términos"]);
   });
 
   it("un enlace legal solo se habilita con su texto aprobado", () => {
@@ -47,9 +47,9 @@ describe("navegación: solo destinos operativos", () => {
     expect(cta?.enabled).toBe(false);
   });
 
-  it("recursos, legales y lista de espera siguen deshabilitados hasta su gate", () => {
+  it("recursos y lista de espera siguen deshabilitados hasta su gate", () => {
     const labels = [...enabledItems(PRIMARY_NAV), ...enabledItems(FOOTER_NAV)].map((i) => i.label);
-    for (const l of ["Recursos gratuitos", "Recursos", "Privacidad", "Términos", "Lista de espera"]) {
+    for (const l of ["Recursos gratuitos", "Recursos", "Lista de espera"]) {
       expect(labels).not.toContain(l);
     }
   });

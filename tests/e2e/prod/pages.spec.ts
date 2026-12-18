@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PUBLIC_CONTACT_EMAIL } from "../../../src/content/contact";
 
 /**
  * DEV-05: inicio y curso contra el build de producción.
@@ -37,7 +38,11 @@ for (const path of ["/", "/curso/claude-code", "/ayuda"]) {
     expect(links.length).toBeGreaterThan(0);
     // Externos: solo los perfiles de Udemy y YouTube del propietario (DEV-21, pedido suyo), en pestaña nueva y sin
     // opener ni Referer. Cualquier otro enlace a terceros sigue prohibido.
-    for (const l of links.filter((l) => !l.href.startsWith(baseURL!))) {
+    // El correo de contacto aprobado (DEV-16, etapa 4a) es la única dirección de correo enlazada.
+    for (const l of links.filter((l) => !l.href.startsWith(baseURL!) && l.href.startsWith("mailto:"))) {
+      expect(l.href).toBe(`mailto:${PUBLIC_CONTACT_EMAIL}`);
+    }
+    for (const l of links.filter((l) => !l.href.startsWith(baseURL!) && !l.href.startsWith("mailto:"))) {
       expect(OWNER_PROFILES, `enlace externo: ${l.href}`).toContain(l.href);
       expect(l.target, l.href).toBe("_blank");
       expect(l.rel, l.href).toBe("noopener noreferrer");

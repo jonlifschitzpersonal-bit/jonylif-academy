@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  * Acceso directo a archivos del repo, del build y privados; cabeceras y política de contenido; mapas de fuente;
  * reflejo de entradas. Un escaneo limpio no certifica seguridad: complementa la revisión del grafo y de artefactos.
  */
-const PUBLIC_PAGES = ["/", "/curso/claude-code", "/ayuda"] as const;
+const PUBLIC_PAGES = ["/", "/curso/claude-code", "/ayuda", "/privacidad", "/terminos"] as const;
 
 /** Rutas que nunca deben servir contenido: secretos, código, migraciones, fixtures, informes, build y harness. */
 const NEVER_SERVED = [

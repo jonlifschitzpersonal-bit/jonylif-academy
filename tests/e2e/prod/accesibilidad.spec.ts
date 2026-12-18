@@ -6,7 +6,7 @@ import { LINKS_NOT_TABBABLE, expectNoAxeViolations, expectNoHorizontalOverflow }
  * DEV-14 (P04 §9, QA-08 a QA-10): comprobaciones automáticas de WCAG 2.2 AA que axe no cubre del todo, sobre el
  * build real. Detectan; no certifican conformidad: el lector de pantalla y la revisión humana siguen pendientes.
  */
-const PAGES = ["/", "/curso/claude-code", "/ayuda", "/no-existe"] as const;
+const PAGES = ["/", "/curso/claude-code", "/ayuda", "/privacidad", "/terminos", "/no-existe"] as const;
 
 /**
  * Elementos con texto recortado por overflow oculto (pérdida de contenido). Excluye el skip link fuera de pantalla y

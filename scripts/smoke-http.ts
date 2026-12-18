@@ -18,8 +18,8 @@ const checks: Check[] = [
   { path: "/ayuda", status: 200 },
   { path: "/robots.txt", status: 200 },
   { path: "/sitemap.xml", status: 200 },
-  { path: "/privacidad", status: 404 }, // gate Legal
-  { path: "/terminos", status: 404 }, // gate Legal
+  { path: "/privacidad", status: 200 }, // v1 aprobada (ADR-0026)
+  { path: "/terminos", status: 200 }, // v1 aprobada (ADR-0026)
   { path: "/no-existe", status: 404 },
   { path: "/recursos", status: 404 }, // sin recursos aprobados no hay biblioteca
   { path: "/recursos/roadmap", status: 404 }, // R00 en borrador

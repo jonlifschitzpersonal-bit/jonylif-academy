@@ -1,5 +1,5 @@
 import type pg from "pg";
-import { approvedLegalSlugs } from "@/content/legal";
+import { privacyCovers } from "@/content/legal";
 import type { Attribution } from "@/domain/analytics/campaigns";
 import { ANALYTICS_SCHEMA_VERSION, EVENTS, type ClientEventName, type PageKey, type ServerEventName } from "@/domain/analytics/events";
 import type { Db } from "@/server/db/client";
@@ -31,8 +31,9 @@ export type AnalyticsEvent = {
 /** ¿Se registra en este entorno? Configuración de servidor, evaluada en cada petición. */
 export function analyticsOpenFor(env: ServerEnv): boolean {
   if (!env.ANALYTICS_ENABLED || !env.DATABASE_URL || !env.RATE_LIMIT_SECRET) return false;
-  // Producción: sin aviso de privacidad aprobado no se colectan eventos reales (S05_P04 §4).
-  if (env.APP_ENV === "production" && !approvedLegalSlugs().includes("privacidad")) return false;
+  // Producción: sin un aviso de privacidad aprobado que cubra la analítica no se colectan eventos reales (S05_P04 §4).
+  // La v1 cubre solo el sitio informativo (ADR-0026).
+  if (env.APP_ENV === "production" && !privacyCovers("analitica")) return false;
   return true;
 }
 

@@ -20,3 +20,10 @@ Producción está lista y cerrada desde la etapa 3. Para abrirla faltan gates qu
 - La A4 se pide por función: primero el sitio informativo y después la lista de espera.
 - Pasar producción cerrada a la release candidata es un despliegue y necesita el OK del propietario.
 - Hoy aprobar un texto legal y mostrar su enlace en el pie son dos cambios (`legal.ts` y `site-nav.ts`); se hacen juntos.
+
+## Actualización 2026-12-17: v1 en el sitio
+- **Datos del propietario:** Jonathan Lifschitz, Buenos Aires, con su correo personal como contacto público. Está en `src/content/contact.ts` y es el único correo real admitido por el escaneo de secretos. Jurisdicción: tribunales ordinarios de la Ciudad Autónoma de Buenos Aires.
+- **Alcance del aviso:** cada versión del aviso de privacidad declara qué cubre (`covers`). La analítica en producción y el enlace de privacidad de los formularios exigen un aviso que los cubra. Antes bastaba con *cualquier* aviso aprobado, y la v1, que dice «sin analítica», habría abierto ese candado.
+- **Pie:** los enlaces de Privacidad y Términos se prenden solos con su texto aprobado. Ya no son dos cambios separados.
+- **Pendiente para la 4b:** que `CAPTURE_ENABLED` en producción también exija un aviso que cubra la captación, como ya pasa con la analítica.
+

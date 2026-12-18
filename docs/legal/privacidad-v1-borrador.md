@@ -1,4 +1,6 @@
-# Aviso de privacidad — versión 1 (BORRADOR, sin aprobar)
+# Aviso de privacidad — versión 1 (borrador histórico)
+
+> **2026-12-17:** el propietario completó los datos y la v1 pasó a `src/content/legal.ts`, sin los marcadores ni las notas de revisión. Esa es la versión que se publica; este archivo queda como registro del borrador y de las notas para la revisión legal.
 
 **Estado:** borrador para la apertura informativa (DEV-16, etapa 4a). **No es un texto legal vigente.** No se publica hasta que el propietario lo apruebe (gate Legal) y, si lo decide, lo revise un abogado. Al aprobarse se copia tal cual a `src/content/legal.ts` (cada `##` es una sección).
 
