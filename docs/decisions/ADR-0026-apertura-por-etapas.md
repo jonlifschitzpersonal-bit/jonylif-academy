@@ -27,3 +27,7 @@ Producción está lista y cerrada desde la etapa 3. Para abrirla faltan gates qu
 - **Pie:** los enlaces de Privacidad y Términos se prenden solos con su texto aprobado. Ya no son dos cambios separados.
 - **Pendiente para la 4b:** que `CAPTURE_ENABLED` en producción también exija un aviso que cubra la captación, como ya pasa con la analítica.
 
+## Actualización 2026-12-17: A4 y apertura
+- El propietario delegó las decisiones de la A4 («hacelo y subí todo y hacé todo»). Se abrió con la indexación prendida y el `robots.txt` gestionado de Cloudflare prendido.
+- QA-07 no se ejecutó: el propietario autorizó abrir sin revisar. Queda como riesgo aceptado para la 4a y como requisito de la 4b.
+- La app de Access de producción se borró y su configuración quedó guardada. El vigía suma un chequeo de punta a punta del sitio público.
