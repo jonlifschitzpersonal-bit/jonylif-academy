@@ -86,3 +86,4 @@
 - **Navegación:** «Recursos gratuitos» (encabezado) y «Recursos» (pie) se prenden solos cuando el catálogo público tiene algún recurso, igual que los enlaces legales. Antes era un cambio a mano.
 - **Ruta del catálogo privado:** una sola definición (`scripts/lib/private-paths.ts`) para la proyección, los escaneos y las pruebas. Por defecto usa la carpeta privada de recursos, no el handoff, que conserva R03 como borrador 0.1.0.
 - **Aviso de privacidad 1.1:** menciona las descargas sin registro. Sigue cubriendo solo el sitio informativo.
+- **Producción:** el propietario dio el OK el mismo día («si esta ok»), con la descarga prendida y los Términos 1.1, que remiten a la licencia incluida en cada descarga. No cambia la licencia de R03 (ADR-0023).
