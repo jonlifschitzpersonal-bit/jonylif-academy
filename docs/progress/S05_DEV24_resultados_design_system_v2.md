@@ -45,6 +45,20 @@ Aprobado por el propietario («si»), junto con el merge del PR #64. Release `0b
 
 Se borró del servidor `e882cc3f8e9b`. Se conservan `2f7bd91886d9` (para volver atrás en staging) y `80e7312e07de` (para volver atrás en producción).
 
-## Gates pendientes
-- Que el propietario recorra staging.
-- Producción, con su OK para esta versión.
+## Producción (2026-12-18)
+Aprobada por el propietario («si»). Misma release `0b0cea50baaa`, sin reinstalar y sin cambios de configuración.
+
+| Paso | Resultado |
+|---|---|
+| Copia previa de la base de producción | PASS |
+| Manifiesto en el servidor | 2361 archivos, 0 distintos |
+| Cambio y arranque | 3 s; 200; vigía OK; 0 errores |
+| Comprobación desde internet | PASS: 34 de 34 (páginas, 404 en lo no publicado, textos legales, sitemap y descarga de R03 con el mismo SHA-256) |
+| Archivos con caché | La portada de R03 y los íconos que entrega Cloudflare son los nuevos |
+| Capturas de inicio, curso, recursos y ficha en 1440 y 390 | Revisadas; sin desborde horizontal |
+| Línea base | Las 24 webs del VPS con los mismos códigos y los mismos servicios activos |
+
+**Volver atrás:** `current-production` a `2f7bd91886d9` y reinicio (runbook §4).
+
+## Pendiente
+- Celulares físicos y lector de pantalla: NOT RUN (QA-07 y QA-11).

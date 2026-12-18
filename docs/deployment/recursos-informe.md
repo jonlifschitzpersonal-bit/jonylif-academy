@@ -7,7 +7,7 @@
 | | Staging | Producción |
 |---|---|---|
 | Recursos publicados | 1: R03 1.0.0 (2026-12-18) | 1: R03 1.0.0 (2026-12-18) |
-| Release | `2f7bd91886d9` | `2f7bd91886d9` |
+| Release | `0b0cea50baaa` | `0b0cea50baaa` |
 | Descarga directa (`DOWNLOADS_ENABLED`) | Prendida | Prendida |
 | Entrega protegida de R00 (`ROADMAP_DELIVERY_ENABLED`) | Apagada | Apagada |
 | Biblioteca (`/recursos`) | Publicada, detrás de Access | Publicada |
